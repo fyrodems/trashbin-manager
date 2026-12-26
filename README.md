@@ -1,69 +1,69 @@
-# Documentation of the Wastebin System Website
+# Trashbin Manager
 
-[Link to the app](http://46.242.130.6:3012/login)
+**Municipal waste shelter management platform**
 
-[Dokumentacja po polsku](https://github.com/fyrodems/trashbin-manager/blob/main/documentationPL.md)
+A full-stack web application connecting residents, municipal officials, companies, housing cooperatives and administrators. It brings waste records, access cards, shelter management, contracts and administrative applications into a single system.
 
-## Table of Contents
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql)
+![Prisma](https://img.shields.io/badge/Prisma-5-2D3748?logo=prisma)
+![SQL Server](https://img.shields.io/badge/SQL_Server-database-CC2927)
 
-1. [Application Description](#application-description)
-2. [Functionality Description](#functionality-description)
-3. [Login Data](#login-data)
+## Features
 
-## Application Description
+| Area | Capabilities |
+| --- | --- |
+| Residents | Waste records, access cards, contracts and applications |
+| Municipal staff | Application review and municipal user management |
+| Organizations | Shelter access, contracts, rates and statistics |
+| Housing cooperatives | Occupant management and card lending |
+| Administration | Shelter ownership, official accounts and bulk card orders |
 
-The "Wastebin System" application is a comprehensive tool dedicated to managing the system of wastebin shelters. It is an online platform that facilitates interaction between various entities, such as individual users, officials, companies, housing cooperatives, and administrators.
+## Architecture
 
-The entire system operates based on municipalities. Individual users are assigned to municipalities. Then, officials, superOfficials, and admins from a specific municipality can manage user accounts. Companies and cooperatives are almost autonomous entities.
+```mermaid
+flowchart LR
+    A[React / TypeScript] -->|GraphQL| B[Apollo Server / Nexus]
+    B --> C[Prisma]
+    C --> D[(SQL Server)]
+```
 
-Access to wastebin shelters is possible via access cards.
+The client uses React Router, Apollo Client, Ant Design and SCSS. The server organizes GraphQL operations around business domains and uses Prisma for persistence.
 
-The application ensures secure login, access control to data, and a user interface designed to be intuitive and user-friendly. This allows all involved parties to efficiently manage the system of wastebin shelters, monitor statistics, and take appropriate actions to maintain order and effectively manage waste.
+## Documentation
 
-## Functionality Description
+| Guide | Description |
+| --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) | Technology stack, code map, request lifecycle and data model |
+| [Development](docs/DEVELOPMENT.md) | Dependencies, environment variables, scripts and known startup limitations |
+| [Product workflows](docs/WORKFLOWS.md) | Roles, business scenarios and suggested acceptance checks |
+| [English functional documentation](documentationEN.md) | Original application and role descriptions |
+| [Polska dokumentacja funkcjonalna](documentationPL.md) | Oryginalny opis aplikacji i ról |
 
-### Individual User
+## Repository layout
 
-- Can view their own waste disposal records, wastebin shelter access cards, agreements, profile data, and the history of submitted applications.
-- Cannot add cards/agreements on their own - everything is sent to the appropriate municipality, where it must be confirmed by an official.
-- Can only block a card, cancel an application, and change email, phone number, and password.
+```text
+trashbin-manager/
+├── client/      # React application
+├── server/      # GraphQL backend and Prisma schema
+├── docs/        # Technical documentation
+└── package.json # Shared development scripts
+```
 
-### Official
+## Getting started
 
-- Accepts or rejects user applications.
-- Can search for all users residing in their municipality or having at least one of their addresses there.
-- Can edit user data and block accounts.
-- Has a view of the wastebin shelters in the municipality along with the list of assigned agreements.
+Install dependencies from the repository root:
 
-### SuperOfficial
+```sh
+npm ci
+npm ci --prefix client
+npm ci --prefix server
+```
 
-- Has the same permissions as an official.
-- Additionally, can create new official accounts in their municipality.
+Before starting the application, configure the development database and token environment variables, and review the missing startup files identified in the [development guide](docs/DEVELOPMENT.md).
 
-### Company
+## Project status
 
-- In addition to viewing statistics and its own data, it also has a view of its wastebin shelters and access cards.
-- Can change its data and assign access to its wastebin shelters to the held cards.
-- Can apply for a package of new cards.
+The repository contains an existing application implementation and historical functional documentation. A clean build, local startup and live deployment have not been verified. Historical demo credentials are not production credentials; do not reuse them.
 
-### Housing Cooperative
-
-- Similar to a company but additionally can assign its tenants to itself.
-- Has its own cards, which it lends to its tenants.
-
-### Administrator
-
-- Can add wastebin shelters to the system and assign them to specific entities.
-- Creates superOfficial accounts and approves requests for card packages.
-
-## Login Data
-
-All accounts have the password: qqqqqqq1
-
-**User Logins:**
-
-- Individual user: uzytkownik@kratki.com
-- Official: urzednik@kratki.com
-- SuperOfficial: superurzednik@kratki.com
-- Company: firma@kratki.com
-- Housing Cooperative: spoldzielnia@kratki.com
