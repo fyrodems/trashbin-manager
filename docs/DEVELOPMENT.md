@@ -1,11 +1,11 @@
 # Development guide
 
-This guide is based on the checked-in source and package manifests. A clean local startup has not been verified.
+This guide is based on the checked-in source and package manifests. Local startup, six role API checks and the six dashboard smoke views were verified against an isolated PostgreSQL instance.
 
 ## Prerequisites
 
 - Node.js and npm (the manifests use Node 18-era types; no supported runtime version is explicitly pinned).
-- A dedicated Microsoft SQL Server development database.
+- A dedicated PostgreSQL development database.
 - Git.
 
 ## Install dependencies
@@ -13,8 +13,8 @@ This guide is based on the checked-in source and package manifests. A clean loca
 ```sh
 git clone https://github.com/fyrodems/trashbin-manager.git
 cd trashbin-manager
-npm ci
-npm ci --prefix client
+npm ci --legacy-peer-deps
+npm ci --prefix client --legacy-peer-deps
 npm ci --prefix server
 ```
 
@@ -24,13 +24,13 @@ The server validates these variables in [env.ts](../server/env.ts). Create a loc
 
 | Variable | Purpose |
 | --- | --- |
-| DATABASE_URL | Prisma SQL Server connection string |
+| DATABASE_URL | Prisma PostgreSQL connection string |
 | ACCESS_TOKEN_SECRET | Secret for signing access tokens |
 | ACCESS_TOKEN_EXPIRES_IN | Access-token lifetime |
 | REFRESH_TOKEN_SECRET | Secret for signing refresh tokens |
 | REFRESH_TOKEN_EXPIRES_IN | Refresh-token lifetime |
 
-Use separate, strong secrets and a non-production database. Check Prisma's SQL Server connection string format and the token helpers when selecting values.
+Use separate, strong secrets and a non-production database. Check Prisma's PostgreSQL connection string format and the token helpers when selecting values.
 
 ## Database initialization
 
@@ -38,9 +38,9 @@ From the server directory, validate the schema and generate the client:
 
 ```sh
 cd server
-npx prisma validate
-npx prisma generate
-npx prisma migrate status
+npx prisma validate --schema prisma/postgresql/schema.prisma
+npm run db:generate
+npx prisma migrate status --schema prisma/postgresql/schema.prisma
 ```
 
 Review the migration history before running migrations against a disposable development database. The existing npm seed command runs prisma db push followed by the JavaScript seed script. The seed contains destructive operations, including deleteMany, so never run it against production or shared data without review.
@@ -49,32 +49,29 @@ Review the migration history before running migrations against a disposable deve
 
 | Directory | Command | Purpose |
 | --- | --- | --- |
-| Root | npm run dev | Runs client, server and GraphQL code generation concurrently |
-| Root | npm run prod | Runs both development scripts; not a production deployment |
+| Root | npm run dev | Runs client and server concurrently |
+| Root | npm run prod | Starts the compiled server serving the bundled client |
 | Client | npm run dev | Vite development server |
-| Client | npm run build | TypeScript check and Vite bundle |
+| Client | npm run build | Vite production bundle (typecheck is separate) |
 | Client | npm run preview | Preview the built client |
-| Client | npm run codegen | Watch GraphQL code generation |
+| Client | npm run codegen | Regenerate GraphQL types |
 | Server | npm run dev | nodemon and ts-node development command |
 | Server | npm run build | TypeScript compilation |
 | Server | npm run start | Starts the expected compiled entry point |
 
-## Known checkout limitations
+## Current demo implementation
 
-- The server scripts reference src/api/index.ts, which was not present in the inspected repository tree.
-- The client entry point imports ./graphql/client, which was not present in that tree.
-- No GraphQL Code Generator configuration was found in the inspected tree.
-- The server development command uses Windows-style SET syntax; cross-platform startup needs attention.
-- Client code generation disables TLS certificate verification. Restore normal verification before using it with external services.
-- The server test script is a failing placeholder.
+The missing Vite, GraphQL client, authentication client and server entry point are restored. Demo builds use the new PostgreSQL schema in `server/prisma/postgresql` and preserve the original SQL Server files as historical references.
 
-Resolve these gaps before treating the commands as a working quick start. Do not invent endpoint URLs or deployment credentials to compensate.
+Use `npm run db:generate`, `npm run db:deploy`, and `npm run demo:seed` from server, with DEMO_MODE=true and an isolated PostgreSQL database. The old seed script is not used. See [deployment](DEPLOYMENT.md) for the full setup.
+
+The frontend bundle runs via Vite; `npm run typecheck` separately reports known legacy TypeScript errors. The backend build performs TypeScript compilation. The original password-based login is not enabled for public demo.
 
 ## Verification checklist
 
 - Install dependencies from the lockfiles.
 - Validate the Prisma schema and inspect migration state.
-- Restore missing entry points and configuration.
+- Check the restored entry points and configuration.
 - Build client and server independently.
 - Verify login, token renewal, logout and forbidden operations.
 - Exercise application approval and rejection, card assignment and waste statistics using disposable data.

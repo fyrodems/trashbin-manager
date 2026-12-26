@@ -12,7 +12,7 @@ flowchart LR
     A --> N[Nexus schema and authorization]
     N --> R[Domain queries and mutations]
     R --> P[Prisma Client]
-    P --> D[(SQL Server)]
+    P --> D[(PostgreSQL demo DB)]
 ```
 
 The diagram represents the intended application layers visible in the repository, not a verified running deployment.
@@ -26,7 +26,7 @@ The diagram represents the intended application layers visible in the repository
 | Data access | Apollo Client, GraphQL |
 | Forms and charts | React Final Form, Chart.js |
 | Backend | Node.js, TypeScript, Express, Apollo Server 4, Nexus |
-| Persistence | Prisma 5, Microsoft SQL Server |
+| Persistence | Prisma 5, PostgreSQL (demo); original SQL Server schema retained |
 | Authentication | JWT, cookies, bcrypt |
 | Tooling | Vite, GraphQL Code Generator, nodemon |
 
@@ -57,7 +57,7 @@ Authorization must be enforced on the server for each sensitive operation. A hid
 
 ## Data model
 
-The authoritative model is [schema.prisma](../server/prisma/schema.prisma).
+The demo model is [PostgreSQL schema](../server/prisma/postgresql/schema.prisma); the original [SQL Server schema](../server/prisma/schema.prisma) is retained.
 
 - Identity: Users, Session, Users_Address, Users_Cards.
 - Geography: Voivodeship, Municipality, Community.

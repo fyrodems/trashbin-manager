@@ -30,7 +30,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
     if (
       Array.isArray(access) &&
       user &&
-      new Set(access).has(user.users_statusID.toString())
+      new Set(access).has(user.basicInfo.users_statusID.toString())
     ) {
       return true
     }

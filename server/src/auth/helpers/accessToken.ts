@@ -3,58 +3,19 @@ import { sign, verify } from 'jsonwebtoken'
 import { env } from '../../../env'
 import prisma from '../../db'
 
-const decodeAccessToken = (accessToken: string) => {
+export const createAccessToken = ({ users_ID }: Users) =>
+  sign({ userId: users_ID }, env.ACCESS_TOKEN_SECRET, {
+    expiresIn: env.ACCESS_TOKEN_EXPIRES_IN,
+    algorithm: 'HS256',
+  })
+
+export const getUserByAccessToken = async (token: string) => {
   try {
-    const decoded = verify(accessToken, env.ACCESS_TOKEN_SECRET)
-
-    if (typeof decoded === 'string') {
-      throw new TypeError('Wrong refresh token payload')
-    }
-
-    const { users_login, users_password } = decoded
-
-    if (typeof users_login !== 'string' || typeof users_password !== 'string') {
-      throw new TypeError('Wrong refresh token payload')
-    }
-
-    return { users_login, users_password }
-  } catch {
-    return null
-  }
-}
-
-export const createAccessToken = ({ users_login, users_password }: Users) => {
-  const accessToken = sign(
-    { users_login, users_password },
-    env.ACCESS_TOKEN_SECRET,
-    {
-      expiresIn: env.ACCESS_TOKEN_EXPIRES_IN,
-    }
-  )
-
-  return accessToken
-}
-
-export const getUserByAccessToken = async (accessToken: string) => {
-  const payload = decodeAccessToken(accessToken)
-
-  if (payload === null) {
-    return null
-  }
-
-  // console.log(payload?.exp)
-  try {
-    const user = await prisma.users.findUniqueOrThrow({
-      where: {
-        users_login: payload.users_login,
-      },
-      /*     include: {
-        verificationsReceived: true,
-      }, */
-    })
-
+    const payload = verify(token, env.ACCESS_TOKEN_SECRET, { algorithms: ['HS256'] })
+    if (typeof payload === 'string' || typeof payload.userId !== 'number') return null
+    const user = await prisma.users.findUnique({ where: { users_ID: payload.userId } })
+    if (user?.users_statusID !== 1) return null
+    if (process.env.DEMO_MODE === 'true' && user.users_login !== `role-${user.users_typeID}@demo.invalid`) return null
     return user
-  } catch {
-    return null
-  }
+  } catch { return null }
 }

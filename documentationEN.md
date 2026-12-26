@@ -4,7 +4,6 @@
 
 1. [Application Description](#application-description)
 2. [Functionality Description](#functionality-description)
-3. [Login Data](#login-data)
 
 ## Application Description
 
@@ -52,14 +51,6 @@ The application ensures secure login, access control to data, and a user interfa
 - Can add wastebin shelters to the system and assign them to specific entities.
 - Creates superOfficial accounts and approves requests for card packages.
 
-## Login Data
+## Demo access
 
-All accounts have the password: qqqqqqq1
-
-**User Logins:**
-
-- Individual user: uzytkownik@kratki.com
-- Official: urzednik@kratki.com
-- SuperOfficial: superurzednik@kratki.com
-- Company: firma@kratki.com
-- Housing Cooperative: spoldzielnia@kratki.com
+Use the role picker in the demo; historical shared credentials have been retired.

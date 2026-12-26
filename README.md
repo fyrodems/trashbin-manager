@@ -8,7 +8,7 @@ A full-stack web application connecting residents, municipal officials, companie
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql)
 ![Prisma](https://img.shields.io/badge/Prisma-5-2D3748?logo=prisma)
-![SQL Server](https://img.shields.io/badge/SQL_Server-database-CC2927)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-demo-4169E1?logo=postgresql&logoColor=white)
 
 ## Features
 
@@ -26,7 +26,7 @@ A full-stack web application connecting residents, municipal officials, companie
 flowchart LR
     A[React / TypeScript] -->|GraphQL| B[Apollo Server / Nexus]
     B --> C[Prisma]
-    C --> D[(SQL Server)]
+    C --> D[(PostgreSQL)]
 ```
 
 The client uses React Router, Apollo Client, Ant Design and SCSS. The server organizes GraphQL operations around business domains and uses Prisma for persistence.
@@ -56,14 +56,20 @@ trashbin-manager/
 Install dependencies from the repository root:
 
 ```sh
-npm ci
-npm ci --prefix client
+npm ci --legacy-peer-deps
+npm ci --prefix client --legacy-peer-deps
 npm ci --prefix server
 ```
 
-Before starting the application, configure the development database and token environment variables, and review the missing startup files identified in the [development guide](docs/DEVELOPMENT.md).
+Before starting the application, configure the development database and token environment variables, and follow the [development guide](docs/DEVELOPMENT.md).
 
 ## Project status
 
-The repository contains an existing application implementation and historical functional documentation. A clean build, local startup and live deployment have not been verified. Historical demo credentials are not production credentials; do not reuse them.
+The repository contains an existing application implementation and historical functional documentation. The Vite bundle, backend build, local PostgreSQL demo API smoke tests and all six dashboard entry points in a headless browser have passed. The Render-hosted demo is live; its health endpoint and all six role API smoke tests passed against Neon PostgreSQL. Legacy frontend typecheck errors and dependency audit findings remain. This is a synthetic-data portfolio demo, not a fully hardened production system. Historical demo credentials are not production credentials; do not reuse them.
 
+
+## Portfolio demo
+
+The project now includes a passwordless, read-only demo with six selectable roles and synthetic PostgreSQL data. The [deployment guide](docs/DEPLOYMENT.md) explains the Render Free and Neon Free setup. **[Open the live demo](https://trashbin-manager-demo-elss.onrender.com/)** — choose a role on the login screen, without entering credentials. Free hosting may have a cold start.
+
+Public demo mode is separate from historical production data and does not permit database-changing GraphQL operations.

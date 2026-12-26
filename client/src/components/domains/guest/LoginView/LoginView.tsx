@@ -2,7 +2,7 @@ import { App, Button } from 'antd'
 import { Form } from 'react-final-form'
 import { Link } from 'react-router-dom'
 import { useMutation } from '@apollo/client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AiFillEye, AiFillEyeInvisible } from 'react-icons/ai'
 import { IdleLogoutModal } from '../../common/IdleLogoutModal/IdleLogoutModal'
 import styles from './LoginView.module.scss'
@@ -32,6 +32,28 @@ export const LoginView: React.FC = () => {
   const [login, { loading }] = useMutation(loginMutation)
   const [showPassword, setShowPassword] = useState(false)
   const { notification } = App.useApp()
+  const [demo, setDemo] = useState<boolean | null>(null)
+  const [demoRole, setDemoRole] = useState<number | null>(null)
+  useEffect(() => {
+    fetch('/api/demo')
+      .then(response => response.json())
+      .then(data => setDemo(data.enabled === true))
+      .catch(() => setDemo(false))
+  }, [])
+  const enterDemo = async (role: number) => {
+    setDemoRole(role)
+    try {
+      const response = await fetch('/api/demo/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role }),
+      })
+      if (!response.ok) throw new Error('Demo unavailable')
+      await client.resetStore()
+    } catch {
+      notification.error({ message: 'Demo jest chwilowo niedostępne. Spróbuj ponownie.' })
+    } finally { setDemoRole(null) }
+  }
 
   const onSubmit = async (values: LoginFormValues) => {
     const { data } = await login({
@@ -90,6 +112,18 @@ export const LoginView: React.FC = () => {
       <IdleLogoutModal />
       <div className={styles.loginWrapper}>
         <div className={styles.formWrapper}>
+          {demo === null ? <p>Ładowanie…</p> : demo ? (
+            <section style={{ width: '100%' }}>
+              <h2>Wypróbuj Trashbin Manager</h2>
+              <p>Wybierz rolę. Bez konta i hasła.</p>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8, margin: '20px 0' }}>
+                {([[4, 'Mieszkaniec'], [5, 'Urzędnik'], [6, 'Superurzędnik'], [9, 'Firma'], [10, 'Spółdzielnia'], [7, 'Administrator']] as const).map(([role, label]) => (
+                  <Button key={role} type="primary" loading={demoRole === role} disabled={demoRole !== null} onClick={() => void enterDemo(role)} style={{ height: 'auto', whiteSpace: 'normal', minHeight: 40 }}>{label}</Button>
+                ))}
+              </div>
+              <p>Publiczne demo · fikcyjne dane · tylko odczyt</p>
+            </section>
+          ) : <>
           <Form onSubmit={onSubmit} validate={validateRequiredInputs}>
             {({ handleSubmit }) => (
               <form onSubmit={handleSubmit} className={styles.form}>
@@ -137,6 +171,7 @@ export const LoginView: React.FC = () => {
           <div className={styles.registerContainer}>
             <Link to="/forgot">Przypomnij hasło</Link>
           </div>
+          </>}
         </div>
       </div>
     </>

@@ -147,6 +147,7 @@ export const AppLayout: React.FC = () => {
               )}
             </header>
             <SessionTimer />
+            {user?.basicInfo?.users_login.endsWith("@demo.invalid") && <div style={{ textAlign: "center", padding: 8, background: "#eef6e7" }}>Demo · fikcyjne dane · tylko odczyt</div>}
             {user?.basicInfo?.users_statusID === 3 ? null : (
               <>
                 <div className={styles.navigationDetails}>

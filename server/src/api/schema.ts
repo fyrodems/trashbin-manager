@@ -6,7 +6,9 @@ import * as types from '../graphql'
 
 export const schema = makeSchema({
   types,
-  outputs: {
+  // Nexus disables generation in production by default, including Render builds.
+  shouldGenerateArtifacts: !__filename.endsWith('.js'),
+  outputs: __filename.endsWith(".js") ? false : {
     typegen: join(__dirname, '..', 'nexus-typegen.ts'),
     schema: join(__dirname, '..', 'schema.graphql'),
   },

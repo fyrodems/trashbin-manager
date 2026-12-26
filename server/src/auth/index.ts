@@ -6,6 +6,6 @@ import { logout } from './logout.controller'
 const router = Router()
 
 router.get('/renew', renew)
-router.get('/logout', logout)
+router.post('/logout', logout)
 
 export default router

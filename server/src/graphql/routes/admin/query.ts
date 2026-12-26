@@ -13,6 +13,7 @@ export const AdminQueryExtension = extendType({
   definition(t) {
     t.field('admin', {
       type: 'AdminQuery',
+      authorize: (_parent, _args, { user }) => Boolean(user && [7].includes(user.users_typeID)),
       resolve() {
         return true
       },

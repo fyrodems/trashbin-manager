@@ -79,6 +79,7 @@ export const UserDumpsterGetQuery = extendType({
         const dumpstersContracts = dumpsters.map((d) => {
           return {
             ...d,
+            bins: [],
             contracts: contractsRates
               .filter((c) => c.dumpsterContract_dumpsterID === d.dumpster_ID)
               .map((c) => ({
@@ -92,6 +93,7 @@ export const UserDumpsterGetQuery = extendType({
         })
 
         return dumpstersContracts as Array<{
+          bins: Array<{ dumpsterBin_ID: number; dumpsterBin_dumpsterID: number; dumpsterBin_typeID: number; dumpsterBin_isFull: boolean }>
           dumpster_ID: number
           dumpster_name: string
           dumpster_description: string

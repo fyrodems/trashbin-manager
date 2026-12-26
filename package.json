@@ -1,8 +1,10 @@
 {
   "scripts": {
     "prettier": "prettier \"./client/src/**/*.{ts,tsx,json}\" --write",
-    "dev": "concurrently \"cd client && npm run dev\" \" cd server && npm run dev\" \"cd client && npm run codegen \"",
-    "prod" : "concurrently \"cd client && npm run dev\" \" cd server && npm run dev\""
+    "dev": "concurrently \"npm --prefix client run dev\" \"npm --prefix server run dev\"",
+    "prod": "npm --prefix server start",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "test:demo": "node scripts/smoke-demo.mjs"
   },
   "devDependencies": {
     "xo": "^0.54.2"

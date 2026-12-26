@@ -157,7 +157,7 @@ export const UserApplicationsGetQuery = extendType({
             dumpstersApplications_cardNumber:
               d.dumpstersApplications_cardNumber,
             dumpstersApplications_dumpsterName:
-              d.dumpstersApplications_dumpsterName?.dumpster_name,
+              d.dumpstersApplications_dumpsterName?.dumpster_name ?? "",
           }
         })
 

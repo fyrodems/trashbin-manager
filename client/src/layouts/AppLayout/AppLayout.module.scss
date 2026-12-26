@@ -15,7 +15,7 @@
 }
 
 .page::before {
-  background-image: url('./../../../backgrounds/background.webp');
+  background-image: url('/backgrounds/background.webp');
   padding: 0;
   background-repeat: no-repeat;
   background-position: center;
@@ -98,7 +98,7 @@
 
   &:has([class^='_loginWrapper']) {
     padding: 0;
-    background-image: url('./../../../backgrounds/pixelisedDumpsterLogin.webp');
+    background-image: url('/backgrounds/pixelisedDumpsterLogin.webp');
     background-repeat: no-repeat;
     background-position: top;
     background-size: cover;

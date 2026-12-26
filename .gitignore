@@ -84,8 +84,6 @@ server/config.json
 .xo-config.json
 
 # w tym te, które zawierają adresy lokalne
-/client/vite.config.ts
-/client/codegen.ts
-/client/src/auth/authClient.ts
-/client/src/graphql/client.ts
-/server/src/api/index.ts
+.env
+.env.*
+!.env.example

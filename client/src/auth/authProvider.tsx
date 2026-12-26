@@ -75,9 +75,9 @@ export const AuthProvider: React.FC<PropsWithChildren<{}>> = ({ children }) => {
   const auth: AuthInfo = {
     user: data?.user?.info?.get ?? null,
     loggedIn:
-      Boolean(data) &&
+      Boolean(data?.user?.info?.get) &&
       !error &&
-      data?.user?.info?.get?.basicInfo?.users_statusID !== 3,
+      data?.user?.info?.get?.basicInfo?.users_statusID === 1,
     loading,
     async refetchUserData() {
       try {
