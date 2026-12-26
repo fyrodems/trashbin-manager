@@ -65,11 +65,11 @@ Before starting the application, configure the development database and token en
 
 ## Project status
 
-The repository contains an existing application implementation and historical functional documentation. The Vite bundle, backend build, local PostgreSQL demo API smoke tests and all six dashboard entry points in a headless browser have passed. Public hosting has not been verified; legacy frontend typecheck errors remain. Historical demo credentials are not production credentials; do not reuse them.
+The repository contains an existing application implementation and historical functional documentation. The Vite bundle, backend build, local PostgreSQL demo API smoke tests and all six dashboard entry points in a headless browser have passed. The Render-hosted demo is live; its health endpoint and all six role API smoke tests passed against Neon PostgreSQL. Legacy frontend typecheck errors and dependency audit findings remain. This is a synthetic-data portfolio demo, not a fully hardened production system. Historical demo credentials are not production credentials; do not reuse them.
 
 
 ## Portfolio demo
 
-The project now includes a passwordless, read-only demo with six selectable roles and synthetic PostgreSQL data. The [deployment guide](docs/DEPLOYMENT.md) explains the Render Free and Neon Free setup. A hosted URL will be added after deployment is verified.
+The project now includes a passwordless, read-only demo with six selectable roles and synthetic PostgreSQL data. The [deployment guide](docs/DEPLOYMENT.md) explains the Render Free and Neon Free setup. **[Open the live demo](https://trashbin-manager-demo-elss.onrender.com/)** — choose a role on the login screen, without entering credentials. Free hosting may have a cold start.
 
 Public demo mode is separate from historical production data and does not permit database-changing GraphQL operations.
