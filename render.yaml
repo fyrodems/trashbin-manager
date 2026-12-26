@@ -3,10 +3,12 @@ services:
     name: trashbin-manager-demo
     runtime: node
     plan: free
-    buildCommand: npm ci --legacy-peer-deps && npm ci --prefix client --legacy-peer-deps && npm ci --prefix server && npm run build --prefix server && npm run build --prefix client
+    buildCommand: npm ci --include=dev --legacy-peer-deps && npm ci --prefix client --include=dev --legacy-peer-deps && npm ci --prefix server --include=dev && npm run build --prefix server && npm run build --prefix client
     startCommand: cd server && npm run db:deploy && npm run demo:seed && npm start
     healthCheckPath: /api/health
     envVars:
+      - key: NODE_ENV
+        value: production
       - key: NODE_VERSION
         value: 22.16.0
       - key: DEMO_MODE

@@ -8,7 +8,7 @@ One free Render Web Service serves both the Vite bundle and Express GraphQL API 
 
 1. Create a new Neon Free project named trashbin-manager-demo. Do not copy production data into it.
 2. Connect Render to this GitHub repository. Import the root render.yaml blueprint on the Free instance plan.
-3. Enter the Neon PostgreSQL connection string as DATABASE_URL when prompted. Keep it secret. Render generates separate access and refresh token secrets.
+3. Enter the direct (non-pooled) Neon PostgreSQL connection string as DATABASE_URL when prompted. Keep it secret. Render generates separate access and refresh token secrets.
 4. Confirm that the service plan is Free before deploying. The build compiles both packages; startup applies the PostgreSQL baseline and inserts six synthetic roles and example records.
 5. Verify /api/health and select each role at /login. Run node scripts/smoke-demo.mjs locally with SMOKE_URL set to the public base URL.
 
@@ -26,4 +26,6 @@ Historical credentials and the former hardcoded email-provider key must be revok
 
 The backend TypeScript build and client Vite bundle are independent commands. The client also has a typecheck command; legacy UI typing errors remain and are tracked separately rather than represented as a clean typecheck.
 
-Use node scripts/smoke-demo.mjs with the server running. The check covers health, all six roles, logout, and mutation/batch rejection. CI runs against a disposable PostgreSQL service.
+Use node scripts/smoke-demo.mjs with the server running. The check covers health, all six roles, logout, and mutation/batch rejection. CI runs against a disposable PostgreSQL service. A local headless Chromium smoke test also opened all six role dashboards without uncaught JavaScript errors. Full navigation and legacy write workflows have not been exhaustively tested.
+
+For browser smoke tests, install Playwright in an isolated development environment and run `node scripts/smoke-ui.cjs` while the app is running. Set `SMOKE_URL` to test a hosted deployment, and `CHROMIUM_PATH` to point to a compatible local Chromium if needed.

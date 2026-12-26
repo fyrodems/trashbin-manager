@@ -2120,7 +2120,6 @@ export type UserInfoType = {
   /** login/email */
   users_login: Scalars['String'];
   users_name: Scalars['String'];
-  users_password: Scalars['String'];
   users_phoneNumber?: Maybe<Scalars['String']>;
   /** ID statusu usera */
   users_statusID: Scalars['Int'];

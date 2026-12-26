@@ -1,11 +1,11 @@
 # Development guide
 
-This guide is based on the checked-in source and package manifests. A clean local startup has not been verified.
+This guide is based on the checked-in source and package manifests. Local startup, six role API checks and the six dashboard smoke views were verified against an isolated PostgreSQL instance.
 
 ## Prerequisites
 
 - Node.js and npm (the manifests use Node 18-era types; no supported runtime version is explicitly pinned).
-- A dedicated dedicated PostgreSQL development database.
+- A dedicated PostgreSQL development database.
 - Git.
 
 ## Install dependencies
@@ -13,8 +13,8 @@ This guide is based on the checked-in source and package manifests. A clean loca
 ```sh
 git clone https://github.com/fyrodems/trashbin-manager.git
 cd trashbin-manager
-npm ci
-npm ci --prefix client
+npm ci --legacy-peer-deps
+npm ci --prefix client --legacy-peer-deps
 npm ci --prefix server
 ```
 

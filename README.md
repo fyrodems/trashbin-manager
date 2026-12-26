@@ -56,8 +56,8 @@ trashbin-manager/
 Install dependencies from the repository root:
 
 ```sh
-npm ci
-npm ci --prefix client
+npm ci --legacy-peer-deps
+npm ci --prefix client --legacy-peer-deps
 npm ci --prefix server
 ```
 
@@ -65,7 +65,7 @@ Before starting the application, configure the development database and token en
 
 ## Project status
 
-The repository contains an existing application implementation and historical functional documentation. The Vite bundle, backend build and local PostgreSQL demo API smoke test have passed. Public hosting has not been verified; legacy frontend typecheck errors remain. Historical demo credentials are not production credentials; do not reuse them.
+The repository contains an existing application implementation and historical functional documentation. The Vite bundle, backend build, local PostgreSQL demo API smoke tests and all six dashboard entry points in a headless browser have passed. Public hosting has not been verified; legacy frontend typecheck errors remain. Historical demo credentials are not production credentials; do not reuse them.
 
 
 ## Portfolio demo

@@ -6,7 +6,7 @@ import * as types from '../graphql'
 
 export const schema = makeSchema({
   types,
-  outputs: process.env.NODE_ENV === "production" ? false : {
+  outputs: __filename.endsWith(".js") ? false : {
     typegen: join(__dirname, '..', 'nexus-typegen.ts'),
     schema: join(__dirname, '..', 'schema.graphql'),
   },
