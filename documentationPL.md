@@ -4,7 +4,6 @@
 
 1. [Opis aplikacji](#opis-aplikacji)
 2. [Opis funkcjonalności](#opis-funkcjonalności)
-3. [Dane do logowania](#dane-do-logowania)
 
 ## Opis aplikacji
 
@@ -52,14 +51,6 @@ Aplikacja zapewnia bezpieczne logowanie, kontrolę dostępu do danych oraz inter
 - Posiada możliwość dodawania altan śmietnikowych do systemu oraz przypisywania ich konkretnym podmiotom.
 - Tworzy konta superUrzędników oraz zatwierdza wnioski o wysłanie pakietów kart.
 
-## Dane do logowania
+## Dostęp demonstracyjny
 
-Wszystkie konta mają hasło: qqqqqqq1
-
-**Loginy użytkowników:**
-
-- użytkownik indywidualny: uzytkownik@kratki.com
-- urzędnik: urzednik@kratki.com
-- superUrzędnik: superurzednik@kratki.com
-- firma: firma@kratki.com
-- spółdzielnia mieszkaniowa: spoldzielnia@kratki.com
+Wybierz rolę na ekranie demo. Współdzielone historyczne dane logowania zostały wycofane.

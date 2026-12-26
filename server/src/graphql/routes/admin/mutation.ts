@@ -13,6 +13,7 @@ export const AdminMutationExtension = extendType({
   definition(t) {
     t.field('admin', {
       type: AdminMutation,
+      authorize: (_parent, _args, { user }) => Boolean(user && [7].includes(user.users_typeID)),
       resolve() {
         return true
       },

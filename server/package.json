@@ -5,10 +5,14 @@
   "main": "server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "SET NODE_ENV=development & nodemon -e ts,js --exec ts-node -r tsconfig-paths/register ./src/api/index.ts",
-    "build": "tsc",
-    "start": "NODE_ENV=production node dist/src/api/index.js",
-    "seed": "prisma db push && node prisma/seed/index.js"
+    "dev": "nodemon -e ts,js --ignore src/nexus-typegen.ts --exec ts-node -r tsconfig-paths/register src/api/index.ts",
+    "build": "npm run db:generate && npm run schema:generate && tsc",
+    "start": "TS_NODE_BASEURL=./dist node -r tsconfig-paths/register dist/src/api/index.js",
+    "seed": "prisma db push && node prisma/seed/index.js",
+    "schema:generate": "NODE_ENV=development ts-node -r tsconfig-paths/register src/api/schema.ts",
+    "db:generate": "prisma generate --schema prisma/postgresql/schema.prisma",
+    "db:deploy": "prisma migrate deploy --schema prisma/postgresql/schema.prisma",
+    "demo:seed": "node prisma/demo-seed.cjs"
   },
   "dependencies": {
     "@apollo/server": "4.5.0",

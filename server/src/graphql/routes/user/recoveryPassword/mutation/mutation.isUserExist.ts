@@ -18,6 +18,7 @@ export const IsUserExist = extendType({
         props: 'IsUserExistProps',
       },
       async resolve(_parent, { props }, { prisma }) {
+        if (!process.env.POSTMARK_SERVER_TOKEN || !process.env.POSTMARK_FROM) return null
         if (!props?.users_login) {
           throw new TypeError('Login can not be empty')
         }
@@ -43,11 +44,9 @@ export const IsUserExist = extendType({
 
           // send email
           try {
-            const client = new postmark.ServerClient(
-              '36790901-6852-44ae-9f89-49b8a5dcb804'
-            )
+            const client = new postmark.ServerClient(process.env.POSTMARK_SERVER_TOKEN || '')
             await client.sendEmail({
-              From: 's.wierzbicki@kratki.com',
+              From: process.env.POSTMARK_FROM || '',
               To: foundUser.users_login,
               Subject: 'Twój token do zmiany hasła',
               HtmlBody: `Wprowadz kod na stronie: <b>${recToken.join('')}</b>`,

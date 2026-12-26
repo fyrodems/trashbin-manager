@@ -53,7 +53,7 @@ export const removeRefreshToken = async (refreshToken: string) => {
   const payload = decodeRefreshToken(refreshToken)
 
   if (payload === null) {
-    throw new Error('Wrong token')
+    return
   }
 
   try {

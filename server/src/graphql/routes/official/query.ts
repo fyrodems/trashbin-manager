@@ -13,6 +13,7 @@ export const OfficialQueryExtension = extendType({
   definition(t) {
     t.field('official', {
       type: 'OfficialQuery',
+      authorize: (_parent, _args, { user }) => Boolean(user && [5, 6].includes(user.users_typeID)),
       resolve() {
         return true
       },

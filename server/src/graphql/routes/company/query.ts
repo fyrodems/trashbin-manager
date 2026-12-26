@@ -13,6 +13,7 @@ export const CompanyQueryExtension = extendType({
   definition(t) {
     t.field('company', {
       type: 'CompanyQuery',
+      authorize: (_parent, _args, { user }) => Boolean(user && [9, 10].includes(user.users_typeID)),
       resolve() {
         return true
       },

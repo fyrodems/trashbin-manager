@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "vite build",
     "preview": "vite preview",
-    "codegen": "cross-env NODE_TLS_REJECT_UNAUTHORIZED=0 graphql-codegen --watch",
-    "codegen-dev": "cross-env NODE_TLS_REJECT_UNAUTHORIZED=0 graphql-codegen --watch --verbose"
+    "codegen": "graphql-codegen --config codegen.ts",
+    "codegen-dev": "graphql-codegen --config codegen.ts --watch",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@ant-design/icons": "5.0.1",
@@ -33,7 +34,8 @@
     "react-final-form": "6.5.9",
     "react-icons": "4.11.0",
     "react-idle-timer": "^5.7.2",
-    "react-router-dom": "6.9.0"
+    "react-router-dom": "6.9.0",
+    "@ant-design/plots": "1.2.5"
   },
   "devDependencies": {
     "@types/node": "^18.15.11",

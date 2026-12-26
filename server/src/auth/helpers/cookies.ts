@@ -9,8 +9,8 @@ const msDay =
   1000 /* in second */ * 60 /* in minute */ * 60 /* in hour */ * 24 /* in day */
 
 const options: CookieOptions = {
-  secure: false,
-  /* sameSite: 'strict',  */
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'strict',
   httpOnly: true,
   path: '/',
 }
@@ -37,7 +37,6 @@ export const clearCookies = (res: Response) => {
   })
 
   res.clearCookie('access_token', {
-    maxAge: msDay,
     ...options,
   })
 }
