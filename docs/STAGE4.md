@@ -37,3 +37,49 @@ Remaining findings: Apollo's GraphQL Tools range; minimatch in graphql-config an
 ## Deferred
 
 The remaining legacy multi-entity write workflows, large selected-user/application resolvers, tenant-level schema constraints, nested relation/query costs and DB statement timeouts need focused work. The group cap limits returned aggregate rows, not server-side aggregation cost. Full CSS/Sass migration, deeper frontend state cleanup, visual modernization, production observability, and real-data readiness remain later steps. No dead-code cleanup should reactivate disabled password recovery or resident search.
+
+## Release record — 2026-12-27
+
+- [PR #4](https://github.com/fyrodems/trashbin-manager/pull/4) was squash-merged to main at `b1775c0a04c203b906f58b239b619e0c35f89f6d`. Branch and PR CI passed; the [post-merge main CI run](https://github.com/fyrodems/trashbin-manager/actions/runs/52144106714) passed all checks, including eight unit tests, code generation, bundle budget, clean builds/typecheck, disposable PostgreSQL seed twice and independent reader permissions, API and Chromium checks for all six roles.
+- Render deploy `dep-dcokilrtqb8s7384hceg` reached live on that exact commit after a manual trigger; auto-deploy had not triggered during the observation window despite being enabled. No live database migration or credential change was required. Hosted health returned `{"ok":true,"demo":true}`; the hosted API smoke suite passed all six roles, demo guards and cross-role isolation.
+- Representative hosted UI navigation was additionally checked in a browser. One logout required a retry; the login screen briefly retained the prior demo identity until reload. This is an observed intermittent symptom, not a confirmed root cause or proof of a server-side session leak. The automated CI logout checks passed.
+- A separate local browser run against the hosted site was unavailable because the local Chromium executable was missing and its download failed; CI Chromium and the representative cloud-browser checks provided coverage instead. These checks do not certify every UI workflow.
+- Stage 4 is complete for its defined synthetic read-only scope. The audit snapshot above remains open debt, including the high server production advisory. This is not a real-data release.
+
+## Remaining roadmap (updated 2026-12-27)
+
+The following stages organize the remaining work from [STABILITY.md](STABILITY.md), [SECURITY.md](SECURITY.md), [STAGE3.md](STAGE3.md), and the post-release observations above. Stage numbers describe the proposed implementation order, not completed milestones. Keep the public demo synthetic and read-only throughout.
+
+### Stage 5 — release reliability, session regressions and dependency risk (next)
+
+- [ ] Investigate why Render did not automatically deploy the merged main commit. Verify GitHub integration, branch and deploy settings; document a repeatable release procedure with CI gate, exact deployed SHA, health/API smoke checks and rollback. Validate the next authorized deployment end to end; retain documented manual fallback if auto-deploy cannot be restored.
+- [ ] Reproduce and fix intermittent logout/stale demo identity; inspect cookie clearing, client auth state, Apollo cache/in-flight requests and navigation. Add repeatable login → logout → role switch/reload tests for all six roles, including restricted-route access after logout and no prior-role data shown.
+- [ ] Review the high server runtime GraphQL Tools advisory first; assess actual exposure, compatible patches, and whether a supported Apollo/Nexus/schema migration is necessary. Recheck the moderate minimatch advisories (client/server dev tree), patch safely, preserve lockfile reproducibility, and document mitigations/owner and a follow-up if no supported fix exists. Do not force unsupported dependency overrides.
+- [ ] Improve release observability: sanitized error/latency/429 metrics, health and uptime monitoring, deployment failure alerts and documented recovery; distinguish Free-tier cold starts from actual failures. No credentials or personal data in logs.
+- [ ] Run clean CI, test the hosted release and record exact commit and results. Local browser setup should be reproducible or explicitly delegated to CI; do not imply exhaustive hosted UI coverage.
+
+### Stage 6 — backend boundaries, data integrity and scalability
+
+- [ ] Refactor oversized selected-user/application resolvers into focused services; define explicit role, community and ownership scope and test allowed/denied access.
+- [ ] Add bounded nested relation pagination/query budgets and database statement timeouts; profile selected-user/report queries, indexes and aggregate cost. Avoid silently returning incomplete results.
+- [ ] Review tenant relationship constraints and integrity, using disposable synthetic PostgreSQL migrations and testing cross-community references.
+- [ ] Evaluate infrastructure/distributed rate limiting and concurrency controls; retain fail-closed read-only protections and verify runtime grants after migrations.
+- [ ] Expand backend unit/integration tests and document query contracts; preserve all six roles and the public demo gate.
+
+### Stage 7 — frontend quality and portfolio polish
+
+- [ ] Clean up duplicated frontend state, legacy hooks/components and CSS/Sass deprecations; do not reactivate intentionally disabled flows.
+- [ ] Profile real load/navigation timings, optimize the remaining large shared JS chunk, set measurable budgets and record Lighthouse or equivalent before/after measurements separately from raw bundle size.
+- [ ] Improve responsive behavior, accessibility, loading/empty/error states, visible read-only affordances, and consistent visual language without changing role authorization.
+- [ ] Expand E2E coverage to meaningful role workflows and regressions, including mobile viewport checks; refresh README, architecture, development/deployment documentation and portfolio presentation.
+
+### Stage 8 — optional real-data/production readiness (separate decision)
+
+Not required to finish a portfolio demo. Do not enable real data or writes merely because stages 5–7 pass.
+
+- [ ] Audit and design object-level authorization for all legacy mutations: application review, official administration, card ownership/assignment/lending, contracts, account lifecycle and cross-community history.
+- [ ] Model transactional changes and state transitions with integrity constraints, validation and positive/negative integration tests on isolated synthetic databases. Review PIN/authentication and recovery design.
+- [ ] Review historical secret exposure privately and confirm revocation/rotation of any previously valid secrets with their owner; review token lifecycle and revocation, privacy, retention, access auditing, incident response, backup/restore and security review.
+- [ ] Establish production infrastructure, observability and independent security acceptance. Any decision to enable real-data use or writes requires explicit approval and a separate release plan.
+
+Acceptance for the portfolio path: stages 5–7 pass their agreed checks, CI is green, the hosted demo matches the verified main commit, and outstanding risks are documented with owners/mitigations. No claim of production readiness.
