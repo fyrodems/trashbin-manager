@@ -99,23 +99,23 @@ async function main() {
         let oldResponseReady
         const ready = new Promise(resolve => { oldResponseReady = resolve })
         const hold = new Promise(resolve => { releaseOldResponse = resolve })
-        await page.route('**/graphql', async route => {
+        let held = false
+        const delayOneDashboardRead = async route => {
+          const operation = route.request().postDataJSON()?.operationName
+          if (held || operation === 'CurrentUser') return route.continue()
+          held = true
           try {
             const response = await route.fetch()
             oldResponseReady()
             await hold
             await route.fulfill({ response })
           } catch { /* document replacement may cancel the request */ }
-        }, { times: 1 })
-        if (scenario.link) {
-          // A real Apollo query from a role-specific view is pending.
-          await page.getByRole('link', { name: scenario.link, exact: true }).click()
-        } else await page.evaluate(() => {
-          void fetch('/graphql', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ query: '{ user { info { get { userType } } } }' }),
-          }).catch(() => {})
-        })
+        }
+        await page.route('**/graphql', delayOneDashboardRead)
+        // Reload creates a fresh dashboard query cache. CurrentUser is
+        // deliberately not held, so the authenticated menu stays usable.
+        await page.reload()
+        await page.locator('[class*="navigationDetails"]').getByText('Demo – ' + scenario.role, { exact: false }).waitFor({ state: 'visible' })
         await Promise.race([ready, new Promise((_, reject) => {
           const timer = setTimeout(() => reject(new Error('Delayed request did not reach server')), 10000)
           timer.unref()
@@ -124,7 +124,10 @@ async function main() {
           await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
           await page.waitForURL('**/login')
           await visibleText('Wypróbuj Trashbin Manager')
-        } finally { releaseOldResponse() }
+        } finally {
+          releaseOldResponse()
+          await page.unroute('**/graphql', delayOneDashboardRead)
+        }
         assert.equal(await page.locator('[class*="navigationDetails"]').getByText(new RegExp('Demo – ' + scenario.role)).count(), 0)
         assert.ok(!(await context.cookies()).some(cookie => ['access_token', 'refresh_token'].includes(cookie.name)))
         await page.reload()

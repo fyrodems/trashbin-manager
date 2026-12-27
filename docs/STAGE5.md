@@ -115,3 +115,8 @@ preferred setting for the next release.
 
 Post-merge CI, actual deploy and hosted verification must be recorded
 before marking stage 5 complete.
+
+Release tracking: [PR #5](https://github.com/fyrodems/trashbin-manager/pull/5)
+contains CI/deployment evidence and the exact released commit once recorded.
+Render's setting was changed to After CI Checks Pass with owner approval
+and confirmed via the service API (`autoDeployTrigger: checksPass`).
