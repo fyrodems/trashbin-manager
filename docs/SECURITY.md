@@ -47,3 +47,15 @@ Report suspected security issues privately to the repository maintainers, withou
 ## Stage 4 follow-up
 
 Stage 4 preserves the Stage 2/3 demo boundary. Report aggregates are scoped by the authenticated actor, capped and rejected if incomplete; this does not bound all database work. Startup verifies active synthetic identities, parser errors use sanitized responses, and no-store applies to throttled or malformed API requests. Dependency audit and deferred issues are in [STAGE4.md](STAGE4.md). The public production gate stays closed to real data and writes.
+
+## Stage 5 follow-up
+
+Demo login/logout now replaces the document rather than refetching old
+protected Apollo observers with changed cookies. Identity loading/error
+states are fail-closed in the UI, and the SPA shell is no-store. This does
+not revoke an already-issued access token or authorize legacy writes.
+Structured request and GraphQL error-count logs exclude credentials,
+identities, request bodies and arbitrary error text. The high Apollo
+transitive advisory and moderate dev-only minimatch advisories remain
+documented in [STAGE5.md](STAGE5.md); forced fixes are not considered safe.
+The production gate and independent reader grants are unchanged.

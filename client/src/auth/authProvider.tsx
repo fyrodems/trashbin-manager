@@ -2,6 +2,7 @@ import {
   type PropsWithChildren,
   createContext,
   useContext,
+  useEffect,
   useState,
 } from 'react'
 import { useQuery } from '@apollo/client'
@@ -91,14 +92,19 @@ const currentUserQuery = graphql(`
 `)
 
 export const AuthProvider: React.FC<PropsWithChildren<{}>> = ({ children }) => {
-  const [idleLoggedOut, setIdleLoggedOut] = useState(false)
-  const { data, error, loading, refetch } = useQuery(currentUserQuery)
+  const [idleLoggedOut, setIdleLoggedOut] = useState(() => {
+    try { return sessionStorage.getItem('idle-logout') === 'true' } catch { return false }
+  })
+  useEffect(() => {
+    try { sessionStorage.removeItem('idle-logout') } catch { /* storage may be disabled */ }
+  }, [])
+  const { data, error, loading, refetch } = useQuery(currentUserQuery, { fetchPolicy: 'network-only' })
 
   const auth: AuthInfo = {
-    user: normalizeUser(data?.user?.info?.get),
+    user: error || loading ? null : normalizeUser(data?.user?.info?.get),
     loggedIn:
       Boolean(data?.user?.info?.get) &&
-      !error &&
+      !error && !loading &&
       data?.user?.info?.get?.basicInfo?.users_statusID === 1,
     loading,
     async refetchUserData() {

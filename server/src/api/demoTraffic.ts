@@ -48,9 +48,23 @@ export function demoRequestLog(req: Request, res: Response, next: NextFunction) 
   // Fixed categories, not URLs, query text, cookies, identities or IPs.
   const path = req.originalUrl.split('?')[0]
   const endpoint = path === '/api/demo/login' ? 'login' :
+    path === '/api/auth/logout' ? 'logout' :
+    path === '/api/health' ? 'health' :
     path === '/graphql' ? 'graphql' : 'api'
-  res.once('finish', () => console.log(JSON.stringify({
-    event: 'demo_request', endpoint, status: res.statusCode, durationMs: Date.now() - start,
-  })))
+  let recorded = false
+  const record = (aborted: boolean) => {
+    if (recorded) return
+    recorded = true
+    const status = aborted ? null : res.statusCode
+    const outcome = aborted ? 'aborted' :
+      status === 429 ? 'throttled' :
+      status! >= 500 ? 'error' : status! >= 400 ? 'rejected' : 'ok'
+    console.log(JSON.stringify({
+      event: 'demo_request', endpoint, status, outcome,
+      durationMs: Math.max(0, Date.now() - start),
+    }))
+  }
+  res.once('finish', () => record(false))
+  res.once('close', () => record(!res.writableFinished))
   next()
 }

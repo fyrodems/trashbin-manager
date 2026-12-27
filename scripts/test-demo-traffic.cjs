@@ -46,3 +46,36 @@ test('bounded IP storage fails closed', () => {
   time += 60_000
   assert.equal(request(limit, 'b').accepted, true)
 })
+
+test('request logs classify throttle and abort once without request details', () => {
+  const { demoRequestLog } = require('../server/dist/src/api/demoTraffic.js')
+  const logs = []
+  const original = console.log
+  console.log = value => logs.push(JSON.parse(value))
+  try {
+    const throttled = Object.assign(new EventEmitter(), { statusCode: 429, writableFinished: true })
+    demoRequestLog({ originalUrl: '/graphql?private=not-logged' }, throttled, () => {})
+    throttled.emit('finish')
+    throttled.emit('close')
+    const aborted = Object.assign(new EventEmitter(), { statusCode: 200, writableFinished: false })
+    demoRequestLog({ originalUrl: '/api/auth/logout' }, aborted, () => {})
+    aborted.emit('close')
+    assert.equal(logs.length, 2)
+    assert.deepEqual(logs.map(({ durationMs, ...log }) => log), [
+      { event: 'demo_request', endpoint: 'graphql', status: 429, outcome: 'throttled' },
+      { event: 'demo_request', endpoint: 'logout', status: null, outcome: 'aborted' },
+    ])
+    assert.ok(logs.every(log => Number.isFinite(log.durationMs) && log.durationMs >= 0))
+  } finally { console.log = original }
+})
+
+test('GraphQL errors count fixed categories, never messages or arbitrary codes', () => {
+  const { graphqlErrorCounts } = require('../server/dist/src/api/demoTelemetry.js')
+  assert.deepEqual(graphqlErrorCounts([
+    { extensions: { code: 'FORBIDDEN' }, message: 'not logged' },
+    { extensions: { code: 'UNAUTHENTICATED' } },
+    { extensions: { code: 'GRAPHQL_VALIDATION_FAILED' } },
+    { extensions: { code: 'untrusted' } },
+    {},
+  ]), { denied: 2, invalid: 1, internal: 2 })
+})

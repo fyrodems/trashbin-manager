@@ -6,7 +6,7 @@ import { logout } from '@/auth/authClient'
 import { useAuth } from '@/auth/authProvider'
 
 export const SessionTimer = () => {
-  const { setIdleLoggedOut, loggedIn } = useAuth()
+  const { loggedIn } = useAuth()
   const { notification } = App.useApp()
   const key = 'notification'
 
@@ -30,8 +30,9 @@ export const SessionTimer = () => {
   const handleLogout = async () => {
     if (!loggedIn) return
 
-    setIdleLoggedOut(true)
-    await logout()
+    try { await logout(true) } catch {
+      notification.error({ message: 'Nie udało się zakończyć sesji. Wyloguj się ręcznie.' })
+    }
   }
 
   // warring about no activity idle timer

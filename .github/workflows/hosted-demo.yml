@@ -1,0 +1,32 @@
+name: Hosted demo verification
+on:
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Full CI-verified commit deployed to Render
+        required: true
+        type: string
+  schedule:
+    # A sampled health check, not a keep-alive or continuous availability SLA.
+    - cron: '37 9 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: hosted-demo-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SMOKE_URL: https://trashbin-manager-demo-elss.onrender.com
+      EXPECTED_RELEASE_SHA: ${{ inputs.expected_sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-hosted-release.mjs
+      - name: Verify all role APIs and demo guards after a release
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/smoke-demo.mjs

@@ -118,3 +118,13 @@ After server schema generation, run `npm run codegen --prefix client` and commit
 ## Stage 4 architecture checks
 
 GraphQL client code uses the generated operation types from `client/src/gql/graphql.ts`; the former hand-maintained DocumentNode directories were removed. Keep named operations in named `graphql` template-literal calls so codegen and the Vite optimizer can locate them. Run `node --test scripts/test-demo-traffic.cjs scripts/test-waste-reports.cjs` after the backend build and `node scripts/check-client-bundle.cjs` after the client build. The bundle check measures HTML-referenced JavaScript, not all lazy assets. Use Node 22.22+ (CLI 8/preset 7 require at least 22.18).
+
+## Stage 5 regression checks
+
+The same `scripts/smoke-ui.cjs` now tests failed logout recovery, pending
+requests, cookie removal and role switching within the same tab, plus
+reload and anonymous protected-route checks. Run it with the pinned
+Playwright version above; CI performs the isolated browser checks even if
+the local browser is unavailable. The server unit suite also checks
+sanitized HTTP and GraphQL telemetry. For hosted health and exact release
+identity use the [release runbook](DEPLOYMENT.md#release-runbook-stage-5).
