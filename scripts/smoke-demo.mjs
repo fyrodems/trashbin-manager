@@ -128,7 +128,7 @@ for (const role of roles) {
     assert.ok(report.pieChart.total > 0)
     assert.ok(report.lineChart.some(entry => entry.garbage_sum % 1 !== 0), 'fractional waste weights remain readable')
     assert.ok(Math.abs(report.pieChart.total - report.lineChart.reduce((sum, row) => sum + row.garbage_sum, 0)) < 1e-8, 'all report weights agree')
-    await denied('{ user { garbage { get { result(props: { garbage_startDate: "bad" }) { pieChart { total } } } } } }', cookie, 'invalid report date')
+    await denied('{ user { garbage { get { result(props: { garbage_startDate: "bad", garbage_endDate: "2100-01-01" }) { pieChart { total } } } } } }', cookie, 'invalid report date')
   } else {
     assert.deepEqual(contracts.userContracts, [], 'cannot read another user contract')
     assert.deepEqual(contracts.housingAssociationContracts, [], 'cannot read contracts for cards rented to another user')
