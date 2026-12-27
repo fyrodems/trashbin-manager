@@ -5,6 +5,8 @@ assert.equal(process.env.DEMO_MODE, 'true', 'DEMO_MODE required')
 const target = new URL(process.env.DATABASE_URL)
 assert.ok(['localhost', '127.0.0.1', '[::1]'].includes(target.hostname), 'test requires local isolated PostgreSQL')
 const prisma = require('../server/dist/src/db.js').default
+const { PrismaClient } = require('../server/node_modules/@prisma/client')
+const { assertReadOnlyDatabase } = require('../server/dist/src/api/demoDatabase.js')
 
 async function main() {
   try {
@@ -14,7 +16,15 @@ async function main() {
       data: { users_name: 'Unexpected write' },
     }), /Tryb demo: tylko odczyt danych/)
     await assert.rejects(async () => prisma.$queryRaw`SELECT 1`, /Tryb demo: tylko odczyt danych/)
-    console.log('PASS Prisma read-only middleware')
+    await assertReadOnlyDatabase()
+    const unguarded = new PrismaClient()
+    try {
+      assert.equal(await unguarded.users.count(), 6)
+      await assert.rejects(() => unguarded.users.updateMany({
+        where: { users_ID: -1 }, data: { users_name: 'Unexpected write' },
+      }), /permission denied|access denied/i)
+    } finally { await unguarded.$disconnect() }
+    console.log('PASS Prisma and database read-only barriers')
   } finally { await prisma.$disconnect() }
 }
 main().catch(error => { console.error(error); process.exitCode = 1 })

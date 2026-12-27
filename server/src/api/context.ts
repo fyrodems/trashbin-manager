@@ -1,4 +1,4 @@
-import { type ExpressContextFunctionArgument } from '@apollo/server/express4'
+import { type ExpressContextFunctionArgument } from '@as-integrations/express4'
 import { getUserByAccessToken } from '../auth/helpers/accessToken'
 import { readCookies } from '../auth/helpers/cookies'
 import prisma from '../db'

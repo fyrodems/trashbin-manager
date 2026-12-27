@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/padding-line-between-statements */
 import { useState } from 'react'
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { Line } from '@ant-design/plots'
+import 'chart.js/auto'
+import { Line } from 'react-chartjs-2'
 import { Radio, type RadioChangeEvent } from 'antd'
 import {
   type ActualYearGarbagesWeight,
@@ -89,7 +90,7 @@ export const UserReportYearlyGarbageLineChart: React.FC<
         'Listopad',
         'Grudzień',
       ]
-      const month = polishMonths[idx]
+      const month = polishMonths[months.indexOf(m)]
       const garbageType = mapGarbageType(garbagesType)
       return {
         garbageType,
@@ -104,42 +105,19 @@ export const UserReportYearlyGarbageLineChart: React.FC<
 
   const chartData = data.map((item) => ({
     ...item,
-    value: unit === 'g' ? item.value : (item.value * 1000) / 1000 / 1000,
+    value: unit === 'g' ? item.value : item.value / (unit === 't' ? 1_000_000 : 1000),
   }))
-  const totalWeight = chartData.reduce((sum, entry) => sum + entry.value, 0)
-  const showRadioGroup = totalWeight >= 1000
-  const config: React.ComponentProps<typeof Line> = {
-    data: chartData,
-    xField: 'month',
-    yField: 'value',
-    seriesField: 'garbageType',
-    color: ['#FFE352', '#5278FF', '#257233', '#4e2129', '#2f2f2f'],
-    yAxis: {
-      label: {
-        formatter: (v: string) => `${v} ${unit}`,
-      },
-    },
-    legend: {
-      layout: isMobile() ? 'horizontal' : 'vertical',
-      position: isMobile() ? 'top' : 'right',
-      flipPage: false,
-      offsetY: -5,
-      // maxRow: 5,
-      itemName: {
-        formatter(item: any) {
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-return
-          return item.value
-        },
-      },
-    },
-    smooth: true,
-    animation: {
-      appear: {
-        animation: 'path-in',
-        duration: 800,
-      },
-    },
-  }
+  const totalWeight = data.reduce((sum, entry) => sum + entry.value, 0)
+  const showRadioGroup = totalWeight >= 1_000_000
+  const colors = ['#FFE352', '#5278FF', '#257233', '#4e2129', '#2f2f2f']
+  const labels = Array.from(new Set(chartData.map(item => item.month)))
+  const datasets = garbageCategories.map((category, index) => ({
+    label: mapGarbageType(category),
+    data: chartData.filter(item => item.garbageType === mapGarbageType(category)).map(item => item.value),
+    borderColor: colors[index],
+    backgroundColor: colors[index],
+    tension: 0.3,
+  }))
   return (
     <div
       data-chart-type="line"
@@ -174,7 +152,7 @@ export const UserReportYearlyGarbageLineChart: React.FC<
           />
         </div>
       )}
-      <Line {...config} />
+      <Line aria-label="Roczna masa odpadów według rodzaju" data={{ labels, datasets }} options={{ plugins: { legend: { position: isMobile() ? 'top' : 'right' } }, scales: { y: { beginAtZero: true, title: { display: true, text: unit } } } }} />
     </div>
   )
 }

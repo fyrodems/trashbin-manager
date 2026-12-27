@@ -1,14 +1,14 @@
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
-import { Column, type ColumnConfig } from '@ant-design/plots'
-import { useState } from 'react'
+import 'chart.js/auto'
+import { Bar } from 'react-chartjs-2'
 import { type CompanyGarbageProps, type TotalGarbage } from '../interfaces'
 import { getGarbageLabel } from '@/utils/garbage'
 
 export const CompanyReportColumnChart: React.FC<CompanyGarbageProps> = ({
   allGarbage,
 }) => {
-  const [unit, setUnit] = useState<string>('kg')
+  const unit = 'kg'
 
   if (!allGarbage) return null
 
@@ -30,7 +30,7 @@ export const CompanyReportColumnChart: React.FC<CompanyGarbageProps> = ({
     }
 
     const convertGarbage = (value: number): number => {
-      const conversionFactor = unit === 'kg' ? 1 / 1000 : 1 / 1_000_000
+      const conversionFactor = 1 / 1000
       return Number((value * conversionFactor).toFixed(2))
     }
 
@@ -56,32 +56,12 @@ export const CompanyReportColumnChart: React.FC<CompanyGarbageProps> = ({
     zmieszane: '#2f2f2f',
   }
 
-  // Konfiguracja wykresu
-  const config: ColumnConfig = {
-    data: chartData,
-    xField: 'garbageType',
-    yField: 'value',
-    color: (data) => garbageColors[data.garbageType] ?? '#2f2f2f',
-    yAxis: {
-      label: {
-        formatter: (v: string) => `${v} ${unit}`,
-      },
-    },
-    xAxis: {
-      label: {
-        formatter: (v: string) => getGarbageLabel(v.toString()),
-      },
-    },
-    tooltip: {
-      title() {
-        return ''
-      },
-      customContent(title, data) {
-        return `<div style="padding: 10px;"> ${data[0]?.value} ${unit}</div>`
-      },
-    },
-    legend: false,
-  }
-
-  return <Column {...config} />
+  return <Bar
+    aria-label="Masa odpadów według rodzaju"
+    data={{
+      labels: chartData.map(item => getGarbageLabel(item.garbageType)),
+      datasets: [{ data: chartData.map(item => item.value), backgroundColor: chartData.map(item => garbageColors[item.garbageType]) }],
+    }}
+    options={{ plugins: { legend: { display: false }, tooltip: { callbacks: { label: item => `${item.parsed.y} ${unit}` } } }, scales: { y: { beginAtZero: true, title: { display: true, text: unit } } } }}
+  />
 }

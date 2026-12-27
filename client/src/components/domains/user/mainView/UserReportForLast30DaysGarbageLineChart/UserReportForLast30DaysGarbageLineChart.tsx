@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable import/no-extraneous-dependencies */
 import { type FC, useState } from 'react'
-import { Column } from '@ant-design/plots'
+import 'chart.js/auto'
+import { Bar } from 'react-chartjs-2'
 import { Radio, type RadioChangeEvent } from 'antd'
 import {
   type UserReportForLast30DaysGarbageLineChartProps,
@@ -45,7 +46,7 @@ export const UserReportForLast30DaysGarbageLineChart: FC<
     (acc: GarbageData[], entry) => {
       const weekNumber = getWeekNumber(new Date(entry.garbage_fullDate))
       const year = new Date(entry.garbage_fullDate).getFullYear()
-      const existingEntry = acc.find((item) => item.week === weekNumber)
+      const existingEntry = acc.find((item) => item.week === weekNumber && item.year === year)
 
       if (existingEntry) {
         existingEntry.value += entry.garbage_sum
@@ -79,28 +80,6 @@ export const UserReportForLast30DaysGarbageLineChart: FC<
   const prepData = sortedData.map((el) => {
     return { value: el.value, week: el.week.toString(), id: el.id }
   })
-
-  const config: React.ComponentProps<typeof Column> = {
-    data: prepData,
-    xField: 'id',
-    yField: 'value',
-    color: '#5F8D4E',
-    yAxis: {
-      label: {
-        autoHide: true,
-        autoRotate: false,
-        formatter: (v: string) => `${v} ${getDisplayUnit()}`,
-      },
-    },
-    xAxis: {
-      label: {
-        formatter: (v: string) => `${v.split('-')[1]}. tydzień roku`,
-      },
-    },
-    tooltip: false,
-    legend: false,
-    columnWidthRatio: 0.8,
-  }
 
   return (
     <div
@@ -136,7 +115,10 @@ export const UserReportForLast30DaysGarbageLineChart: FC<
         </div>
       )}
 
-      <Column {...config} />
+      <Bar aria-label="Masa odpadów w ostatnich 30 dniach" data={{
+        labels: prepData.map(item => `${item.week}. tydzień (${item.id.split('-')[0]})`),
+        datasets: [{ data: prepData.map(item => item.value), backgroundColor: '#5F8D4E' }],
+      }} options={{ plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: getDisplayUnit() } } } }} />
     </div>
   )
 }
