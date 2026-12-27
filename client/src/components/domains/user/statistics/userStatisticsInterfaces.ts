@@ -1,7 +1,7 @@
-import { type GarbagePieChartType } from '@/gql/graphql'
+import { type GarbagePieChart } from '@/gql/reportTypes'
 
 export interface GTypesProps {
-  weights: GarbagePieChartType
+  weights: GarbagePieChart
 }
 
 export interface GarbageTypes {

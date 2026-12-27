@@ -1,5 +1,4 @@
 import { type ApolloQueryResult } from '@apollo/client'
-import { type CurrentUserQuery } from '@/gql/userGraphs'
 import { type OfficialUserGetQuery } from '@/gql/graphql'
 
 interface OfficialSelectedUserDataType {
@@ -107,16 +106,12 @@ export interface CardInfo {
 }
 
 export interface OfficialCreateCardFormProps {
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
   userData: OfficialSelectedUserDataType
 }
 
 export interface OfficialCreateContractProps {
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
   userData: OfficialSelectedUserDataType
 }
 
@@ -133,9 +128,7 @@ export interface OfficialAddContractValues {
 
 export interface UserInfoUpdateProps {
   userInfoData: OfficialSelectedUserDataType
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }
 
 export interface UserInfoUpdateValues {

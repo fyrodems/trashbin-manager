@@ -6,58 +6,14 @@ import { useAuth } from '@/auth/authProvider'
 import { logout } from '@/auth/authClient'
 import { HamburgerMenu } from '@/components/domains/common/Hamburger'
 import { isMobileWidth } from '@/utils/functions'
-
-const userMenuList = [
-  { label: 'Mój profil', link: '/profile' },
-  { label: 'Statystyki', link: '/statistics' },
-  { label: 'Karty dostępu', link: '/cards' },
-  { label: 'Przegląd wniosków', link: '/applications' },
-]
-
-const officialMenuList = [
-  { label: 'Wyszukiwarka użytkowników', link: '/users' },
-  { label: 'Utwórz konto użytkownika', link: '/create-user' },
-  { label: 'Altany śmietnikowe', link: '/dumpster' },
-  { label: 'Archiwalne wnioski', link: '/archived-applications' },
-]
-
-const superOfficialMenuList = [
-  { label: 'Wyszukiwarka użytkowników', link: '/users' },
-  { label: 'Utwórz konto użytkownika', link: '/create-user' },
-  { label: 'Lista urzędników', link: '/officials' },
-  { label: 'Altany śmietnikowe', link: '/dumpster' },
-  { label: 'Archiwalne wnioski', link: '/archived-applications' },
-]
-
-const companyMenuList = [
-  { label: 'Mój profil', link: '/company-profile' },
-  { label: 'Altany śmietnikowe', link: '/company-dumpsters' },
-  { label: 'Karty dostępu', link: '/cards' },
-  { label: 'Zamówienia kart', link: '/card-orders' },
-]
-
-const housingAssociationsMenuList = [
-  { label: 'Mój profil', link: '/company-profile' },
-  { label: 'Użytkownicy w spółdzielni', link: '/company-occupants' },
-  { label: 'Altany śmietnikowe', link: '/company-dumpsters' },
-  { label: 'Karty dostępu', link: '/cards' },
-  { label: 'Zamówienia kart', link: '/card-orders' },
-]
-
-const userMenuType: Record<number, Array<{ label: string; link: string }>> = {
-  4: userMenuList,
-  5: officialMenuList,
-  6: superOfficialMenuList,
-  9: companyMenuList,
-  10: housingAssociationsMenuList,
-}
+import { menuForRole } from '@/routes/navigation'
 
 export const AuthenticatedAppMenu: React.FC = () => {
   const [isDropdownOpen, setDropdownOpen] = useState<boolean>(false)
   const dropdownRef = useRef<HTMLDivElement | null>(null)
   const { loggedIn, loading, user } = useAuth()
 
-  const menuList = user?.userType ? userMenuType[user.userType] : []
+  const menuList = menuForRole(user?.userType)
 
   // dropdown ref
   const handleOutsideClick = useCallback(
@@ -101,9 +57,9 @@ export const AuthenticatedAppMenu: React.FC = () => {
       {isDropdownOpen && (
         <nav className={`${styles.mobileNavigation}`}>
           <ul>
-            {menuList?.map((menuItem, i) => {
+            {menuList.map((menuItem) => {
               return (
-                <li key={i}>
+                <li key={menuItem.link}>
                   <NavLink onClick={handleNavLinkClick} to={menuItem.link}>
                     {menuItem.label}
                   </NavLink>
@@ -135,9 +91,9 @@ export const AuthenticatedAppMenu: React.FC = () => {
     <div>
       <nav className={`${styles.desktopNavigation}`}>
         <ul>
-          {menuList?.map((menuItem, i) => {
+          {menuList.map((menuItem) => {
             return (
-              <li key={i}>
+              <li key={menuItem.link}>
                 <NavLink
                   to={menuItem.link}
                   draggable={false}

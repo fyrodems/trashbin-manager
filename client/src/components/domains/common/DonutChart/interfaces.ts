@@ -1,7 +1,7 @@
-import { type GarbagePieChartType } from '@/gql/graphql'
+import { type GarbagePieChart } from '@/gql/reportTypes'
 
 export interface DonutChartProps {
-  chartData: GarbagePieChartType
+  chartData: GarbagePieChart
 }
 
 export interface TargetValueRadioChangeEventType {

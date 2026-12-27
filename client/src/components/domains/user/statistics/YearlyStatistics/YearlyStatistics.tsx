@@ -1,5 +1,5 @@
-import { useEffect, useMemo } from 'react'
-import { Divider } from 'antd'
+import { useMemo } from 'react'
+import { Alert, Divider, Spin } from 'antd'
 import { UserReportYearlyGarbageLineChart } from '../UserReportYearlyGarbageLineChart/UserReportYearlyGarbageLineChart'
 import { UserReportYearlyGarbageTable } from '../UserReportYearlyGarbageTable/UserReportYearlyGarbageTable'
 import useGarbageWeight from '../../hooks/useGarbageWeight'
@@ -8,13 +8,6 @@ import { useFetchGarbageData } from '@/components/domains/common/hooks/useFetchG
 import { getPreviousMonthGarbage } from '@/utils/months'
 
 export const YearlyStatistics = () => {
-  const {
-    setActualYearGarbages,
-    actualYearWeights,
-    getGarbagesByMonth,
-    actualYearGarbages,
-  } = useGarbageWeight()
-
   const date = useMemo(() => {
     return {
       startDate: getPreviousMonthGarbage().firstDayLastYear,
@@ -22,14 +15,11 @@ export const YearlyStatistics = () => {
     }
   }, [])
 
-  const { garbageData } = useFetchGarbageData({
-    date,
-    setActualYearGarbages,
-  })
+  const { garbageData, loading, error } = useFetchGarbageData({ date })
+  const actualYearWeights = useGarbageWeight(garbageData?.lineChart)
 
-  useEffect(() => {
-    getGarbagesByMonth()
-  }, [actualYearGarbages])
+  if (loading) return <Spin aria-label="Ładowanie raportu" />
+  if (error) return <Alert type="error" message="Nie udało się pobrać raportu. Spróbuj ponownie." />
 
   return (
     <>

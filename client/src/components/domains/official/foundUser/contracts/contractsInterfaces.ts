@@ -1,11 +1,7 @@
-import { type ApolloQueryResult } from '@apollo/client'
-import { type CurrentUserQuery } from '@/gql/userGraphs'
 
 export interface ArchivizeContractProps {
   usersContract_ID: number
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }
 
 export interface ContractInfoValues {
@@ -86,9 +82,7 @@ export interface UserContractsInterface {
 export interface OfficialPanelUserContractsProps {
   userContractsData?: UserContractsInterface[] | null
 
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
   userData: OfficialSelectedUserDataType
 }
 

@@ -43,3 +43,7 @@ Report suspected security issues privately to the repository maintainers, withou
 - The runtime only receives the reader URL; the migration/seed role is used separately. See [DEPLOYMENT.md](DEPLOYMENT.md).
 - Bounded resident-search pages, fail-closed top-level list limits, local request budgets and minimal structured request telemetry. These do not replace distributed throttling, DB statement timeouts or production monitoring.
 - See [STAGE3.md](STAGE3.md) for precise limits, dependency changes and outstanding work.
+
+## Stage 4 follow-up
+
+Stage 4 preserves the Stage 2/3 demo boundary. Report aggregates are scoped by the authenticated actor, capped and rejected if incomplete; this does not bound all database work. Startup verifies active synthetic identities, parser errors use sanitized responses, and no-store applies to throttled or malformed API requests. Dependency audit and deferred issues are in [STAGE4.md](STAGE4.md). The public production gate stays closed to real data and writes.

@@ -114,3 +114,7 @@ certify production write workflows or replace a full authorization audit.
 Use Node 22.22+ and npm. For a disposable demo create and seed with an owner connection, then provision `trashbin_demo_reader` using [the deployment guide](DEPLOYMENT.md). Set DATABASE_URL to the reader URL before starting the server or invoking `node scripts/smoke-db.cjs`. Startup rejects writable credentials. Do not use any hosted database for DB regression tests.
 
 After server schema generation, run `npm run codegen --prefix client` and commit the regenerated GraphQL artifacts. CI checks the artifacts against regeneration. Run `node --test scripts/test-demo-traffic.cjs` after the server build.
+
+## Stage 4 architecture checks
+
+GraphQL client code uses the generated operation types from `client/src/gql/graphql.ts`; the former hand-maintained DocumentNode directories were removed. Keep named operations in named `graphql` template-literal calls so codegen and the Vite optimizer can locate them. Run `node --test scripts/test-demo-traffic.cjs scripts/test-waste-reports.cjs` after the backend build and `node scripts/check-client-bundle.cjs` after the client build. The bundle check measures HTML-referenced JavaScript, not all lazy assets. Use Node 22.22+ (CLI 8/preset 7 require at least 22.18).

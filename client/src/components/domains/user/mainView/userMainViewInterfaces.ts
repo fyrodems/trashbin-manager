@@ -1,20 +1,19 @@
 import {
-  type GarbagePieChartType,
-  type GarbageLineChartType,
-  type UserGarbageSummaryQuery,
-  type CardsWithMatchingDumpstersType,
-} from '@/gql/graphql'
+  type GarbagePieChart,
+  type GarbageLineEntry,
+  type CardPreview,
+} from '@/gql/reportTypes'
 
 export interface UserCardsPreviewProps {
-  cards: CardsWithMatchingDumpstersType[]
+  cards: CardPreview[]
 }
 
 export interface UserReportForLast30DaysGarbageDonutChartProps {
-  last30DaysGarbages: GarbagePieChartType
+  last30DaysGarbages: GarbagePieChart
 }
 
 export interface UserReportForLast30DaysGarbageLineChartProps {
-  last30DaysGarbages: GarbageLineChartType[]
+  last30DaysGarbages: GarbageLineEntry[]
 }
 
 export interface GarbageData {
@@ -22,8 +21,4 @@ export interface GarbageData {
   week: number
   value: number
   year: number
-}
-
-export interface UserStateSetterProps {
-  setLast30DaysGarbages: (data: UserGarbageSummaryQuery) => void
 }

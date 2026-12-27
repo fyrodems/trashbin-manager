@@ -1,213 +1,83 @@
-import { type ReactElement } from 'react'
-import { createBrowserRouter, Navigate } from 'react-router-dom'
+import { lazy, type ReactElement } from 'react'
+import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '../layouts/AppLayout'
-import { OfficialFoundUserView } from '../components/domains/official/view/OfficialFoundUserView/OfficialFoundUserView'
-import { Root } from './Root'
 import { AppRoute } from './AppRoute'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { useAuth } from '@/auth/authProvider'
-import { LoginView } from '@/components/domains/guest/LoginView'
-import { RegisterView } from '@/components/domains/guest/RegisterView'
-import { UserProfileView } from '@/components/domains/user/views/UserProfileView/UserProfileView'
-import { UserCardsView } from '@/components/domains/user/views/UserCardsView/UserCardsView'
-import { UserApplicationsView } from '@/components/domains/user/views/UserApplicationsView/UserApplicationsView'
-import { UserStatisticsView } from '@/components/domains/user/views/UserStatisticsView/UserStatisticsView'
-import { OfficialSearchUserView } from '@/components/domains/official/view/OfficialSearchUserView/OfficialSearchUserView'
-import { OfficialCreateNewUserView } from '@/components/domains/official/view/OfficialCreateNewUserView/OfficialCreateNewUserView'
-import { OfficialDumpstersView } from '@/components/domains/official/view/OfficialDumpstersView/OfficialDumpstersView'
-import { OfficialArchivedApplicationsView } from '@/components/domains/official/view/OfficialArchivedApplicationsView/OfficialArchivedApplicationsView'
-import { SuperOfficialCreateOfficialView } from '@/components/domains/official/view/SuperOfficialCreateOfficialView/SuperOfficialCreateOfficialView'
-import { CompanyDumpstersView } from '@/components/domains/company/views/CompanyDumpstersView/CompanyDumpstersView'
-import { CompanyProfileView } from '@/components/domains/company/views/CompanyProfileView/CompanyProfileView'
-import { CompanyCardsOrdersPanel } from '@/components/domains/company/cards/CompanyCardsOrdersPanel/CompanyCardsOrdersPanel'
-import { PasswordReminder } from '@/components/domains/guest/PasswordReminder'
-import { CompanyOccupantsView } from '@/components/domains/company/views/CompanyOccupantsView/CompanyOccupantsView'
+import { canAccessRoute, protectedRoutes, type ProtectedPath } from './navigation'
+import { RouteContent, RouteError } from './RouteContent'
 
-interface CustomRouteProps {
-  element: ReactElement
-  allowedUserTypes: number[]
-  fallback?: string
-}
+const OfficialFoundUserView = lazy(() => import('../components/domains/official/view/OfficialFoundUserView/OfficialFoundUserView').then(module => ({ default: module.OfficialFoundUserView })))
+const Root = lazy(() => import('./Root').then(module => ({ default: module.Root })))
+const LoginView = lazy(() => import('@/components/domains/guest/LoginView').then(module => ({ default: module.LoginView })))
+const RegisterView = lazy(() => import('@/components/domains/guest/RegisterView').then(module => ({ default: module.RegisterView })))
+const UserProfileView = lazy(() => import('@/components/domains/user/views/UserProfileView/UserProfileView').then(module => ({ default: module.UserProfileView })))
+const UserCardsView = lazy(() => import('@/components/domains/user/views/UserCardsView/UserCardsView').then(module => ({ default: module.UserCardsView })))
+const UserApplicationsView = lazy(() => import('@/components/domains/user/views/UserApplicationsView/UserApplicationsView').then(module => ({ default: module.UserApplicationsView })))
+const UserStatisticsView = lazy(() => import('@/components/domains/user/views/UserStatisticsView/UserStatisticsView').then(module => ({ default: module.UserStatisticsView })))
+const OfficialSearchUserView = lazy(() => import('@/components/domains/official/view/OfficialSearchUserView/OfficialSearchUserView').then(module => ({ default: module.OfficialSearchUserView })))
+const OfficialCreateNewUserView = lazy(() => import('@/components/domains/official/view/OfficialCreateNewUserView/OfficialCreateNewUserView').then(module => ({ default: module.OfficialCreateNewUserView })))
+const OfficialDumpstersView = lazy(() => import('@/components/domains/official/view/OfficialDumpstersView/OfficialDumpstersView').then(module => ({ default: module.OfficialDumpstersView })))
+const OfficialArchivedApplicationsView = lazy(() => import('@/components/domains/official/view/OfficialArchivedApplicationsView/OfficialArchivedApplicationsView').then(module => ({ default: module.OfficialArchivedApplicationsView })))
+const SuperOfficialCreateOfficialView = lazy(() => import('@/components/domains/official/view/SuperOfficialCreateOfficialView/SuperOfficialCreateOfficialView').then(module => ({ default: module.SuperOfficialCreateOfficialView })))
+const CompanyDumpstersView = lazy(() => import('@/components/domains/company/views/CompanyDumpstersView/CompanyDumpstersView').then(module => ({ default: module.CompanyDumpstersView })))
+const CompanyProfileView = lazy(() => import('@/components/domains/company/views/CompanyProfileView/CompanyProfileView').then(module => ({ default: module.CompanyProfileView })))
+const CompanyCardsOrdersPanel = lazy(() => import('@/components/domains/company/cards/CompanyCardsOrdersPanel/CompanyCardsOrdersPanel').then(module => ({ default: module.CompanyCardsOrdersPanel })))
+const PasswordReminder = lazy(() => import('@/components/domains/guest/PasswordReminder').then(module => ({ default: module.PasswordReminder })))
+const CompanyOccupantsView = lazy(() => import('@/components/domains/company/views/CompanyOccupantsView/CompanyOccupantsView').then(module => ({ default: module.CompanyOccupantsView })))
 
-const CustomRoute: React.FC<CustomRouteProps> = ({
-  element,
-  allowedUserTypes,
-  fallback = '/login',
-}: CustomRouteProps) => {
+function RoleRoute({ path, element }: { path: ProtectedPath; element: ReactElement }) {
   const { user } = useAuth()
-
-  const isAllowed = user && allowedUserTypes.includes(user.userType)
-  return isAllowed ? element : <Navigate to={fallback} replace />
+  return user && canAccessRoute(path, user.userType)
+    ? <RouteContent>{element}</RouteContent>
+    : <Navigate to="/login" replace />
 }
+
+const routeViews = {
+  'profile': <UserProfileView />,
+  'cards': <UserCardsView />,
+  'applications': <UserApplicationsView />,
+  'statistics': <UserStatisticsView />,
+  'users': <OfficialSearchUserView />,
+  'user/:id': <OfficialFoundUserView />,
+  'create-user': <OfficialCreateNewUserView />,
+  'officials': <SuperOfficialCreateOfficialView />,
+  'dumpster': <OfficialDumpstersView />,
+  'archived-applications': <OfficialArchivedApplicationsView />,
+  'company-profile': <CompanyProfileView />,
+  'company-dumpsters': <CompanyDumpstersView />,
+  'card-orders': <CompanyCardsOrdersPanel />,
+  'company-occupants': <CompanyOccupantsView />,
+} satisfies Record<ProtectedPath, ReactElement>
+
+const roleRoutes: RouteObject[] = (Object.keys(protectedRoutes) as ProtectedPath[]).map(path => ({
+  path,
+  element: <RoleRoute path={path} element={routeViews[path]} />,
+}))
 
 export const router = createBrowserRouter([
-  {
-    path: '/',
-    element: <Root />,
-  },
+  { path: '/', element: <RouteContent><Root /></RouteContent>, errorElement: <RouteError /> },
   {
     path: '/',
     element: <AppLayout />,
+    errorElement: <RouteError />,
     children: [
       {
-        path: '/',
         element: <AuthLayout access="loggedOut" fallback="/home" />,
         children: [
-          {
-            path: 'login',
-            element: <LoginView />,
-          },
-          {
-            path: 'register',
-            element: <RegisterView />,
-          },
-          {
-            path: 'forgot',
-            element: <PasswordReminder />,
-          },
+          { path: 'login', element: <RouteContent><LoginView /></RouteContent> },
+          { path: 'register', element: <RouteContent><RegisterView /></RouteContent> },
+          { path: 'forgot', element: <RouteContent><PasswordReminder /></RouteContent> },
         ],
       },
       {
-        path: '/',
-        element: <AuthLayout access="loggedIn" /* fallback="/login" */ />,
+        element: <AuthLayout access="loggedIn" />,
         children: [
-          {
-            path: 'home',
-            element: <AppRoute />,
-          },
-          /* user */
-          {
-            path: 'profile',
-            element: (
-              <CustomRoute
-                element={<UserProfileView />}
-                allowedUserTypes={[4]}
-              />
-            ),
-          },
-          {
-            path: 'cards',
-            element: (
-              <CustomRoute
-                element={<UserCardsView />}
-                allowedUserTypes={[4, 10, 9]}
-              />
-            ),
-          },
-          {
-            path: 'applications',
-            element: (
-              <CustomRoute
-                element={<UserApplicationsView />}
-                allowedUserTypes={[4]}
-              />
-            ),
-          },
-          {
-            path: 'statistics',
-            element: (
-              <CustomRoute
-                element={<UserStatisticsView />}
-                allowedUserTypes={[4]}
-              />
-            ),
-          },
-
-          /* official */
-          {
-            path: 'users',
-            element: (
-              <CustomRoute
-                element={<OfficialSearchUserView />}
-                allowedUserTypes={[5, 6]}
-              />
-            ),
-          },
-          {
-            path: 'user/:id',
-            element: (
-              <CustomRoute
-                element={<OfficialFoundUserView />}
-                allowedUserTypes={[5, 6]}
-              />
-            ),
-          },
-          {
-            path: 'create-user',
-            element: (
-              <CustomRoute
-                element={<OfficialCreateNewUserView />}
-                allowedUserTypes={[5, 6]}
-              />
-            ),
-          },
-          {
-            path: 'officials',
-            element: (
-              <CustomRoute
-                element={<SuperOfficialCreateOfficialView />}
-                allowedUserTypes={[6]}
-              />
-            ),
-          },
-          {
-            path: 'dumpster',
-            element: (
-              <CustomRoute
-                element={<OfficialDumpstersView />}
-                allowedUserTypes={[5, 6]}
-              />
-            ),
-          },
-          {
-            path: 'archived-applications',
-            element: (
-              <CustomRoute
-                element={<OfficialArchivedApplicationsView />}
-                allowedUserTypes={[5, 6]}
-              />
-            ),
-          },
-          /* company aka. spółdzielnia / firma */
-          {
-            path: 'company-profile',
-            element: (
-              <CustomRoute
-                element={<CompanyProfileView />}
-                allowedUserTypes={[9, 10]}
-              />
-            ),
-          },
-          {
-            path: 'company-dumpsters',
-            element: (
-              <CustomRoute
-                element={<CompanyDumpstersView />}
-                allowedUserTypes={[9, 10]}
-              />
-            ),
-          },
-          {
-            path: 'card-orders',
-            element: (
-              <CustomRoute
-                element={<CompanyCardsOrdersPanel />}
-                allowedUserTypes={[9, 10]}
-              />
-            ),
-          },
-          /* tylko spółdzielnia */
-          {
-            path: 'company-occupants',
-            element: (
-              <CustomRoute
-                element={<CompanyOccupantsView />}
-                allowedUserTypes={[10]}
-              />
-            ),
-          },
+          { path: 'home', element: <RouteContent><AppRoute /></RouteContent> },
+          ...roleRoutes,
         ],
       },
     ],
   },
+  { path: '*', element: <RouteError /> },
 ])
