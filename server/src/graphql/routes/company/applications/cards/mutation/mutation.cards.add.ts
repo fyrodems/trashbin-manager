@@ -17,8 +17,9 @@ export const CompanyCardsAddMutation = extendType({
       args: {
         props: nonNull('CompanyCardsAddMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const { userID, numOfCards } = props
+        if (!user || userID !== user.users_ID) throw new TypeError('Unauthorized')
         try {
           // SPRAWDŹ CZY DANY UŻYTKOWNIK POSIADA JUŻ ZŁOŻONE ZAMÓWIENIE, JEŚLI TAK, NIE POZWÓL NA WYSŁANIE ZGŁOSZENIA
           const userOrder = await prisma.cardsBulk_Order.findMany({

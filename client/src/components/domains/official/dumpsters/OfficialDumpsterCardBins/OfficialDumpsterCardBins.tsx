@@ -1,11 +1,15 @@
 import { Progress } from 'antd'
 import { CloseOutlined } from '@ant-design/icons'
 import styles from './OfficialDumpsterCardBins.module.scss'
-import { type DumpsterInfoType } from '@/gql/commonTypes'
 import { WasteType } from '@/types/WasteType'
 
 interface OfficialDumpsterCardBinsProps {
-  dumpster: DumpsterInfoType
+  dumpster: {
+    bins?: Array<{
+      dumpsterBin_typeID: number
+      dumpsterBin_isFull: boolean
+    } | null> | null
+  }
 }
 
 export const OfficialDumpsterCardBins: React.FC<
@@ -15,13 +19,11 @@ export const OfficialDumpsterCardBins: React.FC<
     if (!dumpster.bins) return
 
     const fullBins = dumpster.bins.filter(
-      (b: { dumpsterBin_typeID: WasteType; dumpsterBin_isFull: boolean }) =>
-        b.dumpsterBin_typeID === wasteType && b.dumpsterBin_isFull
+      (b) => b?.dumpsterBin_typeID === wasteType && b.dumpsterBin_isFull
     ).length
 
     const totalBins = dumpster.bins.filter(
-      (b: { dumpsterBin_typeID: WasteType }) =>
-        b.dumpsterBin_typeID === wasteType
+      (b) => b?.dumpsterBin_typeID === wasteType
     ).length
 
     return (

@@ -1,15 +1,10 @@
-import { type ApolloQueryResult } from '@apollo/client'
-import { type CurrentUserQuery } from '@/gql/graphql'
-
 export interface OfficialDumpsterContractsCollapseProps {
-  contracts: DumpsterContract[]
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  contracts: Array<DumpsterContract | null>
+  refetch: () => Promise<unknown>
 }
 
 export interface ContractActionsProps {
-  contract: DumpsterContract[]
+  contract: DumpsterContract
 }
 
 export interface DumpsterContract {
@@ -19,15 +14,15 @@ export interface DumpsterContract {
   dumpsterContract_dateFrom: string
   dumpsterContract_dateTo: string
   dumpsterContract_statusID: number
-  dumpsterContract_communityID: number
-  rates: DumpsterRate[]
+  dumpsterContract_communityID?: number
+  rates?: Array<DumpsterRate | null> | null
 }
 
 export interface DumpsterRate {
   rate_ID: number
   rate_value: number
-  rate_dumpsterContractID: number
-  rate_garbageTypeID: number
+  rate_dumpsterContractID?: number | null
+  rate_typeID: number
   rate_statusID: number
-  rate_userContractID: number
+  rate_userContractID?: number | null
 }

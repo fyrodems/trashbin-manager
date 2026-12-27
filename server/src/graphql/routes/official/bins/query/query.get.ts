@@ -1,4 +1,5 @@
 import { extendType, inputObjectType, nonNull } from 'nexus'
+import { activeCommunities } from '@/utils/routeAuth'
 
 export const OfficialBinGetQueryProps = inputObjectType({
   name: 'OfficialBinGetQueryProps',
@@ -22,9 +23,11 @@ export const OfficialBinsGetQueryResult = extendType({
         }
 
         if (user.users_typeID === 5 || user.users_typeID === 6) {
-          const bin = await prisma.dumpster_Bin.findUnique({
+          const communities = await activeCommunities(prisma, user.users_ID)
+          const bin = await prisma.dumpster_Bin.findFirst({
             where: {
               dumpsterBin_ID,
+              dumpster: { dumpster_communityID: { in: communities }, dumpster_statusID: 27 },
             },
           })
 

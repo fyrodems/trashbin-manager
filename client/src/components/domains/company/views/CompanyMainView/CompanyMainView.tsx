@@ -1,3 +1,4 @@
+import type { CompanyData } from '../../statistics/interfaces'
 import { useQuery } from '@apollo/client'
 import { useEffect, useState } from 'react'
 import { Button, Divider } from 'antd'
@@ -30,8 +31,8 @@ const companyGarbageQuery = graphql(`
 
 export const CompanyView: React.FC = () => {
   const { user } = useAuth()
-  const [allGarbage, setAllGarbage] = useState()
-  const [periodGarbage, setPeriodGarbage] = useState(null)
+  const [allGarbage, setAllGarbage] = useState<CompanyData | null>(null)
+  const [periodGarbage, setPeriodGarbage] = useState<CompanyData | null>(null)
 
   const { data } = useQuery(companyGarbageQuery, {
     variables: {
@@ -45,7 +46,7 @@ export const CompanyView: React.FC = () => {
 
   useEffect(() => {
     const response = data?.company?.garbage?.get
-    setAllGarbage(response)
+    setAllGarbage(response ?? null)
   }, [data])
 
   return (

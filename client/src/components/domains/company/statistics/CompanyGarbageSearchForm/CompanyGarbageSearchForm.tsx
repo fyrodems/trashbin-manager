@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
+import type { CompanyData } from '../interfaces'
 import { Form } from 'react-final-form'
 import { useLazyQuery } from '@apollo/client'
 import { useEffect, useState } from 'react'
@@ -28,16 +29,17 @@ const companyGarbageQuery = graphql(`
   }
 `)
 
-export const CompanyGarbageSearchForm = ({ setPeriodGarbage }) => {
+export const CompanyGarbageSearchForm = ({ setPeriodGarbage }: { setPeriodGarbage: (data: CompanyData | null) => void }) => {
   const { user } = useAuth()
   const { message } = App.useApp()
   const [search, { data }] = useLazyQuery(companyGarbageQuery)
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
 
-  const handleSearch = async (values) => {
-    !values.dateFrom || !values.dateTo
-      ? await message.error('Błędne dane - uzupłenij poprawnie pola')
-      : null
+  const handleSearch = async (values: { dateFrom?: string; dateTo?: string }) => {
+    if (!values.dateFrom || !values.dateTo) {
+      await message.error('Błędne dane - uzupełnij poprawnie pola')
+      return
+    }
 
     const { data } = await search({
       variables: {
@@ -55,7 +57,7 @@ export const CompanyGarbageSearchForm = ({ setPeriodGarbage }) => {
 
   useEffect(() => {
     const response = data?.company?.garbage?.get
-    setPeriodGarbage(response)
+    setPeriodGarbage(response ?? null)
   }, [data])
 
   const formNode = (

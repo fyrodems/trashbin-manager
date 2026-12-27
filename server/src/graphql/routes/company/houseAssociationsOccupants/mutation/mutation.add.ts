@@ -16,8 +16,14 @@ export const CompanyOccupantsAddMutation = extendType({
       args: {
         props: nonNull('CompanyOccupantsAddMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const { company_ID, occupant_ID } = props
+        if (!user || user.users_typeID !== 10 || company_ID !== user.users_ID) {
+          throw new TypeError('Unauthorized')
+        }
+        if (!(await prisma.users.findFirst({ where: {
+          users_ID: occupant_ID, users_typeID: 4, users_statusID: 1,
+        }, select: { users_ID: true } }))) throw new TypeError('Unauthorized')
         try {
           // sprawdzamy, czy jest juz takie polaczenie, a jak nie, to je dodajemy, w przeciwnym razie zmieniamy jego status na aktywne
           const connection = await prisma.housingAssociation_Occupant.findMany({

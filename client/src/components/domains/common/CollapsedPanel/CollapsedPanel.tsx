@@ -1,22 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Collapse, Divider, Pagination, Select } from 'antd'
-import {
-  type PersonalDataApplication,
-  type UserCardApplication,
-  type UserContractApplication,
-  type UserDumpsterApplication,
-  type UserAddressApplication,
-} from '../../user/applications/UserPanelApplications/interfaces'
 import styles from './CollapsedPanel.module.scss'
-import { reverseArray } from '@/utils/applicationUtils'
 
-interface CollapsedPanelProps {
-  applicationList?:
-    | UserCardApplication[]
-    | UserAddressApplication[]
-    | UserDumpsterApplication[]
-    | PersonalDataApplication[]
-    | UserContractApplication[]
+interface CollapsedPanelProps<T extends object> {
+  applicationList?: Array<T | null>
   title?: string
   children: React.ReactNode
   setIndex: ({
@@ -26,7 +13,7 @@ interface CollapsedPanelProps {
     startIndex: number
     endIndex: number
   }) => void
-  statusKey: string
+  statusKey?: keyof T
   filterOption: number
   setFilterOption: React.Dispatch<React.SetStateAction<number>>
   options: Array<{ value: number; label: string }>
@@ -36,7 +23,7 @@ interface CollapsedPanelProps {
 
 const pageSize = 5
 
-export const CollapsedPanel: React.FC<CollapsedPanelProps> = ({
+export const CollapsedPanel = <T extends object>({
   applicationList,
   title,
   children,
@@ -47,7 +34,7 @@ export const CollapsedPanel: React.FC<CollapsedPanelProps> = ({
   options,
   total,
   defaultValue,
-}) => {
+}: CollapsedPanelProps<T>) => {
   const [currentPage, setCurrentPage] = useState<number>(1)
 
   const startIndex = (currentPage - 1) * pageSize
@@ -87,8 +74,12 @@ export const CollapsedPanel: React.FC<CollapsedPanelProps> = ({
         current={currentPage}
         total={
           total ??
-          reverseArray(applicationList ?? []).filter((application) =>
-            filterOption === 0 ? true : application[statusKey] === filterOption
+          (applicationList ?? []).filter(
+            (application) =>
+              application != null &&
+              (filterOption === 0 ||
+                (statusKey !== undefined &&
+                  application[statusKey] === filterOption))
           ).length
         }
         onChange={handlePageChange}

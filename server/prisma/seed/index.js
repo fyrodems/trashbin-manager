@@ -1,3 +1,9 @@
+// Historical SQL Server seed. This can delete existing records and must not run
+// against PostgreSQL demo or production databases.
+if (process.env.NODE_ENV !== 'development' || process.env.DEMO_MODE === 'true' || process.env.LEGACY_SEED_ALLOW_DESTRUCTIVE !== 'true') {
+  throw new Error('Legacy seed is disabled. Use npm run demo:seed with an isolated demo database.')
+}
+
 const { PrismaClient } = require('@prisma/client')
 
 const prisma = new PrismaClient()

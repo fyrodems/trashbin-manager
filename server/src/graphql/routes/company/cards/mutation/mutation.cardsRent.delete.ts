@@ -16,13 +16,15 @@ export const CompanyCardsRentDeleteMutation = extendType({
       args: {
         props: nonNull('CompanyCardsRentDeleteMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const { userID, cardID } = props
+        if (!user || user.users_typeID !== 10) throw new TypeError('Unauthorized')
         try {
           // sprawdzamy, czy uzytkownik nie probuje usunąć użytkownika z karty, na której go nie ma, jesli tak, nie pozwalamy na to
           const card = await prisma.users_Cards.findUnique({
             where: {
               usersCards_ID: cardID,
+              usersCards_userID: user.users_ID,
             },
           })
           if (!card) {
@@ -41,6 +43,8 @@ export const CompanyCardsRentDeleteMutation = extendType({
           await prisma.users_Cards.update({
             where: {
               usersCards_ID: cardID,
+              usersCards_userID: user.users_ID,
+              usersCards_rentedToUserID: userID,
             },
             data: {
               usersCards_rentedToUserID: null,

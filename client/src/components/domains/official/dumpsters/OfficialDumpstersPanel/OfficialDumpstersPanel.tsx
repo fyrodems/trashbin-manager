@@ -1,8 +1,6 @@
 import { useQuery } from '@apollo/client'
-import { useState, useEffect } from 'react'
 import { Card, Divider, Result, Spin } from 'antd'
 import { InfoCircleTwoTone } from '@ant-design/icons'
-import { type DumpsterInfoType } from '../interfaces'
 import { OfficialDumpsterCardTitle } from '../OfficialDumpsterCardTitle/OfficialDumpsterCardTitle'
 import { OfficialDumpsterCardBins } from '../OfficialDumpsterCardBins/OfficialDumpsterCardBins'
 import { OfficialAddContractToDumpster } from '../contracts/OfficialAddContractToDumpster/OfficialAddContractToDumpster'
@@ -49,13 +47,7 @@ const findDumpstersQuery = graphql(`
 
 export const OfficialDumpstersPanel: React.FC = () => {
   const { data, refetch, loading } = useQuery(findDumpstersQuery)
-  const [dumpsters, setDumpsters] = useState<DumpsterInfoType[]>([])
-
-  useEffect(() => {
-    if (data?.official?.dumpsters?.get) {
-      setDumpsters(data?.official?.dumpsters?.get as DumpsterInfoType[])
-    }
-  }, [data])
+  const dumpsters = data?.official?.dumpsters?.get ?? []
 
   if (loading) {
     return (

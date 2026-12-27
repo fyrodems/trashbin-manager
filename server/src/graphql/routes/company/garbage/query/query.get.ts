@@ -40,14 +40,15 @@ export const CompanyGarbageGetQueryResult = extendType({
           throw new TypeError('Unauthorized')
         }
 
-        if (!props) {
-          throw new TypeError('No props detected')
+        if (!props || props.company_ID !== user.users_ID) {
+          throw new TypeError('Unauthorized')
         }
 
         if (user.users_typeID === 10 || user.users_typeID === 9) {
           const companyDumpsters = await prisma.dumpster_Owners.findMany({
             where: {
-              dumpsterOwners_ownerID: props.company_ID,
+              dumpsterOwners_ownerID: user.users_ID,
+              dumpsterOwners_statusID: 17,
             },
           })
 

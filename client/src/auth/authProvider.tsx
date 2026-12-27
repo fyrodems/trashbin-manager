@@ -6,11 +6,33 @@ import {
 } from 'react'
 import { useQuery } from '@apollo/client'
 import { graphql } from '@/gql'
-import { type UserFullDataType } from '@/gql/commonTypes'
+import type { CurrentUserQuery } from '@/gql/graphql'
+
+type CurrentUserData = NonNullable<NonNullable<NonNullable<CurrentUserQuery['user']>['info']>['get']>
+
+// The auth state reflects what CurrentUser actually selects, rather than a
+// legacy type that includes fields the query never requests.
+export type AuthUser = Omit<CurrentUserData, 'addressInfo' | 'cards' | 'dumpsters'> & {
+  addressInfo: NonNullable<CurrentUserData['addressInfo'][number]>[]
+  cards: NonNullable<CurrentUserData['cards'][number]>[]
+  dumpsters: NonNullable<CurrentUserData['dumpsters'][number]>[]
+}
+
+const isPresent = <T,>(value: T | null | undefined): value is T => value != null
+
+function normalizeUser(user: CurrentUserData | null | undefined): AuthUser | null {
+  if (!user) return null
+  return {
+    ...user,
+    addressInfo: user.addressInfo.filter(isPresent),
+    cards: user.cards.filter(isPresent),
+    dumpsters: user.dumpsters.filter(isPresent),
+  }
+}
 
 interface AuthInfo {
   loading: boolean
-  user: UserFullDataType | null
+  user: AuthUser | null
   loggedIn: boolean
   refetchUserData: (
     variables?: Partial<Record<string, any>> | undefined
@@ -73,7 +95,7 @@ export const AuthProvider: React.FC<PropsWithChildren<{}>> = ({ children }) => {
   const { data, error, loading, refetch } = useQuery(currentUserQuery)
 
   const auth: AuthInfo = {
-    user: data?.user?.info?.get ?? null,
+    user: normalizeUser(data?.user?.info?.get),
     loggedIn:
       Boolean(data?.user?.info?.get) &&
       !error &&

@@ -17,8 +17,9 @@ export const UserDumpstersAddMutation = extendType({
       args: {
         props: nonNull('UserDumpstersAddMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const { card_ID, dumpster_ID, user_ID } = props
+        if (!user || user_ID !== user.users_ID) throw new TypeError('Unauthorized')
         try {
           const lastDumpsterApplicationID =
             await prisma.dumpsters_Applications.findMany({
@@ -56,10 +57,12 @@ export const UserDumpstersAddMutation = extendType({
           const card = await prisma.users_Cards.findUnique({
             where: {
               usersCards_ID: card_ID,
+              usersCards_userID: user.users_ID,
             },
           })
 
-          const dumpstersIDs: string = card?.usersCards_dumpstersIDs ?? ''
+          if (!card) throw new TypeError('Unauthorized')
+          const dumpstersIDs: string = card.usersCards_dumpstersIDs ?? ''
           const dumpstersArray: string[] = dumpstersIDs.split(';')
           const connectedDumpsters = dumpstersArray
             .map(Number)

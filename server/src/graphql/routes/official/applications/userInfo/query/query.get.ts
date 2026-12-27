@@ -70,6 +70,7 @@ export const OfficialApplicationUserInfoGetQuery = extendType({
           const addresses = await prisma.users_Address.findMany({
             where: {
               usersAddress_userID: { in: usersIDs },
+              usersAddress_statusID: 24,
             },
           })
 
@@ -86,6 +87,7 @@ export const OfficialApplicationUserInfoGetQuery = extendType({
           const officialAddresses = await prisma.users_Address.findMany({
             where: {
               usersAddress_userID: user.users_ID,
+              usersAddress_statusID: 24,
             },
           })
 

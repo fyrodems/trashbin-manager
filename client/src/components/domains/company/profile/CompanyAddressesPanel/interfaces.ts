@@ -3,7 +3,7 @@ interface Address {
   usersAddress_userID: number
   usersAddress_street: string
   usersAddress_houseNumber: string
-  usersAddress_apartamentNumber?: string
+  usersAddress_apartamentNumber?: string | null
   usersAddress_postCode: string
   usersAddress_city: string
   usersAddress_typeID: number
@@ -15,8 +15,8 @@ interface CompanyAddressPanelProps {}
 
 interface CompanyAddressDeleteProps {
   address: {
-    usersAddress_ID: string
-    usersAddress_userID: string
+    usersAddress_ID: number
+    usersAddress_userID: number
   }
   refetch: () => void
 }

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useQuery, useLazyQuery, type QueryLazyOptions } from '@apollo/client'
+import { useQuery, useLazyQuery } from '@apollo/client'
 import { Divider, Card, Result, Spin } from 'antd'
 import { InfoCircleTwoTone } from '@ant-design/icons'
 import { CompanyDumpsterCardTitle } from '../../dumpsters/CompanyDumpsterCardTitle/CompanyDumpsterCardTitle'
@@ -8,7 +8,6 @@ import { CompanyDumpsterContractsCollapse } from '../../dumpsters/CompanyDumpste
 import { CompanyAddContractToDumpster } from '../../dumpsters/CompanyAddContractToDumpster/CompanyAddContractToDumpster'
 import {
   type DumpsterInfoType,
-  type OfficialBinGetQueryResult,
 } from './interfaces'
 import { graphql } from '@/gql'
 
@@ -71,7 +70,7 @@ const findBinQuery = graphql(`
 `)
 
 export const CompanyDumpstersView: React.FC = () => {
-  const [search] = useLazyQuery<OfficialBinGetQueryResult>(findBinQuery)
+  const [search] = useLazyQuery(findBinQuery)
   const { data, refetch, loading } = useQuery(findDumpstersQuery)
 
   const [dumpsters, setDumpsters] = useState<DumpsterInfoType[]>([])
@@ -85,7 +84,7 @@ export const CompanyDumpstersView: React.FC = () => {
   // Co godzinę odświeżamy stan kubłów, aby sprawdzić, czy nie są pełne - do dokończenia !!!
   const handleBinSearch = ({ dumpsterBin_ID }: { dumpsterBin_ID: number }) => {
     if (dumpsterBin_ID) {
-      const options: QueryLazyOptions<QueryProps> = {
+      const options = {
         variables: {
           props: {
             dumpsterBin_ID,

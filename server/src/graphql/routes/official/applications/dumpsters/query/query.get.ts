@@ -74,6 +74,7 @@ export const OfficialApplicationDumpstersGetQuery = extendType({
           const addresses = await prisma.users_Address.findMany({
             where: {
               usersAddress_userID: { in: usersIDs },
+              usersAddress_statusID: { in: [24, 25] },
             },
           })
 
@@ -94,6 +95,7 @@ export const OfficialApplicationDumpstersGetQuery = extendType({
           const officialAddresses = await prisma.users_Address.findMany({
             where: {
               usersAddress_userID: user.users_ID,
+              usersAddress_statusID: 24,
             },
           })
 
@@ -130,6 +132,7 @@ export const OfficialApplicationDumpstersGetQuery = extendType({
           const dumpsterData = await prisma.dumpster.findMany({
             where: {
               dumpster_ID: { in: dumpstersIDs },
+              dumpster_communityID: { in: [...officialCommunities] },
             },
           })
 
@@ -142,14 +145,15 @@ export const OfficialApplicationDumpstersGetQuery = extendType({
                   (u) => u.users_ID === d.dumpstersApplications_userID
                 ),
                 dumpstersApplications_cardNumber: cardsData.find(
-                  (c) => c.usersCards_ID === d.dumpstersApplications_cardID
+                  (c) => c.usersCards_ID === d.dumpstersApplications_cardID &&
+                    (c.usersCards_userID === d.dumpstersApplications_userID || c.usersCards_rentedToUserID === d.dumpstersApplications_userID)
                 )?.usersCards_number,
                 dumpstersApplications_dumpsterName: dumpsterData.find(
                   (c) => c.dumpster_ID === d.dumpstersApplications_dumpsterID
                 ),
               }
             })
-            .filter((c) => c.user !== undefined)
+            .filter((c) => c.user !== undefined && c.dumpstersApplications_dumpsterName !== undefined && c.dumpstersApplications_cardNumber !== undefined)
 
           const result = dumpstersApplications.map((dumpster) => ({
             dumpstersApplications_ID: dumpster.dumpstersApplications_ID,

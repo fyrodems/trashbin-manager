@@ -1,4 +1,5 @@
 import { extendType, objectType } from 'nexus'
+import { loggedIn } from '@/utils/routeAuth'
 
 /**
  * Route definition
@@ -14,6 +15,7 @@ export const UserApplicationsExtension = extendType({
   definition(t) {
     t.field('applications', {
       type: 'UserApplicationsQuery',
+      authorize: loggedIn(),
       resolve() {
         return true
       },

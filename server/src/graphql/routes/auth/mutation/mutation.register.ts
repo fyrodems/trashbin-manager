@@ -1,8 +1,5 @@
 import { extendType, inputObjectType, nonNull } from 'nexus'
 import { hash } from 'bcrypt'
-import { createAccessToken } from '@/auth/helpers/accessToken'
-import { setCookies } from '@/auth/helpers/cookies'
-import { createRefreshToken } from '@/auth/helpers/refreshToken'
 
 export const AuthRegisterMutationProps = inputObjectType({
   name: 'AuthRegisterMutationProps',
@@ -29,7 +26,7 @@ export const AuthRegisterMutation = extendType({
       args: {
         props: nonNull('AuthRegisterMutationProps'),
       },
-      async resolve(_parent, { props }, { res, prisma }) {
+      async resolve(_parent, { props }, { prisma }) {
         const {
           users_name,
           users_identificationNumber,
@@ -96,7 +93,7 @@ export const AuthRegisterMutation = extendType({
               usersAddress_ID: lastAddressID[0]?.usersAddress_ID
                 ? lastAddressID[0].usersAddress_ID + 1
                 : 1,
-              usersAddress_userID: lastUserID[0].users_ID + 1,
+              usersAddress_userID: user.users_ID,
               usersAddress_street,
               usersAddress_houseNumber,
               usersAddress_apartamentNumber,
@@ -107,20 +104,6 @@ export const AuthRegisterMutation = extendType({
               usersAddress_statusID: 25,
             },
           })
-
-          const accessToken = createAccessToken(user)
-          const refreshToken = await createRefreshToken(user)
-
-          if (!refreshToken) {
-            return {
-              status: {
-                message: 'Error',
-                description: 'Refresh token creation failed',
-              },
-            }
-          }
-
-          setCookies(res, accessToken, refreshToken)
 
           return {
             status: {

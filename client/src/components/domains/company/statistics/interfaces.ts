@@ -1,3 +1,5 @@
+import type { CompanyGarbageGetQuery } from '@/gql/graphql'
+
 export interface Garbage {
   szklo?: number
   bioodpady?: number
@@ -18,20 +20,7 @@ export interface TotalGarbage {
   metaleITworzywa: number
 }
 
-interface GarbageType {
-  bio: number
-  glass: number
-  mixed: number
-  paper: number
-  plastic: number
-}
-
-interface CompanyGarbageType {
-  dumpsterID: number
-  garbage: GarbageType
-}
-
-type CompanyData = Record<number, CompanyGarbageType>
+export type CompanyData = NonNullable<NonNullable<NonNullable<CompanyGarbageGetQuery['company']>['garbage']>['get']>
 
 export interface CompanyGarbageProps {
   allGarbage: CompanyData

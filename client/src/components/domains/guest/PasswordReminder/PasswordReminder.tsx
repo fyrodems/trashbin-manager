@@ -1,29 +1,20 @@
-import { useState } from 'react'
-import { Recovered } from './Recovered'
-import { RecoveryByEmail } from './RecoveryByEmail'
-import { OTPInput } from './OTPInput/OTPInput'
+import { Alert } from 'antd'
+import { Link } from 'react-router-dom'
 import styles from './PasswordReminder.module.scss'
-import { ChangePassword } from './ChangePassword'
 
-export const PasswordReminder = () => {
-  const [page, setPage] = useState('login')
-  const [currentUserID, setCurrentUserID] = useState<number | null>(null)
-
-  const updateCurrentUserID = (id: number) => {
-    setCurrentUserID(id)
-  }
-
-  const pageType: Record<string, JSX.Element> = {
-    login: <RecoveryByEmail setPage={setPage} updateID={updateCurrentUserID} />,
-    otp: <OTPInput setPage={setPage} currentUserID={currentUserID} />,
-    reset: <ChangePassword setPage={setPage} currentUserID={currentUserID} />,
-  }
-
-  return (
-    <div className={styles.loginWrapper}>
-      <div className={styles.formWrapper}>
-        {pageType[page] ?? <Recovered />}
-      </div>
+export const PasswordReminder = () => (
+  <div className={styles.loginWrapper}>
+    <div className={styles.formWrapper}>
+      <h2>Przypomnij hasło</h2>
+      <Alert
+        type="info"
+        showIcon
+        message="Odzyskiwanie hasła jest chwilowo niedostępne."
+        description="Skontaktuj się z administratorem, aby odzyskać dostęp do konta."
+      />
+      <Link to="/login" style={{ marginTop: 16 }}>
+        Wróć do logowania
+      </Link>
     </div>
-  )
-}
+  </div>
+)

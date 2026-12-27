@@ -1,6 +1,6 @@
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
-import { Column } from '@ant-design/plots'
+import { Column, type ColumnConfig } from '@ant-design/plots'
 import { useState } from 'react'
 import { type CompanyGarbageProps, type TotalGarbage } from '../interfaces'
 import { getGarbageLabel } from '@/utils/garbage'
@@ -44,20 +44,11 @@ export const CompanyReportColumnChart: React.FC<CompanyGarbageProps> = ({
   }
 
   // Dane do wykresu
-  const chartData = []
-  const garbageToShow = allGarbageEverThrownAway()
+  const chartData = Object.entries(allGarbageEverThrownAway()).map(
+    ([garbageType, value]) => ({ garbageType, value })
+  )
 
-  for (const key in garbageToShow) {
-    if (garbageToShow.hasOwnProperty(key)) {
-      const newObj = {
-        garbageType: key,
-        value: garbageToShow[key],
-      }
-      chartData.push(newObj)
-    }
-  }
-
-  const garbageColors = {
+  const garbageColors: Record<string, string> = {
     metaleITworzywa: '#FFE352',
     papier: '#5278FF',
     szklo: '#5F8D4E',
@@ -66,32 +57,30 @@ export const CompanyReportColumnChart: React.FC<CompanyGarbageProps> = ({
   }
 
   // Konfiguracja wykresu
-  const config = {
+  const config: ColumnConfig = {
     data: chartData,
     xField: 'garbageType',
     yField: 'value',
-    color: (data: { garbageType: string | number }) =>
-      garbageColors[data.garbageType],
+    color: (data) => garbageColors[data.garbageType] ?? '#2f2f2f',
     yAxis: {
       label: {
-        formatter: (v: number) => `${v} ${unit}`,
+        formatter: (v: string) => `${v} ${unit}`,
       },
     },
     xAxis: {
       label: {
-        formatter: (v: number) => getGarbageLabel(v.toString()),
+        formatter: (v: string) => getGarbageLabel(v.toString()),
       },
     },
     tooltip: {
       title() {
-        return null
+        return ''
       },
-      customContent(title: string, data) {
+      customContent(title, data) {
         return `<div style="padding: 10px;"> ${data[0]?.value} ${unit}</div>`
       },
     },
     legend: false,
-    smooth: true,
   }
 
   return <Column {...config} />

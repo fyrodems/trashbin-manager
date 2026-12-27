@@ -16,8 +16,13 @@ export const UserAddressInfoDeleteMutation = extendType({
       args: {
         props: nonNull('UserAddressInfoDeleteMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const { usersAddress_userID, usersAddress_addressID } = props
+        if (!user || usersAddress_userID !== user.users_ID) throw new TypeError('Unauthorized')
+        if (usersAddress_addressID == null || !(await prisma.users_Address.findFirst({
+          where: { usersAddress_ID: usersAddress_addressID, usersAddress_userID: user.users_ID, usersAddress_statusID: 24 },
+          select: { usersAddress_ID: true },
+        }))) throw new TypeError('Unauthorized')
         try {
           // SPRAWDŹ CZY ISTNIEJE TAKI ADRES W BAZIE
           const addressToDelete = await prisma.users_Address.findFirst({

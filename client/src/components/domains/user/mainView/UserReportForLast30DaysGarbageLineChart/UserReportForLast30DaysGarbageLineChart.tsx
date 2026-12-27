@@ -80,7 +80,7 @@ export const UserReportForLast30DaysGarbageLineChart: FC<
     return { value: el.value, week: el.week.toString(), id: el.id }
   })
 
-  const config = {
+  const config: React.ComponentProps<typeof Column> = {
     data: prepData,
     xField: 'id',
     yField: 'value',
@@ -89,7 +89,7 @@ export const UserReportForLast30DaysGarbageLineChart: FC<
       label: {
         autoHide: true,
         autoRotate: false,
-        formatter: (v: number) => `${v} ${getDisplayUnit()}`,
+        formatter: (v: string) => `${v} ${getDisplayUnit()}`,
       },
     },
     xAxis: {
@@ -99,7 +99,6 @@ export const UserReportForLast30DaysGarbageLineChart: FC<
     },
     tooltip: false,
     legend: false,
-    smooth: true,
     columnWidthRatio: 0.8,
   }
 

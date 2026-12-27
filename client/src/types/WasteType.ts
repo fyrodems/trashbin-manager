@@ -13,3 +13,11 @@ export const WasteTypeConstant = {
   14: 'Szkło',
   15: 'Zmieszane',
 } as const
+
+export function getWasteTypeLabel(typeID: number): string {
+  return (
+    Object.entries(WasteTypeConstant).find(
+      ([id]) => Number(id) === typeID
+    )?.[1] ?? 'Nieznany typ'
+  )
+}

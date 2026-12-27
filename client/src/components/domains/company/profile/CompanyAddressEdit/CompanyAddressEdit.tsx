@@ -69,7 +69,8 @@ export const CompanyAddressEdit: React.FC<CompanyAddressAddProps> = ({
     municipalitiesData
 
   const [searchFullData] = useLazyQuery(findFullTerritoryDataQuery)
-  const [initialValues, setInitialValues] = useState({})
+  const [initialValues, setInitialValues] =
+    useState<AddAddressFormValues>(addressData)
   const { usersAddress_communityID } = addressData
 
   const { message } = App.useApp()
@@ -82,7 +83,7 @@ export const CompanyAddressEdit: React.FC<CompanyAddressAddProps> = ({
       const { data } = await editAddress({
         variables: {
           props: {
-            usersAddress_addressID: initialValues.usersAddress_ID,
+            usersAddress_addressID: addressData.usersAddress_ID,
             usersAddress_userID: user.basicInfo.users_ID,
             usersAddress_street: values.usersAddress_street,
             usersAddress_houseNumber: values.usersAddress_houseNumber,
@@ -128,25 +129,14 @@ export const CompanyAddressEdit: React.FC<CompanyAddressAddProps> = ({
       }).then((data) => {
         const voivodeshipID =
           data?.voivodeship.voivodeship_ID && data.voivodeship.voivodeship_ID
-        const voivodeshipName =
-          data?.voivodeship.voivodeship_name &&
-          data.voivodeship.voivodeship_name
         const municipalityID =
           data?.municipality.municipality_ID &&
           data.municipality.municipality_ID
-        const municipalityName =
-          data?.municipality.municipality_name &&
-          data?.municipality.municipality_name
-        const communityName =
-          data?.community.community_name && data.community.community_name
 
         setInitialValues({
           ...addressData,
           voivodeship: voivodeshipID,
           municipality: municipalityID,
-          voivodeshipName,
-          municipalityName,
-          communityName,
         })
       })
     })()

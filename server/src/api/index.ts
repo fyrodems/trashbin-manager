@@ -1,14 +1,16 @@
+import 'dotenv/config'
 import express from 'express'
 import cookieParser from 'cookie-parser'
 import { expressMiddleware } from '@apollo/server/express4'
 import { resolve } from 'node:path'
 import { existsSync } from 'node:fs'
-import { getOperationAST, parse } from 'graphql'
 import { server } from './server'
 import { context } from './context'
 import auth from '../auth'
 import prisma from '../db'
 import { createAccessToken } from '../auth/helpers/accessToken'
+import { clearCookies } from '../auth/helpers/cookies'
+import { demoGraphQLGuard } from './demoGraphQL'
 
 const demo = process.env.DEMO_MODE === 'true'
 const roles = new Set([4, 5, 6, 7, 9, 10])
@@ -26,6 +28,13 @@ async function start() {
   await server.start()
   const app = express()
   app.disable('x-powered-by')
+  app.use((_req, res, next) => {
+    res.set('X-Content-Type-Options', 'nosniff')
+    res.set('Referrer-Policy', 'same-origin')
+    res.set('X-Frame-Options', 'DENY')
+    res.set('Content-Security-Policy', "frame-ancestors 'none'")
+    next()
+  })
   app.use(cookieParser())
   app.use(express.json({ limit: '100kb' }))
   app.use(['/api', '/graphql'], (_req, res, next) => {
@@ -34,7 +43,7 @@ async function start() {
   })
   app.get('/api/health', async (_req, res) => {
     try {
-      await prisma.$queryRaw`SELECT 1`
+      await prisma.users.findFirst({ select: { users_ID: true } })
       res.json({ ok: true, demo })
     } catch { res.status(503).json({ ok: false }) }
   })
@@ -54,27 +63,23 @@ async function start() {
       return res.json({ ok: true })
     } catch { return res.sendStatus(503) }
   })
-  app.use('/api/auth', (req, res, next) => {
-    if (demo && req.path !== '/logout') return res.sendStatus(403)
-    next()
-  }, auth)
-  app.use('/graphql', (req, res, next) => {
-    if (!demo) return next()
-    // Only selected query operations are allowed. Reject batched, persisted,
-    // ambiguous and malformed requests rather than permitting writes.
-    try {
-      const operation = getOperationAST(parse(req.body.query), req.body.operationName)
-      if (req.method !== 'POST' || !operation || operation.operation !== 'query') {
-        return res.status(403).json({ errors: [{ message: 'Tryb demo: tylko odczyt danych.' }] })
-      }
-      next()
-    } catch { res.status(400).json({ errors: [{ message: 'Invalid GraphQL request' }] }) }
-  }, expressMiddleware(server, { context }))
+  if (demo) {
+    // A public read-only demo must never rotate/delete database sessions.
+    app.post('/api/auth/logout', (_req, res) => {
+      clearCookies(res)
+      res.json({ status: 'Success' })
+    })
+    app.use('/api/auth', (_req, res) => res.sendStatus(403))
+    app.use('/graphql', demoGraphQLGuard)
+  } else {
+    app.use('/api/auth', auth)
+  }
+  app.use('/graphql', expressMiddleware(server, { context }))
   const clientDir = resolve(process.cwd(), '../client/dist')
   if (existsSync(clientDir)) {
     app.use(express.static(clientDir))
     app.get('*', (_req, res) => res.sendFile(resolve(clientDir, 'index.html')))
   }
-  app.listen(Number(process.env.PORT || 4000), '0.0.0.0', () => console.log('Trashbin Manager listening'))
+  app.listen(Number(process.env.PORT || 4000), demo ? '0.0.0.0' : '127.0.0.1', () => console.log('Trashbin Manager listening'))
 }
 start().catch(error => { console.error(error); process.exit(1) })

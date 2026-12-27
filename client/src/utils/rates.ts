@@ -1,11 +1,11 @@
-import { type RateInfoType } from '@/gql/commonTypes'
-
 interface SelectOption {
   label: string
   value: string
 }
 
-export function getGarbageTypeIds(obj: RateInfoType[]): number[] {
+export function getGarbageTypeIds(
+  obj: ReadonlyArray<{ rate_typeID: number }>
+): number[] {
   if (!obj) {
     console.error('Invalid input object or empty array.')
     return []

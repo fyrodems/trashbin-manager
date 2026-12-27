@@ -1,26 +1,69 @@
-/* Install Playwright separately, then run with the app and DB already started. */
+/* Install Playwright separately; see docs/DEVELOPMENT.md. Use a disposable demo database. */
 const assert = require('node:assert/strict')
 const { chromium } = require('playwright')
 const base = process.env.SMOKE_URL || 'http://127.0.0.1:4000'
+
+const scenarios = [
+  { role: 'Mieszkaniec', dashboard: 'Umowy', link: 'Karty dostępu', route: '/cards', data: /Numer karty dostępu: DEMO-4/, denied: '/officials' },
+  { role: 'Urzędnik', dashboard: 'Zmiany oczekujące na potwierdzenie', link: 'Altany śmietnikowe', route: '/dumpster', data: /Altana Gminna/, denied: '/officials' },
+  { role: 'Superurzędnik', dashboard: 'Zmiany oczekujące na potwierdzenie', link: 'Lista urzędników', route: '/officials', data: 'Demo – Urzędnik', denied: '/company-occupants' },
+  { role: 'Firma', dashboard: 'Statystki', link: 'Altany śmietnikowe', route: '/company-dumpsters', data: /Altana Parkowa/, denied: '/company-occupants' },
+  { role: 'Spółdzielnia', dashboard: 'Statystki', link: 'Użytkownicy w spółdzielni', route: '/company-occupants', data: 'Demo – Mieszkaniec', denied: '/officials' },
+  { role: 'Administrator', dashboard: 'Wnioski o pakiety kart', data: 'Demo – Firma', denied: '/company-dumpsters' },
+]
+
 async function main() {
   const browser = await chromium.launch({
     ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
   })
   try {
-    const context = await browser.newContext()
-    const page = await context.newPage()
-    let errors = []
-    page.on('pageerror', e => errors.push(e.message))
-    for (const role of ['Mieszkaniec', 'Urzędnik', 'Superurzędnik', 'Firma', 'Spółdzielnia', 'Administrator']) {
-      errors = []
-      await context.clearCookies()
-      await page.goto(base + '/login')
-      await page.getByRole('button', { name: role, exact: true }).click()
+    for (const scenario of scenarios) {
+      // Independent cookie jar and Apollo cache for every role.
+      const context = await browser.newContext({ viewport: { width: 1440, height: 900 } })
+      const page = await context.newPage()
+      page.setDefaultTimeout(30000)
+      const errors = []
+      const serverErrors = []
+      page.on('pageerror', e => errors.push(e.message))
+      page.on('response', response => {
+        if (response.url().startsWith(base) && response.status() >= 500) {
+          serverErrors.push(`${response.status()} ${response.url()}`)
+        }
+      })
+      const visibleText = (text) => page.getByText(text, { exact: typeof text === 'string' }).first().waitFor({ state: 'visible' })
+
+      // Opening a protected SPA route anonymously must end on the login screen.
+      await page.goto(base + '/home')
+      await page.waitForURL('**/login')
+      await visibleText('Wypróbuj Trashbin Manager')
+      await page.getByRole('button', { name: scenario.role, exact: true }).click()
       await page.waitForURL('**/home')
-      await page.getByText('Demo – ' + role, { exact: true }).first().waitFor()
-      await page.waitForTimeout(1000)
-      assert.deepEqual(errors, [], role)
-      console.log('PASS UI role', role)
+      await visibleText('Demo – ' + scenario.role)
+      await visibleText(scenario.dashboard)
+
+      // Click a role-specific navigation item and prove real fixture data is displayed.
+      if (scenario.link) {
+        await page.getByRole('link', { name: scenario.link, exact: true }).click()
+        await page.waitForURL('**' + scenario.route)
+      }
+      await visibleText(scenario.data)
+
+      // Direct navigation to another role's route should never display that view.
+      await page.goto(base + scenario.denied)
+      await page.waitForURL('**/home')
+      await visibleText('Demo – ' + scenario.role)
+      await visibleText(scenario.dashboard)
+
+      // Logout returns to login and a full reload keeps the authenticated route protected.
+      await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
+      await page.waitForURL('**/login')
+      await visibleText('Wypróbuj Trashbin Manager')
+      await page.goto(base + '/home')
+      await page.waitForURL('**/login')
+      assert.deepEqual(errors, [], scenario.role + ': browser errors')
+      assert.deepEqual(serverErrors, [], scenario.role + ': HTTP 5xx')
+      await context.close()
+      console.log('PASS UI role', scenario.role)
     }
   } finally { await browser.close() }
 }

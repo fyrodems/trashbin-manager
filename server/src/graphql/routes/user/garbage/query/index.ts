@@ -1,4 +1,5 @@
 import { extendType, objectType } from 'nexus'
+import { loggedIn } from '@/utils/routeAuth'
 
 /**
  * Route definition
@@ -14,6 +15,7 @@ export const UserGarbageQueryExtension = extendType({
   definition(t) {
     t.field('garbage', {
       type: 'UserGarbageQuery',
+      authorize: loggedIn(),
       resolve() {
         return true
       },

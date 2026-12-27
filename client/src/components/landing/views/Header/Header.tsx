@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, type MouseEvent } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { NavLink } from 'react-router-dom'
 import { HamburgerMenu } from '../../../domains/common/Hamburger'
 import { ButtonCustom } from '../../../domains/common/ButtonCustom'

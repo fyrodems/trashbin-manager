@@ -37,6 +37,8 @@ The client uses React Router, Apollo Client, Ant Design and SCSS. The server org
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | Technology stack, code map, request lifecycle and data model |
 | [Development](docs/DEVELOPMENT.md) | Dependencies, environment variables, scripts and known startup limitations |
+| [Stability report](docs/STABILITY.md) | Stage 2 scope, verification, dependency findings and next steps |
+| [Security](docs/SECURITY.md) | Demo safeguards and outstanding production requirements |
 | [Product workflows](docs/WORKFLOWS.md) | Roles, business scenarios and suggested acceptance checks |
 | [English functional documentation](documentationEN.md) | Original application and role descriptions |
 | [Polska dokumentacja funkcjonalna](documentationPL.md) | Oryginalny opis aplikacji i ról |
@@ -65,7 +67,7 @@ Before starting the application, configure the development database and token en
 
 ## Project status
 
-The repository contains an existing application implementation and historical functional documentation. The Vite bundle, backend build, local PostgreSQL demo API smoke tests and all six dashboard entry points in a headless browser have passed. The Render-hosted demo is live; its health endpoint and all six role API smoke tests passed against Neon PostgreSQL. Legacy frontend typecheck errors and dependency audit findings remain. This is a synthetic-data portfolio demo, not a fully hardened production system. Historical demo credentials are not production credentials; do not reuse them.
+The repository contains an existing application implementation and historical functional documentation. The Vite bundle, backend build, local PostgreSQL demo API smoke tests and all six dashboard entry points in a headless browser have passed. The Render-hosted demo is live; its health endpoint and all six role API smoke tests passed against Neon PostgreSQL. Stage 2 adds a clean frontend typecheck, expanded API and browser regression coverage, dependency updates and stronger demo safety controls. See the [stability report](docs/STABILITY.md) for verification and remaining limitations. This is a synthetic-data portfolio demo, not a fully hardened production system. Historical demo credentials are not production credentials; do not reuse them.
 
 
 ## Portfolio demo

@@ -1,4 +1,4 @@
-import { type UserFullDataType } from '@/gql/commonTypes'
+import type { AuthUser } from '@/auth/authProvider'
 
 export interface PasswordValues {
   oldPassword: string
@@ -63,10 +63,10 @@ export interface FindCommunitiesProps {
 
 export interface AddressInfo {
   usersAddress_ID: number
-  usersAddress_userID: number
+  usersAddress_userID?: number
   usersAddress_street: string
   usersAddress_houseNumber: string
-  usersAddress_apartamentNumber?: string
+  usersAddress_apartamentNumber?: string | null
   usersAddress_postCode: string
   usersAddress_city: string
   usersAddress_typeID: number
@@ -144,7 +144,7 @@ export interface FindFullDataProps {
 }
 
 export interface UserPanelAddressProps {
-  usersData: UserFullDataType
+  usersData: AuthUser
 }
 
 // create correspondence address interfaces
@@ -154,7 +154,7 @@ export interface FormInitialValues {
   municipality?: number
   municipalityName?: string
   usersAddress_ID?: number
-  usersAddress_apartamentNumber?: string
+  usersAddress_apartamentNumber?: string | null
   usersAddress_city?: string
   usersAddress_communityID?: number
   usersAddress_houseNumber?: string

@@ -144,7 +144,7 @@ export const UserCreateCorrespondecneAddressForm: React.FC<
             usersAddress_postCode: values.usersAddress_postCode,
             usersAddress_city: values.usersAddress_city,
             usersAddress_typeID: 1,
-            usersAddress_communityID: values.community,
+            usersAddress_communityID: values.usersAddress_communityID,
           },
         },
       })

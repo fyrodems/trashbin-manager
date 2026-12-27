@@ -1,13 +1,13 @@
 import useValidateForms from '../../../hooks/useValidateForms'
-import { type AddressInfo } from './interfaces'
+import { type FormValidationAddressInfo } from '../../userProfileInterfaces'
 import { validationMessages } from '@/utils/validationMessages'
 
-export const validateAddressInfo = (values: Partial<AddressInfo>) => {
+export const validateAddressInfo = (values: Partial<FormValidationAddressInfo>) => {
   const { required, wrongPostCode } = validationMessages
 
   const { checkPostCode } = useValidateForms()
 
-  const errors: Partial<Record<keyof AddressInfo, string>> = {
+  const errors: Partial<Record<keyof FormValidationAddressInfo, string>> = {
     voivodeship: values.voivodeship ? undefined : required,
     municipality: values.municipality ? undefined : required,
     usersAddress_communityID: values.usersAddress_communityID

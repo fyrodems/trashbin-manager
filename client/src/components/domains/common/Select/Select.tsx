@@ -38,6 +38,14 @@ export const Select: React.FC<SelectProps> = ({
     ? (meta.error as string[])
     : null
 
+  const selectedOption = selectOptions.find(
+    (option) => option.value === String(input.value || value || '')
+  )
+  const initialOption = selectOptions.find(
+    (option) => option.value === defaultValue || option.label === defaultValue
+  )
+  const selectedValue = selectedOption?.value ?? initialOption?.value
+
   const onSearch = () => {}
 
   const filterOption = (
@@ -55,7 +63,7 @@ export const Select: React.FC<SelectProps> = ({
     <div className={classNames(className, styles.container)}>
       <label>
         {label && <div className={styles.label}>{label}:</div>}
-        <AntdSelect
+        <AntdSelect<string, { label: string; value: string }>
           key={defaultValue}
           className={styles.select}
           showSearch
@@ -66,12 +74,7 @@ export const Select: React.FC<SelectProps> = ({
           onSearch={onSearch}
           filterOption={filterOption}
           options={selectOptions && selectOptions}
-          defaultValue={defaultValue}
-          value={
-            selectOptions && selectOptions?.length > 0
-              ? selectOptions[value - 1]
-              : null
-          }
+          value={selectedValue}
         />
       </label>
       <ValidationError error={error} className={styles.validationError} />

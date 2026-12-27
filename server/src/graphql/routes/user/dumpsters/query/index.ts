@@ -1,4 +1,5 @@
 import { extendType, objectType } from 'nexus'
+import { loggedIn } from '@/utils/routeAuth'
 
 /**
  * Route definition
@@ -14,6 +15,7 @@ export const UserDumpsterQueryExtension = extendType({
   definition(t) {
     t.field('dumpster', {
       type: 'UserDumpsterQuery',
+      authorize: loggedIn(),
       resolve() {
         return true
       },

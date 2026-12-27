@@ -1,6 +1,3 @@
-import { type ApolloQueryResult } from '@apollo/client'
-import { type CurrentUserQuery } from '@/gql/userGraphs'
-
 export interface ContractsInfo {
   dumpsterContract_number: string
   dumpsterContract_dumpsterID: number
@@ -13,7 +10,7 @@ export interface ContractsInfo {
 export interface DumpsterInfo {
   dumpster_ID: number
   dumpster_name: string
-  dumpster_description?: string
+  dumpster_description?: string | null
   dumpster_street: string
   dumpster_city: string
   dumpster_postCode: string
@@ -24,7 +21,5 @@ export interface DumpsterInfo {
 
 export interface OfficialAddContractToDumpsterProps {
   dumpster: DumpsterInfo
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }

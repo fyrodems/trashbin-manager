@@ -22,7 +22,7 @@ export const CompanyAddressAddMutation = extendType({
       args: {
         props: nonNull('CompanyAddressAddMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const {
           usersAddress_userID,
           usersAddress_street,
@@ -33,6 +33,7 @@ export const CompanyAddressAddMutation = extendType({
           usersAddress_typeID,
           usersAddress_communityID,
         } = props
+        if (!user || usersAddress_userID !== user.users_ID) throw new TypeError('Unauthorized')
         try {
           // sprawdzamy, czy uzytkownik nie probuje dodac drugiego adresu do doreczen, jesli tak, nie pozwalamy na to
           const connection = await prisma.users_Address.findMany({

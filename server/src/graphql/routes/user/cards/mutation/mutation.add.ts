@@ -17,9 +17,9 @@ export const UserCardsAddMutation = extendType({
       args: {
         props: nonNull('UserCardsAddMutationProps'),
       },
-      /* authorize: hasRole(['admin']), */
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const { usersCards_userID, dumpstersIDs } = props
+        if (!user || usersCards_userID !== user.users_ID) throw new TypeError('Unauthorized')
         try {
           // SPRAWDŹ, CZY UŻYTKOWNIK WYSŁAŁ JUŻ ZGŁOSZENIE O DODANIE KARTY, JEŚLI TAK, NIE POZWÓL NA PONOWNE WYSŁANIE
           const userCardsApplications =

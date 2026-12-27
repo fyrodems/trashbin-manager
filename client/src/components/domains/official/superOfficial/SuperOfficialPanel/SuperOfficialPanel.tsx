@@ -204,7 +204,7 @@ export const SuperOfficialPanel: React.FC = () => {
           <form
             onSubmit={handleSubmit}
             onChange={(e) => {
-              handleSearch(e.target.value)
+              if (e.target instanceof HTMLInputElement) handleSearch(e.target.value)
             }}
           >
             <div className={styles.inputWrapper}>

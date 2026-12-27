@@ -1,5 +1,5 @@
 import { extendType } from 'nexus'
-import { loggedIn } from '@/utils/routeAuth'
+import { loggedIn, activeCommunities } from '@/utils/routeAuth'
 
 export const OfficialApplicationArchiveGetQuery = extendType({
   type: 'OfficialApplicationsArchiveQuery',
@@ -13,30 +13,17 @@ export const OfficialApplicationArchiveGetQuery = extendType({
         }
 
         if (user.users_typeID === 5 || user.users_typeID === 6) {
-          // gmina urzędnika
-          const officialCommunity = await prisma.users_Address.findFirst({
+          const communities = await activeCommunities(prisma, user.users_ID)
+          // Historical review records refer to users, not addresses. Only
+          // officials currently assigned to the caller's communities qualify.
+          const reviewers = await prisma.users.findMany({
             where: {
-              usersAddress_userID: user.users_ID,
+              users_typeID: { in: [5, 6] },
+              UsersAddress: { some: { usersAddress_communityID: { in: communities }, usersAddress_statusID: 24 } },
             },
+            select: { users_ID: true },
           })
-
-          if (!officialCommunity) {
-            throw new TypeError('Nie znaleziono gminy')
-          }
-
-          const officialCommunityID = officialCommunity.usersAddress_communityID
-
-          // spis id wszytkich urzednikow z danej gminy
-          const communityOfficialsAddresses =
-            await prisma.users_Address.findMany({
-              where: {
-                usersAddress_communityID: officialCommunityID,
-              },
-            })
-
-          const communityOfficials = communityOfficialsAddresses.map(
-            (o) => o.usersAddress_ID
-          )
+          const communityOfficials = reviewers.map(o => o.users_ID)
 
           // wyszukujemy wszystkie wnioski przejrzane przez tych urzednikow
 
@@ -44,6 +31,7 @@ export const OfficialApplicationArchiveGetQuery = extendType({
             await prisma.address_Applications.findMany({
               where: {
                 addressApplications_reviewedBy: { in: communityOfficials },
+                addressApplications_communityID: { in: communities },
               },
             })
 
@@ -80,6 +68,7 @@ export const OfficialApplicationArchiveGetQuery = extendType({
           const cardsApplications = await prisma.cards_Applications.findMany({
             where: {
               cardsApplications_reviewedBy: { in: communityOfficials },
+              user: { UsersAddress: { some: { usersAddress_communityID: { in: communities }, usersAddress_statusID: 24 } } },
             },
           })
 
@@ -115,6 +104,7 @@ export const OfficialApplicationArchiveGetQuery = extendType({
             await prisma.dumpsters_Applications.findMany({
               where: {
                 dumpstersApplications_reviewedBy: { in: communityOfficials },
+                dumpster: { dumpster_communityID: { in: communities } },
               },
             })
 
@@ -181,6 +171,7 @@ export const OfficialApplicationArchiveGetQuery = extendType({
             await prisma.personalData_Applications.findMany({
               where: {
                 personalDataApplications_reviewedBy: { in: communityOfficials },
+                user: { UsersAddress: { some: { usersAddress_communityID: { in: communities }, usersAddress_statusID: 24 } } },
               },
             })
 

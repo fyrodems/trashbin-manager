@@ -1,13 +1,14 @@
 import { type Session, type Users } from '@prisma/client'
 import { sign, verify } from 'jsonwebtoken'
-import { v4 as uuid } from 'uuid'
+import { randomUUID } from 'node:crypto'
 import { env } from '../../../env'
 import prisma from '../../db'
 
 const signRefreshToken = (session: Session) => {
   const { id, userId } = session
 
-  const refreshToken = sign({ id, userId }, env.REFRESH_TOKEN_SECRET, {
+  const refreshToken = sign({ id, userId, tokenType: 'refresh' }, env.REFRESH_TOKEN_SECRET, {
+    algorithm: 'HS256',
     expiresIn: env.REFRESH_TOKEN_EXPIRES_IN,
   })
 
@@ -16,15 +17,15 @@ const signRefreshToken = (session: Session) => {
 
 export const decodeRefreshToken = (refreshToken: string) => {
   try {
-    const decoded = verify(refreshToken, env.REFRESH_TOKEN_SECRET)
+    const decoded = verify(refreshToken, env.REFRESH_TOKEN_SECRET, { algorithms: ['HS256'] })
 
     if (typeof decoded === 'string') {
       throw new TypeError('Wrong refresh token payload')
     }
 
-    const { id, userId } = decoded
+    const { id, userId, tokenType } = decoded
 
-    if (typeof id !== 'string' || typeof userId !== 'number') {
+    if (tokenType !== 'refresh' || typeof id !== 'string' || typeof userId !== 'number' || !Number.isSafeInteger(userId)) {
       throw new TypeError('Wrong refresh token payload')
     }
 
@@ -35,10 +36,11 @@ export const decodeRefreshToken = (refreshToken: string) => {
 }
 
 export const createRefreshToken = async (user: Users) => {
+  if (user.users_statusID !== 1) return null
   try {
     const session = await prisma.session.create({
       data: {
-        id: uuid(),
+        id: randomUUID(),
         userId: user.users_ID,
       },
     })
@@ -60,6 +62,7 @@ export const removeRefreshToken = async (refreshToken: string) => {
     await prisma.session.delete({
       where: {
         id: payload.id,
+        userId: payload.userId,
       },
     })
   } catch {}
@@ -76,16 +79,18 @@ export const renewRefreshToken = async (refreshToken: string) => {
     const session = await prisma.session.update({
       where: {
         id: payload.id,
+        userId: payload.userId,
+        user: { users_statusID: 1 },
       },
       data: {
-        id: uuid(),
+        id: randomUUID(),
       },
       include: {
         user: true,
       },
     })
 
-    if (!session.user) {
+    if (!session.user || session.user.users_statusID !== 1) {
       return null
     }
 

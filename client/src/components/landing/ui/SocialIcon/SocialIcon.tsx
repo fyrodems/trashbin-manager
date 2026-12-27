@@ -11,7 +11,7 @@ export const SocialIcon: React.FC<SocialIconProps> = ({ icon }) => {
 
   return (
     <div className={styles.socialIcon}>
-      <IconComponent />
+      {IconComponent && <IconComponent /> }
     </div>
   )
 }

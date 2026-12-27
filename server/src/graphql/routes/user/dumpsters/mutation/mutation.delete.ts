@@ -27,10 +27,12 @@ export const UserDumpstersDeleteMutation = extendType({
           const card = await prisma.users_Cards.findUnique({
             where: {
               usersCards_ID: card_ID,
+              usersCards_userID: user.users_ID,
             },
           })
 
-          const dumpstersIDs: string = card?.usersCards_dumpstersIDs ?? ''
+          if (!card) throw new TypeError('Unauthorized')
+          const dumpstersIDs: string = card.usersCards_dumpstersIDs ?? ''
           const dumpstersArray: string[] = dumpstersIDs.split(';')
           const arrayWODumpster: string[] = dumpstersArray.filter(
             (id: string) => id !== dumpster_ID.toString()
@@ -40,6 +42,7 @@ export const UserDumpstersDeleteMutation = extendType({
           await prisma.users_Cards.update({
             where: {
               usersCards_ID: card_ID,
+              usersCards_userID: user.users_ID,
             },
             data: {
               usersCards_dumpstersIDs: newIDs,

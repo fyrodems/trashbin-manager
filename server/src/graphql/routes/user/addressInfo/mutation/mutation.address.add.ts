@@ -22,7 +22,7 @@ export const UserAddressInfoAddMutation = extendType({
       args: {
         props: nonNull('UserAddressInfoAddMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const {
           usersAddress_userID,
           usersAddress_street,
@@ -33,6 +33,7 @@ export const UserAddressInfoAddMutation = extendType({
           usersAddress_typeID,
           usersAddress_communityID,
         } = props
+        if (!user || usersAddress_userID !== user.users_ID) throw new TypeError('Unauthorized')
         try {
           // SPRAWDŹ CZY DANY UŻYTKOWNIK POSIADA JUŻ ADRES TEGO TYPU, JEŚLI TAK, NIE POZWÓL NA WYSŁANIE ZGŁOSZENIA
           const userAddresses = await prisma.users_Address.findMany({

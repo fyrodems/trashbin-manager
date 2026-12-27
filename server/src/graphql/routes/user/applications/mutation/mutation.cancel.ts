@@ -16,132 +16,42 @@ export const UserApplicationCancelMutation = extendType({
       args: {
         props: nonNull('UserApplicationCancelMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
+        if (!user) throw new TypeError('Unauthorized')
         const { application_ID, applicationCategory } = props
-        try {
-          switch (applicationCategory) {
-            case 'cards': {
-              const application = await prisma.cards_Applications.findUnique({
-                where: { cardsApplications_ID: application_ID },
-              })
-
-              if (application?.cardsApplications_statusID !== 9) {
-                return {
-                  status: {
-                    message: 'Error',
-                    description: 'Wniosek został już edytowany przez urzędnika',
-                  },
-                }
-              }
-
-              await prisma.cards_Applications.update({
-                where: {
-                  cardsApplications_ID: application_ID,
-                },
-                data: {
-                  cardsApplications_statusID: 12,
-                },
-              })
-
-              break
-            }
-
-            case 'dumpsters': {
-              const application =
-                await prisma.dumpsters_Applications.findUnique({
-                  where: { dumpstersApplications_ID: application_ID },
-                })
-
-              if (application?.dumpstersApplications_statusID !== 9) {
-                return {
-                  status: {
-                    message: 'Error',
-                    description: 'Wniosek został już edytowany przez urzędnika',
-                  },
-                }
-              }
-
-              await prisma.dumpsters_Applications.update({
-                where: {
-                  dumpstersApplications_ID: application_ID,
-                },
-                data: {
-                  dumpstersApplications_statusID: 12,
-                },
-              })
-
-              break
-            }
-
-            case 'address': {
-              const application = await prisma.address_Applications.findUnique({
-                where: { addressApplications_ID: application_ID },
-              })
-
-              if (application?.addressApplications_statusID !== 9) {
-                return {
-                  status: {
-                    message: 'Error',
-                    description: 'Wniosek został już edytowany przez urzędnika',
-                  },
-                }
-              }
-
-              await prisma.address_Applications.update({
-                where: {
-                  addressApplications_ID: application_ID,
-                },
-                data: {
-                  addressApplications_statusID: 12,
-                },
-              })
-
-              break
-            }
-
-            case 'personalData': {
-              const application =
-                await prisma.personalData_Applications.findUnique({
-                  where: { personalDataApplications_ID: application_ID },
-                })
-
-              if (application?.personalDataApplications_statusID !== 9) {
-                return {
-                  status: {
-                    message: 'Error',
-                    description: 'Wniosek został już edytowany przez urzędnika',
-                  },
-                }
-              }
-
-              await prisma.personalData_Applications.update({
-                where: {
-                  personalDataApplications_ID: application_ID,
-                },
-                data: {
-                  personalDataApplications_statusID: 12,
-                },
-              })
-
-              break
-            }
-
-            // No default
-          }
-
-          return {
-            status: {
-              message: 'Success',
-            },
-          }
-        } catch {
-          return {
-            status: {
-              message: 'Error',
-              description: 'Error while canceling card',
-            },
-          }
+        const owner = user.users_ID
+        // Couple the pending-state and ownership check to the update itself.
+        // Foreign, missing and already-processed IDs all get the same response.
+        let count = 0
+        switch (applicationCategory) {
+          case 'cards':
+            count = (await prisma.cards_Applications.updateMany({
+              where: { cardsApplications_ID: application_ID, cardsApplications_userID: owner, cardsApplications_statusID: 9 },
+              data: { cardsApplications_statusID: 12 },
+            })).count
+            break
+          case 'dumpsters':
+            count = (await prisma.dumpsters_Applications.updateMany({
+              where: { dumpstersApplications_ID: application_ID, dumpstersApplications_userID: owner, dumpstersApplications_statusID: 9 },
+              data: { dumpstersApplications_statusID: 12 },
+            })).count
+            break
+          case 'address':
+            count = (await prisma.address_Applications.updateMany({
+              where: { addressApplications_ID: application_ID, addressApplications_userID: owner, addressApplications_statusID: 9 },
+              data: { addressApplications_statusID: 12 },
+            })).count
+            break
+          case 'personalData':
+            count = (await prisma.personalData_Applications.updateMany({
+              where: { personalDataApplications_ID: application_ID, personalDataApplications_userID: owner, personalDataApplications_statusID: 9 },
+              data: { personalDataApplications_statusID: 12 },
+            })).count
+            break
         }
+        return count === 1
+          ? { status: { message: 'Success' } }
+          : { status: { message: 'Error', description: 'Application cannot be cancelled' } }
       },
     })
   },

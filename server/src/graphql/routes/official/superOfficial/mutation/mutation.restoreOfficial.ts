@@ -1,5 +1,5 @@
 import { extendType, inputObjectType, nonNull } from 'nexus'
-import { loggedIn } from '@/utils/routeAuth'
+import { loggedIn, canManageOfficial } from '@/utils/routeAuth'
 
 export const SuperOfficialOfficialRestoreMutationProps = inputObjectType({
   name: 'SuperOfficialOfficialRestoreMutationProps',
@@ -23,6 +23,8 @@ export const SuperOfficialRestoreOfficialsMutationExtension = extendType({
         }
 
         const { users_ID } = props
+
+        if (!(await canManageOfficial(prisma, user, users_ID))) throw new TypeError('Unauthorized')
 
         try {
           await prisma.users_Address.updateMany({

@@ -15,16 +15,8 @@ export const UserRecoveryTokenQuery = extendType({
       args: {
         props: nonNull('UserIDProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
-        if (!props?.user_ID || !props?.user_inputToken) return null
-
-        const user = await prisma.users.findUnique({
-          where: {
-            users_ID: props.user_ID,
-          },
-        })
-
-        return Boolean(user?.users_recoveryToken === props.user_inputToken)
+      resolve() {
+        return false
       },
     })
   },
