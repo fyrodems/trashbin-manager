@@ -9,6 +9,13 @@ This work builds on the deployed stage 1 portfolio demo. The acceptance target i
 3. Dependencies: remove unused packages, update compatible versions and lockfiles, audit runtime dependencies; do not force incompatible upgrades merely to reduce an audit count.
 4. Verification: build both applications, migrate a disposable PostgreSQL database and seed it twice, exercise permitted and denied API requests for every role, then smoke-test dashboard navigation and logout in Chromium. Run the same checks in GitHub Actions before merging.
 
+## Local verification
+
+- Frontend: 0 TypeScript errors; Vite production build passes. Vite still warns about large chunks and ignored router module-level directives; bundle optimization is out of scope.
+- Backend: production build passes; disposable PostgreSQL 16 migrations and two consecutive seed runs pass.
+- API: all six roles pass representative reads, cross-role/community denials, malformed and mutation requests. The compiled Prisma runtime rejects direct writes and raw SQL.
+- Chromium: all six roles pass login, dashboard, fixture content, restricted-route redirect, logout and reload checks with no uncaught browser errors or HTTP 5xx. Fixed a logout regression caused by expected auth errors on Apollo active-query refetches.
+
 ## Dependency findings
 
 Snapshot from npm audit on 2026-12-27; advisory counts can change and include transitive dependents of the same underlying issue.

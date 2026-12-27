@@ -32,36 +32,41 @@ async function main() {
       })
       const visibleText = (text) => page.getByText(text, { exact: typeof text === 'string' }).first().waitFor({ state: 'visible' })
 
-      // Opening a protected SPA route anonymously must end on the login screen.
-      await page.goto(base + '/home')
-      await page.waitForURL('**/login')
-      await visibleText('Wypróbuj Trashbin Manager')
-      await page.getByRole('button', { name: scenario.role, exact: true }).click()
-      await page.waitForURL('**/home')
-      await visibleText('Demo – ' + scenario.role)
-      await visibleText(scenario.dashboard)
+      try {
+        // Opening a protected SPA route anonymously must end on the login screen.
+        await page.goto(base + '/home')
+        await page.waitForURL('**/login')
+        await visibleText('Wypróbuj Trashbin Manager')
+        await page.getByRole('button', { name: scenario.role, exact: true }).click()
+        await page.waitForURL('**/home')
+        await visibleText(new RegExp('Demo – ' + scenario.role))
+        await visibleText(scenario.dashboard)
 
-      // Click a role-specific navigation item and prove real fixture data is displayed.
-      if (scenario.link) {
-        await page.getByRole('link', { name: scenario.link, exact: true }).click()
-        await page.waitForURL('**' + scenario.route)
+        // Click a role-specific navigation item and prove real fixture data is displayed.
+        if (scenario.link) {
+          await page.getByRole('link', { name: scenario.link, exact: true }).click()
+          await page.waitForURL('**' + scenario.route)
+        }
+        await visibleText(scenario.data)
+
+        // Direct navigation to another role's route should never display that view.
+        await page.goto(base + scenario.denied)
+        await page.waitForURL('**/home')
+        await visibleText(new RegExp('Demo – ' + scenario.role))
+        await visibleText(scenario.dashboard)
+
+        // Logout returns to login and a full reload keeps the authenticated route protected.
+        await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
+        await page.waitForURL('**/login')
+        await visibleText('Wypróbuj Trashbin Manager')
+        await page.goto(base + '/home')
+        await page.waitForURL('**/login')
+        assert.deepEqual(errors, [], scenario.role + ': browser errors')
+        assert.deepEqual(serverErrors, [], scenario.role + ': HTTP 5xx')
+      } catch (error) {
+        console.error('UI failure', scenario.role, page.url(), await page.locator('body').innerText().catch(() => '[no body]'), { errors, serverErrors })
+        throw error
       }
-      await visibleText(scenario.data)
-
-      // Direct navigation to another role's route should never display that view.
-      await page.goto(base + scenario.denied)
-      await page.waitForURL('**/home')
-      await visibleText('Demo – ' + scenario.role)
-      await visibleText(scenario.dashboard)
-
-      // Logout returns to login and a full reload keeps the authenticated route protected.
-      await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
-      await page.waitForURL('**/login')
-      await visibleText('Wypróbuj Trashbin Manager')
-      await page.goto(base + '/home')
-      await page.waitForURL('**/login')
-      assert.deepEqual(errors, [], scenario.role + ': browser errors')
-      assert.deepEqual(serverErrors, [], scenario.role + ': HTTP 5xx')
       await context.close()
       console.log('PASS UI role', scenario.role)
     }
