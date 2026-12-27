@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { Button } from 'antd'
+import { NavLink } from 'react-router-dom'
+import { App, Button } from 'antd'
 import styles from './AuthenticatedAppMenu.module.scss'
 import { useAuth } from '@/auth/authProvider'
 import { logout } from '@/auth/authClient'
@@ -12,6 +12,16 @@ export const AuthenticatedAppMenu: React.FC = () => {
   const [isDropdownOpen, setDropdownOpen] = useState<boolean>(false)
   const dropdownRef = useRef<HTMLDivElement | null>(null)
   const { loggedIn, loading, user } = useAuth()
+
+  const [loggingOut, setLoggingOut] = useState(false)
+  const { notification } = App.useApp()
+  const handleLogout = async () => {
+    setLoggingOut(true)
+    try { await logout() } catch {
+      setLoggingOut(false)
+      notification.error({ message: 'Nie udało się wylogować. Spróbuj ponownie.', placement: 'bottomRight' })
+    }
+  }
 
   const menuList = menuForRole(user?.userType)
 
@@ -71,15 +81,14 @@ export const AuthenticatedAppMenu: React.FC = () => {
           <div className={styles.accountWrapper}>
             <div className={styles.userName}>{user?.basicInfo?.users_name}</div>
             <div className={styles.userActions}>
-              <Link to="/">
-                <Button
-                  onClick={logout}
-                  type="primary"
-                  className={styles.logoutButton}
-                >
-                  Wyloguj
-                </Button>
-              </Link>
+              <Button
+                onClick={() => void handleLogout()}
+                loading={loggingOut}
+                type="primary"
+                className={styles.logoutButton}
+              >
+                Wyloguj
+              </Button>
             </div>
           </div>
         </nav>
@@ -107,7 +116,8 @@ export const AuthenticatedAppMenu: React.FC = () => {
             )
           })}
           <Button
-            onClick={logout}
+            onClick={() => void handleLogout()}
+            loading={loggingOut}
             type="primary"
             className={styles.logoutButton}
           >

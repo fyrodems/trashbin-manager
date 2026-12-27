@@ -86,12 +86,73 @@ async function main() {
         await visibleText(new RegExp('Demo – ' + scenario.role))
         await visibleText(scenario.dashboard)
 
-        // Logout returns to login and a full reload keeps the authenticated route protected.
+        // Exercise a failed logout first: stay authenticated and offer retry.
+        // Then hold an already-authenticated GraphQL response across logout.
+        // The new document must not consume it or display the previous identity.
+        await page.route('**/api/auth/logout', route => route.abort('failed'), { times: 1 })
+        await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
+        await visibleText('Nie udało się wylogować. Spróbuj ponownie.')
+        await page.locator('.ant-notification-notice-close').click()
+        assert.match(page.url(), /\/home$/)
+        await visibleText(new RegExp('Demo – ' + scenario.role))
+        let releaseOldResponse
+        let oldResponseReady
+        const ready = new Promise(resolve => { oldResponseReady = resolve })
+        const hold = new Promise(resolve => { releaseOldResponse = resolve })
+        await page.route('**/graphql', async route => {
+          try {
+            const response = await route.fetch()
+            oldResponseReady()
+            await hold
+            await route.fulfill({ response })
+          } catch { /* document replacement may cancel the request */ }
+        }, { times: 1 })
+        if (scenario.link) {
+          // A real Apollo query from a role-specific view is pending.
+          await page.getByRole('link', { name: scenario.link, exact: true }).click()
+        } else await page.evaluate(() => {
+          void fetch('/graphql', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query: '{ user { info { get { userType } } } }' }),
+          }).catch(() => {})
+        })
+        await Promise.race([ready, new Promise((_, reject) => {
+          const timer = setTimeout(() => reject(new Error('Delayed request did not reach server')), 10000)
+          timer.unref()
+        })])
+        try {
+          await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
+          await page.waitForURL('**/login')
+          await visibleText('Wypróbuj Trashbin Manager')
+        } finally { releaseOldResponse() }
+        assert.equal(await page.locator('[class*="navigationDetails"]').getByText(new RegExp('Demo – ' + scenario.role)).count(), 0)
+        assert.ok(!(await context.cookies()).some(cookie => ['access_token', 'refresh_token'].includes(cookie.name)))
+        await page.reload()
+        await visibleText('Wypróbuj Trashbin Manager')
+        await page.goto(base + scenario.denied)
+        await page.waitForURL('**/login')
+        await visibleText('Wypróbuj Trashbin Manager')
+
+        // Same cookie jar, same tab: change to the next role and prove both
+        // identity and menu survive reload without carrying over old data.
+        const nextScenario = scenarios[(scenarios.indexOf(scenario) + 1) % scenarios.length]
+        await page.getByRole('button', { name: nextScenario.role, exact: true }).click()
+        await page.waitForURL('**/home')
+        await page.locator('[class*="navigationDetails"]').getByText('Demo – ' + nextScenario.role, { exact: false }).waitFor({ state: 'visible' })
+        await visibleText(nextScenario.dashboard)
+        assert.equal(await page.locator('[class*="navigationDetails"]').getByText(new RegExp('Demo – ' + scenario.role)).count(), 0)
+        const assertNextMenu = async () => {
+          const paths = await page.locator('header nav a').evaluateAll(links => links.map(link => new URL(link.href).pathname))
+          assert.deepEqual(paths, navigation[nextScenario.role])
+        }
+        await assertNextMenu()
+        await page.reload()
+        await page.locator('[class*="navigationDetails"]').getByText('Demo – ' + nextScenario.role, { exact: false }).waitFor({ state: 'visible' })
+        await visibleText(nextScenario.dashboard)
+        await assertNextMenu()
         await page.getByRole('button', { name: 'Wyloguj', exact: true }).click()
         await page.waitForURL('**/login')
         await visibleText('Wypróbuj Trashbin Manager')
-        await page.goto(base + '/home')
-        await page.waitForURL('**/login')
         assert.deepEqual(errors, [], scenario.role + ': browser errors')
         assert.deepEqual(serverErrors, [], scenario.role + ': HTTP 5xx')
       } catch (error) {

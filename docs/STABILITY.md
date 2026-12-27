@@ -42,3 +42,11 @@ See [STAGE3.md](STAGE3.md) for the next implementation and its verification. Sta
 ## Stage 4 follow-up
 
 See [STAGE4.md](STAGE4.md) for the architecture refactoring, code splitting, GraphQL migration, report service and residual technical debt.
+
+## Stage 5 follow-up
+
+See [STAGE5.md](STAGE5.md) for session boundaries, dependency investigation,
+telemetry and the release acceptance criteria. The
+[deployment runbook](DEPLOYMENT.md#release-runbook-stage-5) gates rollout on
+the exact successful main CI commit; completion requires actual hosted
+verification.

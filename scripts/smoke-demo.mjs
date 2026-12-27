@@ -40,6 +40,10 @@ const expectClientError = async (path, body, cookie, method) => {
 const health = await request('/api/health')
 assert.equal(health.status, 200)
 assert.deepEqual(await health.json(), { ok: true, demo: true })
+if (process.env.EXPECTED_RELEASE_SHA) {
+  assert.match(process.env.EXPECTED_RELEASE_SHA, /^[a-f0-9]{40}$/)
+  assert.equal(health.headers.get('x-release-commit'), process.env.EXPECTED_RELEASE_SHA)
+}
 assert.equal(health.headers.get('cache-control'), 'no-store')
 assert.equal(health.headers.get('x-content-type-options'), 'nosniff')
 assert.equal(health.headers.get('referrer-policy'), 'same-origin')

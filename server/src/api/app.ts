@@ -37,6 +37,8 @@ export function createApp(demo: boolean) {
   app.use(cookieParser())
   app.use(express.json({ limit: '100kb' }))
   app.get('/api/health', async (_req, res) => {
+    const release = process.env.RENDER_GIT_COMMIT
+    if (release && /^[a-f0-9]{40}$/.test(release)) res.set('X-Release-Commit', release)
     try {
       await prisma.users.findFirst({ select: { users_ID: true } })
       res.json({ ok: true, demo })
@@ -51,8 +53,15 @@ export function createApp(demo: boolean) {
   app.use('/api', (_req, res) => res.status(404).json({ errors: [{ message: 'API route not found' }] }))
   const clientDir = resolve(process.cwd(), '../client/dist')
   if (existsSync(clientDir)) {
-    app.use(express.static(clientDir))
-    app.get('*', (_req, res) => res.sendFile(resolve(clientDir, 'index.html')))
+    app.use(express.static(clientDir, {
+      setHeaders: (res, path) => {
+        if (path.endsWith('.html')) res.setHeader('Cache-Control', 'no-store')
+      },
+    }))
+    app.get('*', (_req, res) => {
+      res.set('Cache-Control', 'no-store')
+      res.sendFile(resolve(clientDir, 'index.html'))
+    })
   }
   app.use(httpErrorHandler)
   return app

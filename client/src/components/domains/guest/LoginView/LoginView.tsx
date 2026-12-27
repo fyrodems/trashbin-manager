@@ -9,6 +9,7 @@ import styles from './LoginView.module.scss'
 import { Input } from '@/components/domains/common/Input'
 import { graphql } from '@/gql'
 import { client } from '@/graphql/client'
+import { enterDemoRole } from '@/auth/authClient'
 import { validationMessages } from '@/utils/validationMessages'
 
 interface LoginFormValues {
@@ -43,16 +44,11 @@ export const LoginView: React.FC = () => {
   const enterDemo = async (role: number) => {
     setDemoRole(role)
     try {
-      const response = await fetch('/api/demo/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role }),
-      })
-      if (!response.ok) throw new Error('Demo unavailable')
-      await client.resetStore()
+      await enterDemoRole(role)
     } catch {
       notification.error({ message: 'Demo jest chwilowo niedostępne. Spróbuj ponownie.' })
-    } finally { setDemoRole(null) }
+      setDemoRole(null)
+    }
   }
 
   const onSubmit = async (values: LoginFormValues) => {

@@ -34,3 +34,61 @@ The backend TypeScript build, frontend TypeScript check and client Vite bundle a
 Use node scripts/smoke-demo.mjs with the server running. The check covers health, all six roles, authorization, logout, request validation and read-only protections. CI runs against a disposable PostgreSQL service and includes six browser dashboard/representative route smoke checks. Full navigation and legacy write workflows have not been exhaustively tested.
 
 For browser smoke tests, install Playwright in an isolated development environment and run `node scripts/smoke-ui.cjs` while the app is running. Set `SMOKE_URL` to test a hosted deployment, and `CHROMIUM_PATH` to point to a compatible local Chromium if needed.
+
+## Release runbook (Stage 5)
+
+For the existing synthetic demo only; do not change the runtime reader URL,
+secrets, plan or database as part of this release.
+
+1. Review the PR diff and wait for the full **Build and demo smoke tests**
+   workflow to pass. Merge only the reviewed PR. Wait for a successful CI run
+   on the **exact main commit** to be released; record its full SHA and CI URL.
+2. In Render verify the linked GitHub repository is
+   `fyrodems/trashbin-manager`, branch is `main`, source/root and build filters
+   include the changed application, and Git provider access is still
+   authorized. Prefer the auto-deploy mode **After CI Checks Pass** if
+   supported by the existing service and integration, rather than deploying
+   every push before verification. Check the Events/deploy list for that
+   commit; if auto-deploy misses it, inspect integration authorization and
+   any build filters. Do not reconnect or edit the wrong service.
+3. Manual fallback: once CI on the exact commit is green, choose **Manual
+   Deploy → Deploy a specific commit** in the existing web service and
+   select that SHA. If only latest-commit deploy is available, first verify
+   current main still equals the approved SHA. Do not redeploy an unverified
+   newer commit. Wait for the specific deployment to become live; record its
+   ID and commit. Do not treat build success alone as a live deployment.
+4. Trigger GitHub Actions **Hosted demo verification** with the approved
+   full SHA. It retries health for the Free-tier cold start, checks
+   `X-Release-Commit` and runs the API smoke suite. Equivalently, on an
+   authorized machine:
+   ```sh
+   export SMOKE_URL=https://trashbin-manager-demo-elss.onrender.com
+   export EXPECTED_RELEASE_SHA=<full-verified-sha>
+   node scripts/check-hosted-release.mjs
+   node scripts/smoke-demo.mjs
+   ```
+   For targeted hosted UI verification use the pinned Playwright setup in
+   [DEVELOPMENT.md](DEVELOPMENT.md), or record CI browser coverage separately.
+   Confirm logout and role switch with a real browser. Do not claim exhaustive
+   live UI coverage from an API run.
+5. On failed deploy or smoke, keep the previous known-good service if Render
+   has preserved it. If necessary use Render's rollback/redeploy of the last
+   verified live SHA; confirm its deploy ID, health and API smoke. Stage 4
+   did not emit the SHA header: verify rollback SHA directly in Render and
+   omit EXPECTED_RELEASE_SHA for smoke on that older release. Keep the
+   reader credential; never roll back to the old migration-at-start Stage 2
+   process using owner credentials. Record failure, recovery and follow-up
+   before another release.
+6. In Render review health events, deployment-failure alerts and logs for
+   fixed `demo_request` categories, 5xx/429 and latency. Review
+   `demo_graphql_errors.internal` separately from expected denied queries.
+   Enable Render failed-deploy notifications and GitHub Actions failure
+   notifications in maintainer account settings. The daily hosted health
+   workflow samples availability after cold-start grace; repeated failures
+   or persistent 5xx/internal errors require investigation. Do not schedule
+   frequent keep-alive traffic merely to avoid Free-tier sleep.
+
+Release evidence: merged SHA and CI URL; Render settings and deploy ID;
+actual deployed SHA; health/API result (including all six roles); browser
+coverage and any observed limitations; rollback target. Do not check off
+Stage 5 without collecting the evidence.
