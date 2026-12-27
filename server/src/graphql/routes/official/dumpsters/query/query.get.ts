@@ -1,4 +1,5 @@
 import { extendType } from 'nexus'
+import { activeCommunities } from '@/utils/routeAuth'
 
 export const OfficialDumpstersGetQueryResult = extendType({
   type: 'OfficialDumpstersQuery',
@@ -11,16 +12,8 @@ export const OfficialDumpstersGetQueryResult = extendType({
         }
 
         if (user.users_typeID === 5 || user.users_typeID === 6) {
-          const officialAddress = await prisma.users_Address.findFirst({
-            where: {
-              AND: [
-                { usersAddress_userID: user.users_ID },
-                { usersAddress_statusID: 24 },
-              ],
-            },
-          })
-
-          const officialCommunityID = officialAddress?.usersAddress_communityID
+          const officialCommunities = await activeCommunities(prisma, user.users_ID)
+          if (!officialCommunities.length) return []
 
           // sprawdzamy, ktore altany maja wlascicieli, a wiec nie przynaleza do gminy
           const dumpstersWOwners = await prisma.dumpster_Owners.findMany({
@@ -34,7 +27,7 @@ export const OfficialDumpstersGetQueryResult = extendType({
             where: {
               AND: [
                 { dumpster_statusID: 27 },
-                { dumpster_communityID: officialCommunityID },
+                { dumpster_communityID: { in: officialCommunities } },
                 { NOT: { dumpster_ID: { in: ownedDumpstersIDs } } },
               ],
             },
@@ -51,6 +44,7 @@ export const OfficialDumpstersGetQueryResult = extendType({
                   },
                 },
                 { dumpsterContract_statusID: 15 },
+                { dumpsterContract_communityID: { in: officialCommunities } },
               ],
             },
           })

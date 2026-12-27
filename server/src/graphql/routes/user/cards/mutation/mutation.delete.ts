@@ -15,7 +15,6 @@ export const UserCardsDeleteMutation = extendType({
       args: {
         props: nonNull('UserCardsDeleteMutationProps'),
       },
-      /* authorize: hasRole(['admin']), */
       async resolve(_parent, { props }, { prisma, user }) {
         const { usersCards_ID } = props
         try {
@@ -27,6 +26,7 @@ export const UserCardsDeleteMutation = extendType({
           await prisma.users_Cards.update({
             where: {
               usersCards_ID,
+              usersCards_userID: user.users_ID,
             },
             data: {
               usersCards_statusID: 5,

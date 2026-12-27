@@ -1,24 +1,10 @@
+import type { UserApplicationsGetQuery } from '@/gql/graphql'
+
 export interface UserAddressApplictionListProps {
   applicationList?: UserAddressApplication[]
 }
 
-export interface UserAddressApplication {
-  addressApplications_ID: number
-  addressApplications_addressID?: number
-  addressApplications_apartamentNumber?: string
-  addressApplications_typeID: number
-  addressApplications_city: string
-  addressApplications_communityID: number
-  addressApplications_dateAdded: string
-  addressApplications_dateReviewed?: string
-  addressApplications_houseNumber: string
-  addressApplications_postCode: string
-  addressApplications_reviewedBy?: number
-  addressApplications_statusID: number
-  addressApplications_street: string
-  addressApplications_addressTypeID: number
-  addressApplications_userID: number
-}
+
 
 export interface CancelApplicationValue {
   application_ID: number
@@ -28,14 +14,7 @@ export interface CancelApplicationValue {
 export interface UserCardsApplictionListProps {
   applicationList?: UserCardApplication[]
 }
-export interface UserCardApplication {
-  cardsApplications_ID: number
-  cardsApplications_typeID: number
-  cardsApplications_dateAdded: string
-  cardsApplications_dateReviewed?: string
-  cardsApplications_statusID: number
-  cardsApplications_userID: number
-}
+
 
 export interface UserDumpsterApplictionListProps {
   applicationList?: UserDumpsterApplication[]
@@ -45,12 +24,7 @@ export interface UserPersonalDataApplicationListProps {
   applicationList?: PersonalDataApplication[]
 }
 
-export interface UserApplications {
-  cards?: UserCardApplication[]
-  address?: UserAddressApplication[]
-  dumpsters?: UserDumpsterApplication[]
-  personalData?: PersonalDataApplication[]
-}
+export type UserApplications = NonNullable<NonNullable<NonNullable<UserApplicationsGetQuery['user']>['applications']>['get']>
 
 export interface UserInfoType {
   users_ID: number
@@ -76,43 +50,16 @@ export interface UsersAddressInfoType {
   usersAddress_communityID: number
 }
 
-export interface UserAddressApplication {
-  addressApplications_ID: number
-  addressApplications_addressID?: number
-  addressApplications_apartamentNumber?: string
-  addressApplications_typeID: number
-  addressApplications_city: string
-  addressApplications_communityID: number
-  addressApplications_dateAdded: string
-  addressApplications_dateReviewed?: string
-  addressApplications_houseNumber: string
-  addressApplications_postCode: string
-  addressApplications_reviewedBy?: number
-  addressApplications_statusID: number
-  addressApplications_street: string
-  addressApplications_addressTypeID: number
-  addressApplications_userID: number
-}
 
-export interface UserDumpsterApplication {
-  dumpstersApplications_ID: number
-  dumpstersApplications_cardID: number
-  dumpstersApplications_typeID: number
-  dumpstersApplications_dateAdded: string
-  dumpstersApplications_dateReviewed?: string
-  dumpstersApplications_dumpsterID: number
-  dumpstersApplications_reviewedBy?: number
-  dumpstersApplications_statusID: number
-  dumpstersApplications_userID: number
-}
 
-export interface PersonalDataApplication {
-  personalDataApplications_ID: number
-  personalDataApplications_typeID: number
-  personalDataApplications_dateAdded: string
-  personalDataApplications_dateReviewed?: string
-  personalDataApplications_name: string
-  personalDataApplications_reviewedBy?: number
-  personalDataApplications_statusID: number
-  personalDataApplications_userID: number
-}
+
+
+
+
+export type UserAddressApplication = UserApplications['address'][number]
+
+export type UserCardApplication = UserApplications['cards'][number]
+
+export type UserDumpsterApplication = UserApplications['dumpsters'][number]
+
+export type PersonalDataApplication = UserApplications['personalData'][number]

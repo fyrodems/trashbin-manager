@@ -1,8 +1,6 @@
 import { useQuery } from '@apollo/client'
-import { useEffect, useState } from 'react'
 import { CompanyOccupantsPanel } from '../../occupants/CompanyOccupantsPanel/CompanyOccupantsPanel'
 import { graphql } from '@/gql'
-import { type OfficialUserOccupantSearchType } from '@/gql/commonTypes'
 
 const findOccupantsQuery = graphql(`
   query CompanyOccupantsGets {
@@ -36,15 +34,10 @@ const findOccupantsQuery = graphql(`
 
 export const CompanyOccupantsView = () => {
   const { data, refetch } = useQuery(findOccupantsQuery)
-  const [occupants, setOccupants] = useState(
-    [] as OfficialUserOccupantSearchType[]
-  )
-
-  useEffect(() => {
-    if (data?.company?.occupants?.get) {
-      setOccupants(data?.company?.occupants?.get)
-    }
-  }, [data])
+  const occupants =
+    data?.company?.occupants?.get?.filter(
+      (occupant): occupant is NonNullable<typeof occupant> => occupant != null
+    ) ?? []
 
   return <CompanyOccupantsPanel occupants={occupants} refetch={refetch} />
 }

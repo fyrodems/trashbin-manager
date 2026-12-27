@@ -1,11 +1,6 @@
-import { type ApolloQueryResult } from '@apollo/client'
-import { type CurrentUserQuery } from '@/gql/graphql'
-
 export interface CompanyEditContractProps {
-  contractData: DumpsterContract[]
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  contractData: DumpsterContract
+  refetch: () => Promise<unknown>
 }
 
 export interface DumpsterContract {

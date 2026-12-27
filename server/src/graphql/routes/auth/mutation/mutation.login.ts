@@ -28,38 +28,16 @@ export const AuthLoginMutation = extendType({
           },
         })
 
-        if (!user) {
+        if (!user || !(await compare(props.users_password, user.users_password))) {
           return {
-            status: {
-              message: 'Error',
-              description: 'User not found',
-            },
+            status: { message: 'Error', description: 'Invalid credentials' },
           }
         }
-
-        if (user.users_statusID === 2) {
+        if (user.users_statusID !== 1) {
           return {
             status: {
-              message: 'Blocked',
-              description: 'User blocked',
-            },
-          }
-        }
-
-        if (user.users_statusID === 3) {
-          return {
-            status: {
-              message: 'WaitingForApproval',
-              description: 'User not approved',
-            },
-          }
-        }
-
-        if (!(await compare(props.users_password, user.users_password))) {
-          return {
-            status: {
-              message: 'Error',
-              description: 'Wrong password',
+              message: user.users_statusID === 3 ? 'WaitingForApproval' : 'Blocked',
+              description: 'Account inactive',
             },
           }
         }

@@ -23,7 +23,7 @@ export const UserAddressInfoEditMutation = extendType({
       args: {
         props: nonNull('UserAddressInfoEditMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const {
           usersAddress_userID,
           usersAddress_street,
@@ -35,6 +35,11 @@ export const UserAddressInfoEditMutation = extendType({
           usersAddress_communityID,
           usersAddress_addressID,
         } = props
+        if (!user || usersAddress_userID !== user.users_ID) throw new TypeError('Unauthorized')
+        if (usersAddress_addressID == null || !(await prisma.users_Address.findFirst({
+          where: { usersAddress_ID: usersAddress_addressID, usersAddress_userID: user.users_ID, usersAddress_statusID: 24 },
+          select: { usersAddress_ID: true },
+        }))) throw new TypeError('Unauthorized')
         try {
           // SPRAWDŹ, CZY UŻYTKOWNIK WYSŁAŁ JUŻ ZGŁOSZENIE O TEGO ADRESU, JEŚLI TAK, NIE POZWÓL NA PONOWNE WYSŁANIE
           const userAddressesApplications =

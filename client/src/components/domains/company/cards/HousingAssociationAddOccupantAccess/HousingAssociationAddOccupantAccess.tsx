@@ -1,10 +1,9 @@
 import { useMutation, useQuery } from '@apollo/client'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { App, Button } from 'antd'
 import { Form } from 'react-final-form'
 import { type HousingAssociationOperationsProps } from '../interfaces'
 import { graphql } from '@/gql'
-import { type OfficialUserOccupantSearchType } from '@/gql/commonTypes'
 import { Select } from '@/components/domains/common/Select'
 import { FormModal } from '@/components/domains/common/FormModal'
 
@@ -59,18 +58,13 @@ export const HousingAssociationAddOccupantAccess: React.FC<
   const [addUser] = useMutation(addUserToCardMutation)
   const { message } = App.useApp()
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
-  const [occupants, setOccupants] = useState(
-    [] as OfficialUserOccupantSearchType[]
-  )
+  const occupants =
+    data?.company?.occupants?.get?.filter(
+      (occupant): occupant is NonNullable<typeof occupant> => occupant != null
+    ) ?? []
 
-  useEffect(() => {
-    if (data?.company?.occupants?.get) {
-      setOccupants(data?.company?.occupants?.get)
-    }
-  }, [data])
-
-  const addUserToCard = async (values) => {
-    if (!cardID) {
+  const addUserToCard = async (values: { userID?: string }) => {
+    if (!cardID || !values.userID || !Number.isInteger(Number(values.userID))) {
       return message.error('Użytkownik nie może zostać dodany')
     }
 

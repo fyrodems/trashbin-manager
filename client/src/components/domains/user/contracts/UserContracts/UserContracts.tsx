@@ -215,9 +215,7 @@ export const UserContracts: React.FC<UserContractsProps> = ({
       />
 
       <CollapsedPanel
-        applicationList={[...filteredHAContracts, ...filteredUserContracts]}
         setIndex={getCurrentPageIndex}
-        statusKey=""
         options={[
           { value: 1, label: 'Umowy z gminą' },
           { value: 2, label: 'Umowy ze spółdzielnią' },

@@ -108,7 +108,7 @@ export const UserReportYearlyGarbageLineChart: React.FC<
   }))
   const totalWeight = chartData.reduce((sum, entry) => sum + entry.value, 0)
   const showRadioGroup = totalWeight >= 1000
-  const config = {
+  const config: React.ComponentProps<typeof Line> = {
     data: chartData,
     xField: 'month',
     yField: 'value',
@@ -116,7 +116,7 @@ export const UserReportYearlyGarbageLineChart: React.FC<
     color: ['#FFE352', '#5278FF', '#257233', '#4e2129', '#2f2f2f'],
     yAxis: {
       label: {
-        formatter: (v: number) => `${v} ${unit}`,
+        formatter: (v: string) => `${v} ${unit}`,
       },
     },
     legend: {

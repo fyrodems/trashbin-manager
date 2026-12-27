@@ -17,8 +17,13 @@ export const CompanyAddressDeleteMutation = extendType({
         props: nonNull('CompanyAddressDeleteMutationProps'),
       },
 
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const { usersAddress_ID, usersAddress_userID } = props
+        if (!user || usersAddress_userID !== user.users_ID) throw new TypeError('Unauthorized')
+        if (usersAddress_ID == null || !(await prisma.users_Address.findFirst({
+          where: { usersAddress_ID: usersAddress_ID, usersAddress_userID: user.users_ID, usersAddress_statusID: 24 },
+          select: { usersAddress_ID: true },
+        }))) throw new TypeError('Unauthorized')
         try {
           // Jeśli uzytkownik ma tylko jeden adres, nie zezwól na usunięcie. Nie pozwól też na usunięcie jedynego adresu doręczenia
           const numOfAddress = await prisma.users_Address.findMany({

@@ -51,7 +51,11 @@ export const CompanyAddressPanel: React.FC<CompanyAddressPanelProps> = () => {
 
   useEffect(() => {
     if (data?.company?.addresses?.get) {
-      setAddresses(data?.company?.addresses?.get)
+      setAddresses(
+        data.company.addresses.get.filter(
+          (address): address is NonNullable<typeof address> => address != null
+        )
+      )
     }
   }, [data])
 

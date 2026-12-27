@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { type Garbage, type YearlyGarbages } from '../interfaces/userInterfaces'
+import { type YearlyGarbages } from '../interfaces/userInterfaces'
 
 interface ActualMonthGarbagesWeight {
   papier: number
@@ -161,7 +161,7 @@ function useGarbageWeight() {
   } as ActualYearGarbagesWeight)
 
   const getGarbagesByMonth = () => {
-    const returnWeights = (array: Garbage[]) => {
+    const returnWeights = (array: YearlyGarbages[keyof YearlyGarbages]) => {
       const garbageWeight = {
         papier: 0,
         bioodpady: 0,

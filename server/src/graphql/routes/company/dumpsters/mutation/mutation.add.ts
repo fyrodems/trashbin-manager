@@ -17,16 +17,26 @@ export const CompanyDumpstersAddMutation = extendType({
       args: {
         props: nonNull('CompanyDumpstersAddMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
-        const { card_ID, dumpster_ID } = props
+      async resolve(_parent, { props }, { prisma, user }) {
+        const { card_ID, dumpster_ID, user_ID } = props
+        if (!user || user_ID !== user.users_ID) throw new TypeError('Unauthorized')
+        if (!(await prisma.dumpster_Owners.findFirst({
+          where: {
+            dumpsterOwners_ownerID: user.users_ID,
+            dumpsterOwners_dumpsterID: dumpster_ID,
+            dumpsterOwners_statusID: 17,
+          },
+        }))) throw new TypeError('Unauthorized')
         try {
           // sprawdzamy, czy jest juz takie polaczenie, a jak nie, to je dodajemy
           const card = await prisma.users_Cards.findUnique({
             where: {
               usersCards_ID: card_ID,
+              usersCards_userID: user.users_ID,
             },
           })
-          const dumpstersIDs: string = card?.usersCards_dumpstersIDs ?? ''
+          if (!card) throw new TypeError('Unauthorized')
+          const dumpstersIDs: string = card.usersCards_dumpstersIDs ?? ''
           const dumpstersArray: string[] = dumpstersIDs.split(';')
           const connectedDumpsters = dumpstersArray
             .map(Number)
@@ -39,6 +49,7 @@ export const CompanyDumpstersAddMutation = extendType({
             await prisma.users_Cards.update({
               where: {
                 usersCards_ID: card_ID,
+              usersCards_userID: user.users_ID,
               },
               data: {
                 usersCards_dumpstersIDs: newDumpstersIDs,

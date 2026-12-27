@@ -1,6 +1,6 @@
 import { extendType, inputObjectType, nonNull } from 'nexus'
 import { hash } from 'bcrypt'
-import { loggedIn } from '@/utils/routeAuth'
+import { loggedIn, canManageOfficial } from '@/utils/routeAuth'
 
 export const SuperOfficialOfficialEditMutationProps = inputObjectType({
   name: 'SuperOfficialOfficialEditMutationProps',
@@ -38,6 +38,8 @@ export const SuperOfficialEditOfficialsMutationExtension = extendType({
           users_identificationNumber,
           users_phoneNumber,
         } = props
+
+        if (!(await canManageOfficial(prisma, user, users_ID))) throw new TypeError('Unauthorized')
 
         try {
           let data

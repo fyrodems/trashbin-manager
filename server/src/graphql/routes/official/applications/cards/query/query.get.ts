@@ -90,6 +90,7 @@ export const OfficialApplicationCardsGetQuery = extendType({
           const officialAddresses = await prisma.users_Address.findMany({
             where: {
               usersAddress_userID: user.users_ID,
+              usersAddress_statusID: 24,
             },
           })
 
@@ -147,6 +148,7 @@ export const OfficialApplicationCardsGetQuery = extendType({
           const connectedDumpsters = await prisma.dumpster.findMany({
             where: {
               dumpster_ID: { in: dumpstersIDs },
+              dumpster_communityID: { in: [...officialCommunities] },
             },
           })
 
@@ -160,7 +162,9 @@ export const OfficialApplicationCardsGetQuery = extendType({
             }
           })
 
-          const result = cardApplicationsWDumpsters.map((card) => ({
+          const result = cardApplicationsWDumpsters.filter(card =>
+            card.dumpstersIDs.some(id => connectedDumpsters.some(d => d.dumpster_ID === id))
+          ).map((card) => ({
             cardsApplications_ID: card.cardsApplications_ID,
             cardsApplications_dateAdded:
               card.cardsApplications_dateAdded.toISOString(),

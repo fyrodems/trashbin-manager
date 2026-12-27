@@ -167,7 +167,7 @@ export const OfficialApplicationEditAddress: React.FC<
                 <span>Miasto</span>
                 <span>{a.addressApplications_city}</span>
               </div>
-              {user?.basicInfo?.users_ID && (
+              {user?.basicInfo?.users_ID && a.addressApplications_addressID != null && (
                 <div className={styles.applicationActions}>
                   <ConfirmModal
                     popupTitle={`Czy na pewno chcesz zatwierdzić zmianę danych adresowych użytkownika?`}
@@ -177,7 +177,7 @@ export const OfficialApplicationEditAddress: React.FC<
                         isVerified: true,
                         addressApplications_ID: a.addressApplications_ID,
                         user_ID: a.user?.users_ID,
-                        userAddress_ID: a.addressApplications_addressID,
+                        userAddress_ID: a.addressApplications_addressID!,
                         reviewer: user.basicInfo!.users_ID,
                       })
                     }
@@ -191,7 +191,7 @@ export const OfficialApplicationEditAddress: React.FC<
                         isVerified: false,
                         addressApplications_ID: a.addressApplications_ID,
                         user_ID: a.user?.users_ID,
-                        userAddress_ID: a.addressApplications_addressID,
+                        userAddress_ID: a.addressApplications_addressID!,
                         reviewer: user.basicInfo!.users_ID,
                       })
                     }

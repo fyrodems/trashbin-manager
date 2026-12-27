@@ -1,13 +1,8 @@
-import { App, Button, Divider, Space, Spin } from 'antd'
+import { Alert, App, Button, Divider, Space, Spin } from 'antd'
 import { useMutation } from '@apollo/client'
 import { useState } from 'react'
 import Table, { type ColumnsType } from 'antd/es/table'
-import { CompanySearchOccupant } from '../CompanySearchOccupant/CompanySearchOccupant'
-import {
-  type CompanyOccupantsPanelProps,
-  type DataType,
-  type OfficialUserOccupantSearchType,
-} from './interfaces'
+import { type CompanyOccupantsPanelProps, type DataType } from './interfaces'
 import styles from './CompanyOccupantsPanel.module.scss'
 import { graphql } from '@/gql'
 
@@ -32,14 +27,11 @@ export const CompanyOccupantsPanel: React.FC<CompanyOccupantsPanelProps> = ({
   refetch,
 }) => {
   const [deleteOccupant] = useMutation(officialOccupantsDeleteMutation)
-  const [occupantsToAdd, setOccupantsToAdd] = useState<
-    OfficialUserOccupantSearchType[]
-  >([])
   const [occupantDeleteLoading, setOccupantDeleteLoading] =
     useState<boolean>(false)
   const { message } = App.useApp()
 
-  const deleteOccup = async (connection_ID?: number) => {
+  const deleteOccup = async (connection_ID?: number | null) => {
     try {
       if (connection_ID) {
         setOccupantDeleteLoading(true)
@@ -67,7 +59,7 @@ export const CompanyOccupantsPanel: React.FC<CompanyOccupantsPanelProps> = ({
     }
   }
 
-  const tableData = occupants.map((occupant) => ({
+  const tableData: DataType[] = occupants.map((occupant) => ({
     key: occupant.users_ID,
     users_name: occupant.users_name,
     users_identificationNumber: occupant.users_identificationNumber,
@@ -119,21 +111,19 @@ export const CompanyOccupantsPanel: React.FC<CompanyOccupantsPanelProps> = ({
       <Divider>Osoby w Twojej spółdzielni</Divider>
 
       {occupants && occupants.length > 0 ? (
-        <Table
+        <Table<DataType>
           pagination={{ pageSize: 10, position: ['bottomCenter'] }}
           columns={columns}
           dataSource={tableData}
-          setOccupantsToAdd={setOccupantsToAdd}
         />
       ) : null}
 
       <Divider>Wyszukaj nowego lokatora</Divider>
 
-      <CompanySearchOccupant
-        occupants={occupants}
-        occupantsToAdd={occupantsToAdd}
-        setOccupantsToAdd={setOccupantsToAdd}
-        refetch={refetch}
+      <Alert
+        type="info"
+        showIcon
+        message="Wyszukiwanie i dodawanie nowych lokatorów jest tymczasowo niedostępne."
       />
     </div>
   )

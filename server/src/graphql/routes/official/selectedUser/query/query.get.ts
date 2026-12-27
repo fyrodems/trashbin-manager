@@ -1,4 +1,5 @@
 import { extendType, inputObjectType, objectType, nullable } from 'nexus'
+import { activeCommunities } from '@/utils/routeAuth'
 
 export const OfficialSelectedUserDataGetQueryResult = objectType({
   name: 'OfficialSelectedUserDataGetQueryResult',
@@ -36,19 +37,18 @@ export const OfficialSelectedUserDataGetQueryResultUsage = extendType({
         props: nullable('OfficialSelectedUserDataGetQueryProps'),
       },
       async resolve(_parent, { props }, { user, prisma }) {
-        if (!user) {
+        if (!user || !props) {
           throw new TypeError('Unauthorized')
         }
 
         if (
           user.users_typeID === 5 ||
-          user.users_typeID === 6 ||
-          user.users_typeID === 10
+          user.users_typeID === 6
         ) {
           // WYBRANY UZYTKOWNIK
           const selectedUser = await prisma.users.findUnique({
             where: {
-              users_ID: props?.users_ID,
+              users_ID: props.users_ID,
             },
           })
           // JEŚLI NIE MA UZYTKOWNIKA, LUB JEST TO FIRMA, WYRZUĆ BŁĄD
@@ -56,12 +56,15 @@ export const OfficialSelectedUserDataGetQueryResultUsage = extendType({
             throw new TypeError('Unauthorized')
           }
 
+          const officialCommunities = await activeCommunities(prisma, user.users_ID)
+
           // JEGO DANE ADRESOWE
           const addresses = await prisma.users_Address.findMany({
             where: {
               AND: [
                 { usersAddress_statusID: 24 },
                 { usersAddress_userID: selectedUser.users_ID },
+                { usersAddress_communityID: { in: officialCommunities } },
               ],
             },
           })
@@ -78,27 +81,7 @@ export const OfficialSelectedUserDataGetQueryResultUsage = extendType({
             usersAddress_communityID: address.usersAddress_communityID,
             usersAddress_statusID: address.usersAddress_statusID,
           }))
-          // GMINY URZĘDNIKA
-          const officialAddresses = await prisma.users_Address.findMany({
-            where: {
-              AND: [
-                { usersAddress_statusID: 24 },
-                { usersAddress_userID: user.users_ID },
-              ],
-            },
-          })
-
-          const officialCommunities = new Set(
-            officialAddresses.map((address) => address.usersAddress_communityID)
-          )
-          // JEŚLI ŻADEN Z ADRESÓW UŻYTKOWNIKA NIE JEST TOŻSAMY Z GMINĄ URZĘDNIKA, NIE POKAZUJ GO
-          if (
-            !addressesList
-              .map((a) => {
-                return officialCommunities.has(a.usersAddress_communityID)
-              })
-              .includes(true)
-          ) {
+          if (!addresses.length) {
             throw new TypeError('Unauthorized')
           }
 
@@ -110,42 +93,24 @@ export const OfficialSelectedUserDataGetQueryResultUsage = extendType({
             },
           })
 
-          // JEGO ŚMIETNIKI
-          const activeCards = await prisma.users_Cards.findMany({
-            where: {
-              usersCards_userID: selectedUser.users_ID,
-              // Liczymy śmietniki jedynie z aktywnych kart
-              usersCards_statusID: 4,
-            },
-          })
-
-          // Sprawdzamy, które śmietniki są połączone z aktywnymi kartami
-          const userDumpstersIDs: number[] = []
-          for (const card of activeCards) {
-            const dumpstersIDs: string = card?.usersCards_dumpstersIDs
-            const dumpstersArray: string[] = dumpstersIDs.split(';')
-            const connectedDumpsters = dumpstersArray
-              .map(Number)
-              .filter((id) => id !== 0)
-
-            for (const dumpsterID of connectedDumpsters) {
-              userDumpstersIDs.push(dumpsterID)
-            }
-          }
-
+          // Only show cards linked to this official's communities. A card without
+          // a community-linked dumpster cannot be safely assigned to this scope.
+          const userDumpstersIDs = cardsList.flatMap(card =>
+            card.usersCards_dumpstersIDs.split(';').map(Number).filter(id => Number.isInteger(id) && id > 0)
+          )
           const dumpstersList = await prisma.dumpster.findMany({
             where: {
-              AND: [
-                { dumpster_statusID: 27 },
-                { dumpster_ID: { in: userDumpstersIDs } },
-              ],
+              dumpster_statusID: 27,
+              dumpster_ID: { in: userDumpstersIDs },
+              dumpster_communityID: { in: officialCommunities },
             },
           })
           // pobieramy aktywne kontrakty związane z tymi altany śmietnikowejmi
           const dumpsterContracts = await prisma.dumpster_Contract.findMany({
             where: {
               AND: [
-                { dumpsterContract_dumpsterID: { in: userDumpstersIDs } },
+                { dumpsterContract_dumpsterID: { in: dumpstersList.map(d => d.dumpster_ID) } },
+                { dumpsterContract_communityID: { in: officialCommunities } },
                 { dumpsterContract_statusID: 15 },
               ],
             },
@@ -229,7 +194,7 @@ export const OfficialSelectedUserDataGetQueryResultUsage = extendType({
                 )
                 .filter((c) => c !== undefined),
             }
-          })
+          }).filter(card => card.dumpsters.length > 0)
           // JEGO KONTRAKTY
           // dodajemy jedynie kontrakty z gminy urzędnika
           const contractsList = await prisma.users_Contract.findMany({
@@ -238,7 +203,7 @@ export const OfficialSelectedUserDataGetQueryResultUsage = extendType({
                 { usersContract_userID: selectedUser.users_ID },
                 {
                   usersContract_communityID: {
-                    in: Array.from(officialCommunities),
+                    in: officialCommunities,
                   },
                 },
               ],
@@ -351,6 +316,8 @@ export const OfficialSelectedUserDataGetQueryResultUsage = extendType({
                     },
                   },
                   { dumpsterContract_statusID: 15 },
+                  { dumpsterContract_communityID: { in: officialCommunities } },
+                  { dumpster: { dumpster_communityID: { in: officialCommunities } } },
                 ],
               },
             })
@@ -359,7 +326,7 @@ export const OfficialSelectedUserDataGetQueryResultUsage = extendType({
               where: {
                 AND: [
                   {
-                    rate_userContractID: {
+                    rate_dumpsterContractID: {
                       in: dumpsterContracts.map(
                         (contract) => contract.dumpsterContract_ID
                       ),
@@ -419,7 +386,9 @@ export const OfficialSelectedUserDataGetQueryResultUsage = extendType({
             basicInfo: selectedUser,
             addressInfo: addressesList,
             cards: cardsWithDumpsters,
-            dumpsters: dumpstersContracts,
+            dumpsters: dumpstersContracts.filter(d => cardsWithDumpsters.some(c =>
+              c.usersCards_statusID === 4 && c.dumpsters.some(linked => linked.dumpster_ID === d.dumpster_ID)
+            )),
             contracts: contractsResult,
           }
 

@@ -5,8 +5,6 @@ import {
   type LoginMutationVariables,
   type CreateUserMutation,
   type CreateUserMutationVariables,
-  type VerificationCodeQuery,
-  type VerificationCodeQueryVariables,
 } from '../graphql'
 import {
   type MutationResponseType,
@@ -83,47 +81,6 @@ export interface AdminCardsOrdersMutation {
   __typename?: 'AdminCardsOrdersMutation'
   verifyAdd?: MutationResponseType
 }
-
-export const VerificationCodeDocument = {
-  kind: 'Document',
-  definitions: [
-    {
-      kind: 'OperationDefinition',
-      operation: 'query',
-      name: { kind: 'Name', value: 'VerificationCode' },
-      selectionSet: {
-        kind: 'SelectionSet',
-        selections: [
-          {
-            kind: 'Field',
-            name: { kind: 'Name', value: 'user' },
-            selectionSet: {
-              kind: 'SelectionSet',
-              selections: [
-                {
-                  kind: 'Field',
-                  name: { kind: 'Name', value: 'info' },
-                  selectionSet: {
-                    kind: 'SelectionSet',
-                    selections: [
-                      {
-                        kind: 'Field',
-                        name: { kind: 'Name', value: 'verification' },
-                      },
-                    ],
-                  },
-                },
-              ],
-            },
-          },
-        ],
-      },
-    },
-  ],
-} as unknown as DocumentNode<
-  VerificationCodeQuery,
-  VerificationCodeQueryVariables
->
 
 export const CreateUserDocument = {
   kind: 'Document',

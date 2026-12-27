@@ -80,7 +80,7 @@ export const ApplicationUpdate: React.FC<ApplicationUpdateProps> = ({
     setOpen(false)
   }
 
-  const validateAddNewCard = (values) => {
+  const validateAddNewCard = (values: Partial<OfficialApplicationUpdateCardValues>) => {
     return {
       cardsApplications_number: values.cardsApplications_number
         ? undefined

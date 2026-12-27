@@ -5,7 +5,7 @@ const GarbageSummaryByTypesType = objectType({
   definition(t) {
     t.nonNull.string('type')
     t.nullable.int('typeID')
-    t.nonNull.int('mass')
+    t.nonNull.float('mass')
     t.nonNull.string('color')
   },
 })
@@ -16,7 +16,7 @@ const GarbagePieChartType = objectType({
     t.nonNull.list.nonNull.field('garbageTypes', {
       type: GarbageSummaryByTypesType,
     })
-    t.nonNull.int('total')
+    t.nonNull.float('total')
   },
 })
 
@@ -25,7 +25,7 @@ const GarbageLineChartType = objectType({
   definition(t) {
     t.nonNull.int('monthIndex')
     t.nonNull.string('month')
-    t.nonNull.int('garbage_sum')
+    t.nonNull.float('garbage_sum')
     t.nonNull.string('waste_name')
     t.nonNull.int('garbage_typeID')
     t.nonNull.string('garbage_fullDate')

@@ -1,7 +1,6 @@
-import { Form, type FormProps } from 'react-final-form'
+import { Form } from 'react-final-form'
 import { Button } from 'antd'
 import { useMutation } from '@apollo/client'
-import { useState } from 'react'
 import styles from '../PasswordReminder.module.scss'
 import useValidateForms from '../../hooks/useValidateForms'
 import { graphql } from '@/gql'
@@ -34,22 +33,22 @@ export const RecoveryByEmail: React.FC<RecoveryByEmailProps> = ({
   setPage,
   updateID,
 }) => {
-  const [username, setUsername] = useState<string>('')
+  const { checkEmail } = useValidateForms()
 
   const [getData, { loading, error }] = useMutation(IsUserExistMutation, {
     fetchPolicy: 'no-cache',
   })
 
-  const handleFormSubmit = async (values: FormProps) => {
+  const handleFormSubmit = async (values: { users_login?: string }) => {
     const foundErrors = onSendValidators
-      .map((validator) => validator(values.users_login as string))
+      .map((validator) => validator(values.users_login ?? ''))
       .filter((error) => error !== undefined)
 
     if (foundErrors.length > 0) return { users_login: [...foundErrors] }
 
     const { data } = await getData({
       variables: {
-        props: { users_login: username.trim() },
+        props: { users_login: (values.users_login ?? '').trim() },
       },
     })
 
@@ -68,13 +67,9 @@ export const RecoveryByEmail: React.FC<RecoveryByEmailProps> = ({
     return { users_login: 'Nie znaleziono takiego użytkownika' }
   }
 
-  const handleFormChange = (e: React.ChangeEvent<HTMLFormElement>) => {
-    setUsername(e.target.value as string)
-  }
-
-  const validateForm = (values) => {
+  const validateForm = (values: { users_login?: string }) => {
     return {
-      users_login: useValidateForms().checkEmail(values.users_login)
+      users_login: checkEmail(values.users_login)
         ? undefined
         : validationMessages.wrongEmail,
     }
@@ -85,11 +80,7 @@ export const RecoveryByEmail: React.FC<RecoveryByEmailProps> = ({
       onSubmit={handleFormSubmit}
       validate={validateForm}
       render={({ handleSubmit }) => (
-        <form
-          onSubmit={handleSubmit}
-          className={styles.form}
-          onChange={handleFormChange}
-        >
+        <form onSubmit={handleSubmit} className={styles.form}>
           <h2>Przypomnij hasło</h2>
           <div className={styles.inputWrapper}>
             <TextInput

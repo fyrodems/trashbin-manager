@@ -51,8 +51,8 @@ export const SuperOfficialCreateOfficial: React.FC<
 
     const status = data?.official?.officials?.add?.status
 
-    if (status.message === 'Error') {
-      await message.error(status.description ?? 'Wystąpił błąd')
+    if (status?.message !== 'Success') {
+      await message.error(status?.description ?? 'Wystąpił błąd')
     } else {
       await message.success('Udało się dodać urzędnika')
       setIsModalOpen(false)

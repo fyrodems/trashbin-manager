@@ -1,11 +1,9 @@
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
 import { Card, Divider, Statistic } from 'antd'
 import { useQuery } from '@apollo/client'
-import { useEffect, useState } from 'react'
-import { type CompanyGarbageProps } from '../interfaces'
+import { type CompanyGarbageProps, type CompanyData } from '../interfaces'
 import styles from './CompanyReportSmall.module.scss'
 import { graphql } from '@/gql'
-import { type OfficialUserOccupantSearchType } from '@/gql/commonTypes'
 import { useAuth } from '@/auth/authProvider'
 import { UserType } from '@/types/UserType'
 
@@ -42,23 +40,20 @@ const findOccupantsQuery = graphql(`
 export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
   allGarbage,
 }) => {
-  const { data } = useQuery(findOccupantsQuery)
-  const [occupants, setOccupants] = useState<OfficialUserOccupantSearchType[]>(
-    []
-  )
   const { user } = useAuth()
+  const { data } = useQuery(findOccupantsQuery, {
+    skip: user?.userType !== UserType.HOUSING_ASSOCIATION,
+  })
+  const occupants =
+    data?.company?.occupants?.get?.filter(
+      (occupant): occupant is NonNullable<typeof occupant> => occupant != null
+    ) ?? []
   const userName = user?.basicInfo?.users_name
   const companyCards = user?.cards
   const companyDumpsters = user?.dumpsters
   const companyAddresses = user?.addressInfo
 
-  useEffect(() => {
-    if (data?.company?.occupants?.get) {
-      setOccupants(data?.company?.occupants?.get)
-    }
-  }, [data])
-
-  const allGarbageEverThrownAway = (dumpsterData) => {
+  const allGarbageEverThrownAway = (dumpsterData: CompanyData) => {
     let szklo = 0
     let bio = 0
     let mieszane = 0
@@ -84,10 +79,8 @@ export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
       plastic: plastik,
     }
 
-    for (const category in allGarbageTypes) {
-      if (allGarbageTypes.hasOwnProperty(category)) {
-        sum += allGarbageTypes[category]
-      }
+    for (const weight of Object.values(allGarbageTypes)) {
+      sum += weight
     }
 
     return (sum / 1_000_000).toFixed(2) // suma w tonach

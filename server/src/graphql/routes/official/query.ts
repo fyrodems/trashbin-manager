@@ -1,4 +1,5 @@
 import { extendType, objectType } from 'nexus'
+import { hasRole } from '@/utils/routeAuth'
 
 export const OfficialQuery = objectType({
   name: 'OfficialQuery',
@@ -13,7 +14,7 @@ export const OfficialQueryExtension = extendType({
   definition(t) {
     t.field('official', {
       type: 'OfficialQuery',
-      authorize: (_parent, _args, { user }) => Boolean(user && [5, 6].includes(user.users_typeID)),
+      authorize: hasRole([5, 6]),
       resolve() {
         return true
       },

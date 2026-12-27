@@ -16,36 +16,29 @@ export const CommonUserDataGetQuery = extendType({
         props: nullable('CommonUserDataGetQueryProps'),
       },
       async resolve(_parent, { props }, { user, prisma }) {
-        if (!user) {
+        // This lookup is used by housing associations to label their rented
+        // access cards. An arbitrary resident ID is not authorization.
+        if (!user || user.users_typeID !== 10 || !props) {
           throw new TypeError('Unauthorized')
         }
-
-        if (
-          user.users_typeID === 5 ||
-          user.users_typeID === 6 ||
-          user.users_typeID === 7 ||
-          user.users_typeID === 9 ||
-          user.users_typeID === 10
-        ) {
-          // WYBRANY UZYTKOWNIK
-          const selectedUser = await prisma.users.findUnique({
-            where: {
-              users_ID: props?.users_ID,
-            },
-          })
-          // JEŚLI NIE MA UZYTKOWNIKA, LUB JEST TO FIRMA, WYRZUĆ BŁĄD
-          if (!selectedUser || selectedUser.users_typeID !== 4) {
-            throw new TypeError('Unauthorized')
-          }
-
-          const selectedUserData = {
-            basicInfo: selectedUser,
-          }
-
-          return selectedUserData
-        }
-
-        throw new TypeError('Unauthorized')
+        const selectedUser = await prisma.users.findFirst({
+          where: {
+            users_ID: props.users_ID,
+            users_typeID: 4,
+            OR: [
+              { HousingAssociationOccupantOccupant: { some: {
+                housingAssociationOccupant_associationID: user.users_ID,
+                housingAssociationOccupant_statusID: 22,
+              } } },
+              { UsersCardsRenter: { some: {
+                usersCards_userID: user.users_ID,
+                usersCards_statusID: 4,
+              } } },
+            ],
+          },
+        })
+        if (!selectedUser) throw new TypeError('Unauthorized')
+        return { basicInfo: selectedUser }
       },
     })
   },

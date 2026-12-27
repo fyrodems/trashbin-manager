@@ -18,7 +18,7 @@ export const UserInfoProfileMutation = extendType({
       },
       async resolve(_parent, { props }, { user, prisma }) {
         const { name, user_ID } = props
-        if (!user) {
+        if (!user || user_ID !== user.users_ID) {
           throw new TypeError('Unauthorized')
         }
 

@@ -23,7 +23,7 @@ export const CompanyAddressEditMutation = extendType({
       args: {
         props: nonNull('CompanyAddressEditMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const {
           usersAddress_addressID,
           usersAddress_userID,
@@ -35,6 +35,11 @@ export const CompanyAddressEditMutation = extendType({
           usersAddress_typeID,
           usersAddress_communityID,
         } = props
+        if (!user || usersAddress_userID !== user.users_ID) throw new TypeError('Unauthorized')
+        if (usersAddress_addressID == null || !(await prisma.users_Address.findFirst({
+          where: { usersAddress_ID: usersAddress_addressID, usersAddress_userID: user.users_ID, usersAddress_statusID: 24 },
+          select: { usersAddress_ID: true },
+        }))) throw new TypeError('Unauthorized')
         try {
           // Dodajemy nowy wniosek, ktory od razu jest zaakceptowany
           const lastAddressApplicationID =

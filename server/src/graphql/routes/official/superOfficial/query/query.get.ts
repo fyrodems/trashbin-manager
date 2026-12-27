@@ -1,5 +1,5 @@
 import { extendType } from 'nexus'
-import { loggedIn } from '@/utils/routeAuth'
+import { loggedIn, activeCommunities } from '@/utils/routeAuth'
 
 export const SuperOfficialOfficialsGetQuery = extendType({
   type: 'SuperOfficialOfficialsQuery',
@@ -12,19 +12,12 @@ export const SuperOfficialOfficialsGetQuery = extendType({
           throw new TypeError('Unauthorized')
         }
 
-        const superOfficialAddress = await prisma.users_Address.findFirst({
-          where: {
-            AND: [
-              { usersAddress_userID: user.users_ID },
-              { usersAddress_typeID: 3 },
-            ],
-          },
-        })
-
+        const communities = await activeCommunities(prisma, user.users_ID)
+        if (!communities.length) return []
         const usersInCommunity = await prisma.users_Address.findMany({
           where: {
-            usersAddress_communityID:
-              superOfficialAddress?.usersAddress_communityID,
+            usersAddress_communityID: { in: communities },
+            usersAddress_statusID: { in: [24, 26] },
           },
         })
 
@@ -36,14 +29,14 @@ export const SuperOfficialOfficialsGetQuery = extendType({
                   in: usersInCommunity.map((u) => u.usersAddress_userID),
                 },
               },
-              // eslint-disable-next-line no-constant-binary-expression
-              { users_typeID: 5 || 6 },
+              { users_typeID: 5 },
             ],
           },
         })
 
         const addresses = await prisma.users_Address.findMany({
           where: {
+            usersAddress_communityID: { in: communities },
             usersAddress_userID: {
               in: officialsInCommunity.map((o) => o.users_ID),
             },
@@ -65,7 +58,6 @@ export const SuperOfficialOfficialsGetQuery = extendType({
           users_ID: number
           users_login: string
           users_name: string
-          users_password: string
           users_identificationNumber: string
           users_phoneNumber?: string
           users_typeID: number

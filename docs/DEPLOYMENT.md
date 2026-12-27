@@ -16,16 +16,18 @@ Render Free may sleep after inactivity; the first visit may take roughly a minut
 
 ## Security and scope
 
-DEMO_MODE=true is required for public production startup. The database must contain exactly the six synthetic role accounts. Demo sessions are signed, cookies are HttpOnly and Secure in production, and GraphQL mutations are rejected at the HTTP boundary. There is deliberately no public reset or shared-data write endpoint. Visitors browse real application views backed by a separate PostgreSQL database. The legacy authorization and password recovery code has not been fully audited for production use; do not enable production mode with real data.
+DEMO_MODE=true is required for public production startup. The database must contain exactly the six synthetic role accounts. Demo sessions are signed, cookies are HttpOnly and Secure in production, and GraphQL mutations are rejected at the HTTP boundary, with an independent read-only Prisma runtime guard. There is deliberately no public reset or shared-data write endpoint. Visitors browse real application views backed by a separate PostgreSQL database. The legacy authorization and password recovery code has not been fully audited for production use; do not enable production mode with real data.
 
 The original SQL Server schema/migrations remain in server/prisma for reference. The active demo schema and baseline are under server/prisma/postgresql. Existing SQL Server records are not migrated.
 
 Historical credentials and the former hardcoded email-provider key must be revoked by their owner if still active; removing them from current files does not remove Git history.
 
+See the [security notes](SECURITY.md) for the controls and remaining production-readiness gaps.
+
 ## Local verification
 
-The backend TypeScript build and client Vite bundle are independent commands. The client also has a typecheck command; legacy UI typing errors remain and are tracked separately rather than represented as a clean typecheck.
+The backend TypeScript build, frontend TypeScript check and client Vite bundle are independent commands. Run all three before releasing.
 
-Use node scripts/smoke-demo.mjs with the server running. The check covers health, all six roles, logout, and mutation/batch rejection. CI runs against a disposable PostgreSQL service. A local headless Chromium smoke test also opened all six role dashboards without uncaught JavaScript errors. Full navigation and legacy write workflows have not been exhaustively tested.
+Use node scripts/smoke-demo.mjs with the server running. The check covers health, all six roles, authorization, logout, request validation and read-only protections. CI runs against a disposable PostgreSQL service and includes six browser dashboard/representative route smoke checks. Full navigation and legacy write workflows have not been exhaustively tested.
 
 For browser smoke tests, install Playwright in an isolated development environment and run `node scripts/smoke-ui.cjs` while the app is running. Set `SMOKE_URL` to test a hosted deployment, and `CHROMIUM_PATH` to point to a compatible local Chromium if needed.

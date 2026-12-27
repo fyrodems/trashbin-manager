@@ -6,7 +6,6 @@ import {
   type WidthAndHightObjectType,
   type DonutChartProps,
   type TargetValueRadioChangeEventType,
-  type ChartDataType,
 } from './interfaces'
 import { garbageUnitConverter } from '@/utils/garbage'
 import { isMobileWidth } from '@/utils/functions'
@@ -81,14 +80,10 @@ export const DonutChart: React.FC<DonutChartProps> = ({ chartData }) => {
           fontSize: isMobileWidth() ? '16px' : '26px',
           textAlign: 'center',
         },
-        customHtml(
-          container: HTMLDivElement,
-          _view: any,
-          datum: ChartDataType
-        ) {
+        customHtml(container, _view, datum) {
           const { width, height } = container.getBoundingClientRect()
           const d = Math.sqrt((width / 2) ** 2 + (height / 2) ** 2)
-          const text = datum ? datum.type : 'Suma'
+          const text = datum ? String(datum.type) : 'Suma'
           return renderStatistic(d, text, { textAlign: 'center' })
         },
       },
@@ -98,16 +93,11 @@ export const DonutChart: React.FC<DonutChartProps> = ({ chartData }) => {
           fontSize: isMobileWidth() ? '16px' : '26px',
           height: '10%',
         },
-        customHtml(
-          container: HTMLDivElement,
-          _view: any,
-          datum: ChartDataType,
-          data: Array<Record<string, number>>
-        ) {
+        customHtml(container, _view, datum, data = []) {
           const { width } = container.getBoundingClientRect()
           if (!datum) {
             const totalValue = data.reduce(
-              (r: number, d: Record<string, number>) => r + d.value,
+              (r: number, d) => r + Number(d.value ?? 0),
               0
             )
 

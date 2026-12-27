@@ -15,12 +15,14 @@ export const CompanyOccupantsDeleteMutation = extendType({
       args: {
         props: nonNull('CompanyOccupantsDeleteMutationProps'),
       },
-      async resolve(_parent, { props }, { prisma }) {
+      async resolve(_parent, { props }, { prisma, user }) {
         const { connection_ID } = props
+        if (!user || user.users_typeID !== 10) throw new TypeError('Unauthorized')
         try {
           await prisma.housingAssociation_Occupant.update({
             where: {
               housingAssociationOccupant_ID: connection_ID,
+              housingAssociationOccupant_associationID: user.users_ID,
             },
             data: {
               housingAssociationOccupant_statusID: 23,

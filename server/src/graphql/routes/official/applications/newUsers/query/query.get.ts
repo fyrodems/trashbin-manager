@@ -53,6 +53,7 @@ export const NewUsersGetQuery = extendType({
           const addresses = await prisma.users_Address.findMany({
             where: {
               usersAddress_userID: { in: usersIDs },
+              usersAddress_statusID: { in: [24, 25] },
             },
           })
 
@@ -69,6 +70,7 @@ export const NewUsersGetQuery = extendType({
           const officialAddresses = await prisma.users_Address.findMany({
             where: {
               usersAddress_userID: user.users_ID,
+              usersAddress_statusID: 24,
             },
           })
 
@@ -100,7 +102,6 @@ export const NewUsersGetQuery = extendType({
             users_phoneNumber: user.users_phoneNumber,
             users_statusID: user.users_statusID,
             users_typeID: user.users_typeID,
-            users_password: user.users_password,
             addresses: user.communities,
           }))
 
@@ -112,7 +113,6 @@ export const NewUsersGetQuery = extendType({
             users_phoneNumber?: string
             users_statusID: number
             users_typeID: number
-            users_password: string
             addresses: Array<{
               usersAddress_ID: number
               usersAddress_userID: number

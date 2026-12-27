@@ -1,6 +1,8 @@
+import { type Address } from '../CompanyAddressesPanel/interfaces'
+
 export interface AddAddressFormValues {
-  voivodeship: string
-  municipality: string
+  voivodeship?: number | string
+  municipality?: number | string
   usersAddress_communityID: number
   usersAddress_street: string
   usersAddress_houseNumber: string
@@ -11,6 +13,6 @@ export interface AddAddressFormValues {
 }
 
 export interface CompanyAddressAddProps {
-  addressData: AddAddressFormValues
+  addressData: Address
   refetch: () => void
 }

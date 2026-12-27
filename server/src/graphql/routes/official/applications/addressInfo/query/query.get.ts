@@ -1,5 +1,5 @@
 import { extendType, inputObjectType, nullable } from 'nexus'
-import { loggedIn } from '@/utils/routeAuth'
+import { loggedIn, activeCommunities } from '@/utils/routeAuth'
 
 export const OfficialApplicationsAddressInfoQueryProps = inputObjectType({
   name: 'OfficialApplicationsAddressInfoQueryProps',
@@ -23,11 +23,14 @@ export const OfficialApplicationAddressInfoGetQuery = extendType({
         }
 
         if (user.users_typeID === 5 || user.users_typeID === 6) {
+          const communities = await activeCommunities(prisma, user.users_ID)
+          if (!communities.length) return []
           // nowe adresy do zaakceptowania
           const addressApplications =
             await prisma.address_Applications.findMany({
               where: {
                 addressApplications_statusID: 9,
+                addressApplications_communityID: { in: communities },
               },
             })
 
@@ -71,50 +74,15 @@ export const OfficialApplicationAddressInfoGetQuery = extendType({
           const addresses = await prisma.users_Address.findMany({
             where: {
               usersAddress_userID: { in: usersIDs },
+              usersAddress_communityID: { in: communities },
+              usersAddress_statusID: { in: [24, 25] },
             },
           })
 
-          const usersWCommunities = users.map((u) => {
-            return {
-              ...u,
-              communities: [
-                ...addresses.map((a) => {
-                  return a.usersAddress_userID === u.users_ID ? a : undefined
-                }),
-                ...addressApplications.map((a) => {
-                  return a.addressApplications_userID === u.users_ID
-                    ? a
-                    : undefined
-                }),
-              ],
-            }
-          })
-
-          // GMINY URZĘDNIKA
-          const officialAddresses = await prisma.users_Address.findMany({
-            where: {
-              usersAddress_userID: user.users_ID,
-            },
-          })
-
-          officialAddresses.map((address) => address.usersAddress_communityID)
-          // JEŚLI ŻADEN Z ADRESÓW ORAZ WNIOSKÓW UŻYTKOWNIKA NIE JEST TOŻSAMY Z GMINĄ URZĘDNIKA, NIE POKAZUJ GO W WYNIKACH WYSZUKIWANIA
-          const usersToShow = usersWCommunities
-            .map((user) => {
-              return {
-                ...user,
-                addresses: user.communities.filter(
-                  (community) => community !== undefined
-                ),
-                /*     .filter((c) =>
-                    officialCommunities.includes(
-                      c?.usersAddress_communityID ||
-                        c?.addressApplications_communityID
-                    )
-                  ), */
-              }
-            })
-            .filter((array) => array.addresses.length > 0)
+          const usersToShow = users.map(u => ({
+            ...u,
+            addresses: addresses.filter(a => a.usersAddress_userID === u.users_ID),
+          }))
 
           //   dodaj adresy wymagające zaakceptowania do uzytkowników podlegających pod gminę
           const filteredAddressApplications = addressApplications

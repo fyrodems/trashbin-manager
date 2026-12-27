@@ -43,7 +43,9 @@ export const CompanySearchUserList: React.FC<FoundUsersListProps> = ({
   const rowSelection = {
     onChange(selectedRowKeys: React.Key[]) {
       setOccupantsToAdd(
-        tableData.filter((userData) => selectedRowKeys.includes(userData.key))
+        usersList.filter((userData) =>
+          selectedRowKeys.includes(userData.users_ID)
+        )
       )
     },
     getCheckboxProps: (record: DataType) => ({
@@ -81,7 +83,7 @@ export const CompanySearchUserList: React.FC<FoundUsersListProps> = ({
     }
   }
 
-  const tableData = usersList.map((user) => ({
+  const tableData: DataType[] = usersList.map((user) => ({
     key: user.users_ID,
     name: user.users_name,
     login: user.users_login,
@@ -161,7 +163,7 @@ export const CompanySearchUserList: React.FC<FoundUsersListProps> = ({
             type="primary"
             onClick={async () => {
               for (const occupant of occupantsToAdd) {
-                await addOccup(occupant.ID)
+                await addOccup(occupant.users_ID)
               }
             }}
             disabled={occupantsToAdd.length === 0}

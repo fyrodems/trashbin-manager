@@ -157,7 +157,7 @@ export const UserDumpsterApplictionList: React.FC<
       title="Altany śmietnikowe"
       applicationList={applicationList}
       setIndex={getCurrentPageIndex}
-      statusKey="dumpstersApplications_statusI"
+      statusKey="dumpstersApplications_statusID"
       setFilterOption={setFilterOption}
       filterOption={filterOption}
       options={[

@@ -2,7 +2,7 @@ import { Divider, Row, Col, Card } from 'antd'
 import { OfficialDeleteRate } from '../OfficialDeleteRate/OfficialDeleteRate'
 import { OfficialEditRate } from '../OfficialEditRate/OfficialEditRate'
 import { type OfficialDumpsterContractsRatesProps } from './interfaces'
-import { WasteTypeConstant } from '@/types/WasteType'
+import { getWasteTypeLabel } from '@/types/WasteType'
 
 export const OfficialDumpsterContractsRates: React.FC<
   OfficialDumpsterContractsRatesProps
@@ -41,7 +41,7 @@ export const OfficialDumpsterContractsRates: React.FC<
                     <Card.Meta
                       title={`
                         ${rate.rate_value.toFixed(2)} zł/kg`}
-                      description={`${WasteTypeConstant[rate.rate_typeID]}`}
+                      description={getWasteTypeLabel(rate.rate_typeID)}
                     />
                     <div
                       style={{

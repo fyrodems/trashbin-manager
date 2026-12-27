@@ -1,4 +1,5 @@
 import { extendType, objectType } from 'nexus'
+import { hasRole } from '@/utils/routeAuth'
 
 /**
  * Route definition
@@ -14,6 +15,7 @@ export const SuperOfficialOfficialsMutationExtension = extendType({
   definition(t) {
     t.field('officials', {
       type: 'SuperOfficialOfficialsMutation',
+      authorize: hasRole([6]),
       resolve() {
         return true
       },

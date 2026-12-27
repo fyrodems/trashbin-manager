@@ -4,7 +4,7 @@ This guide is based on the checked-in source and package manifests. Local startu
 
 ## Prerequisites
 
-- Node.js and npm (the manifests use Node 18-era types; no supported runtime version is explicitly pinned).
+- Node.js 22 and npm (CI uses Node 22; the Render blueprint pins the runtime).
 - A dedicated PostgreSQL development database.
 - Git.
 
@@ -43,7 +43,7 @@ npm run db:generate
 npx prisma migrate status --schema prisma/postgresql/schema.prisma
 ```
 
-Review the migration history before running migrations against a disposable development database. The existing npm seed command runs prisma db push followed by the JavaScript seed script. The seed contains destructive operations, including deleteMany, so never run it against production or shared data without review.
+Review the migration history before running migrations against a disposable development database. `npm run seed` is now an alias of the guarded `npm run demo:seed`; it no longer runs `prisma db push`. The archived SQL Server seed contains destructive operations and is disabled unless explicitly enabled for a non-demo development environment. Never run it against production or shared data.
 
 ## Available scripts
 
@@ -53,6 +53,7 @@ Review the migration history before running migrations against a disposable deve
 | Root | npm run prod | Starts the compiled server serving the bundled client |
 | Client | npm run dev | Vite development server |
 | Client | npm run build | Vite production bundle (typecheck is separate) |
+| Client | npm run typecheck | Strict TypeScript validation |
 | Client | npm run preview | Preview the built client |
 | Client | npm run codegen | Regenerate GraphQL types |
 | Server | npm run dev | nodemon and ts-node development command |
@@ -65,7 +66,7 @@ The missing Vite, GraphQL client, authentication client and server entry point a
 
 Use `npm run db:generate`, `npm run db:deploy`, and `npm run demo:seed` from server, with DEMO_MODE=true and an isolated PostgreSQL database. The old seed script is not used. See [deployment](DEPLOYMENT.md) for the full setup.
 
-The frontend bundle runs via Vite; `npm run typecheck` separately reports known legacy TypeScript errors. The backend build performs TypeScript compilation. The original password-based login is not enabled for public demo.
+The frontend bundle runs via Vite, while `npm run typecheck` independently checks TypeScript. The backend build performs TypeScript compilation. The original password-based login is not enabled for public demo.
 
 ## Verification checklist
 
@@ -73,7 +74,37 @@ The frontend bundle runs via Vite; `npm run typecheck` separately reports known 
 - Validate the Prisma schema and inspect migration state.
 - Check the restored entry points and configuration.
 - Build client and server independently.
-- Verify login, token renewal, logout and forbidden operations.
-- Exercise application approval and rejection, card assignment and waste statistics using disposable data.
+- Verify demo login, logout, role-specific reads and forbidden operations.
+- Treat token renewal and legacy write workflows as a separate non-demo integration project; they are not public-demo acceptance tests.
 
 See [architecture](ARCHITECTURE.md) for the code map and [workflows](WORKFLOWS.md) for functional scenarios.
+
+## Stage 2 regression tests
+
+The CI job uses a temporary PostgreSQL 16 service, migrates it, seeds it
+twice (to check that the synthetic fixtures are idempotent), starts the
+bundled application, and runs both smoke scripts. It never uses the hosted
+demo database. The API smoke asserts the six role identities, namespace and
+resource authorization, demo read-only restrictions, malformed request
+rejection and login/logout cookie behavior. The browser smoke visits all
+six dashboards, follows representative role-specific menu links, verifies
+seeded data, checks direct navigation to a forbidden role's route, and
+verifies logout and subsequent anonymous route protection.
+
+Run the suite locally only against an isolated, seeded demo instance:
+
+```sh
+# Start the application after building, migrating and demo-seeding it.
+node scripts/smoke-demo.mjs
+
+# Playwright is a pinned CI tool, separate from runtime dependencies.
+SMOKE_TOOLS="$(mktemp -d)"
+npm install --prefix "$SMOKE_TOOLS" --no-audit --no-fund --save-exact playwright@1.62.1
+"$SMOKE_TOOLS/node_modules/.bin/playwright" install chromium
+NODE_PATH="$SMOKE_TOOLS/node_modules" node scripts/smoke-ui.cjs
+```
+
+Set `SMOKE_URL` if the isolated application uses a different origin, and
+`CHROMIUM_PATH` to an existing compatible Chromium executable if needed.
+The default target is `http://127.0.0.1:4000`. These regression checks do not
+certify production write workflows or replace a full authorization audit.

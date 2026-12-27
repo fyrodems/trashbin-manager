@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Table, Tooltip } from 'antd'
+import type { ColumnsType } from 'antd/es/table'
 import { TrashIcon } from './TrashIcon'
 import styles from './UserReportYearlyGarbageTable.module.scss'
 import {
@@ -10,10 +11,10 @@ import {
 import { currentMonthNumber, getPolishMonthName, months } from '@/utils/months'
 import { circularMapStartingAtIndex } from '@/utils/functions'
 
-interface DataType {
+type DataType = {
   key: React.Key
   garbageType: React.ReactNode
-}
+} & Partial<Record<keyof ActualYearGarbagesWeight, string>>
 
 interface TrashIconProps {
   fill: string
@@ -75,7 +76,7 @@ export const UserReportYearlyGarbageTable: React.FC<MonthlyWeightsProps> = ({
     (month) => month
   )
 
-  const columns = [
+  const columns: ColumnsType<DataType> = [
     {
       title: '',
       width: 60,
@@ -101,7 +102,7 @@ export const UserReportYearlyGarbageTable: React.FC<MonthlyWeightsProps> = ({
 
   const generateTableData: DataType[] = garbageCategories.map((garbageType) => {
     // Dane tabeli w zależności od jednostki
-    const rowData = {
+    const rowData: DataType = {
       key: garbageType,
       garbageType: generateGarbageTypeIcon(garbageType),
     }
@@ -112,7 +113,7 @@ export const UserReportYearlyGarbageTable: React.FC<MonthlyWeightsProps> = ({
           garbageType as keyof ActualMonthGarbagesWeight
         ]
 
-      rowData[month] =
+      rowData[month as keyof ActualYearGarbagesWeight] =
         unit === 'kg' ? (value * 0.001).toFixed(2) + ' kg' : `${value} g`
     }
 

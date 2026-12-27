@@ -4,7 +4,7 @@ import { env } from '../../../env'
 import prisma from '../../db'
 
 export const createAccessToken = ({ users_ID }: Users) =>
-  sign({ userId: users_ID }, env.ACCESS_TOKEN_SECRET, {
+  sign({ userId: users_ID, tokenType: 'access' }, env.ACCESS_TOKEN_SECRET, {
     expiresIn: env.ACCESS_TOKEN_EXPIRES_IN,
     algorithm: 'HS256',
   })
@@ -12,7 +12,7 @@ export const createAccessToken = ({ users_ID }: Users) =>
 export const getUserByAccessToken = async (token: string) => {
   try {
     const payload = verify(token, env.ACCESS_TOKEN_SECRET, { algorithms: ['HS256'] })
-    if (typeof payload === 'string' || typeof payload.userId !== 'number') return null
+    if (typeof payload === 'string' || payload.tokenType !== 'access' || !Number.isSafeInteger(payload.userId)) return null
     const user = await prisma.users.findUnique({ where: { users_ID: payload.userId } })
     if (user?.users_statusID !== 1) return null
     if (process.env.DEMO_MODE === 'true' && user.users_login !== `role-${user.users_typeID}@demo.invalid`) return null

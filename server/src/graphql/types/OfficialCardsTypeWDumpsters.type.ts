@@ -8,7 +8,8 @@ export const OfficialCardsTypeWDumpstersType = objectType({
     t.nonNull.int('usersCards_userID')
     t.nonNull.int('usersCards_statusID', { description: 'id statusu karty' })
     t.nonNull.string('usersCards_number')
-    t.nullable.field('usersCards_numberPIN', { type: 'String' })
+    // Keep the legacy schema field, but never return a card authentication secret.
+    t.nullable.field('usersCards_numberPIN', { type: 'String', resolve: () => null })
     t.nullable.int('usersCards_rentedToUserID')
     t.nonNull.list.field('dumpsters', { type: DumpsterInfoType })
   },

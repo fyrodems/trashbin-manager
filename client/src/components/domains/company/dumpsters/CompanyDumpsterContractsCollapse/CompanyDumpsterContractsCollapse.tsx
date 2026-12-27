@@ -97,8 +97,7 @@ export const CompanyDumpsterContractsCollapse: React.FC<
   )
 
   const activeContracts = contracts.filter(
-    (c: { dumpsterContract_dateTo: string }) =>
-      !isDateInPast(c.dumpsterContract_dateTo)
+    (c): c is NonNullable<typeof c> => c != null && !isDateInPast(c.dumpsterContract_dateTo)
   )
 
   const collapseItems = activeContracts.map((contract) => {
@@ -109,8 +108,8 @@ export const CompanyDumpsterContractsCollapse: React.FC<
       rates,
     } = contract
 
-    const activeRates = rates.filter(
-      (rate) => rate.rate_statusID === RateStatus.CURRENT
+    const activeRates = (rates ?? []).filter(
+      (rate): rate is NonNullable<typeof rate> => rate != null && rate.rate_statusID === RateStatus.CURRENT
     )
 
     return (

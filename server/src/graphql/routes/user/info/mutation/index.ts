@@ -1,4 +1,5 @@
 import { extendType, objectType } from 'nexus'
+import { loggedIn } from '@/utils/routeAuth'
 
 /**
  * Route definition
@@ -14,6 +15,7 @@ export const UserInfoMutationExtension = extendType({
   definition(t) {
     t.field('info', {
       type: 'UserInfoMutation',
+      authorize: loggedIn(),
       resolve() {
         return true
       },

@@ -1,0 +1,38 @@
+# Security — stage 2
+
+## Supported deployment boundary
+
+The public portfolio service is an **isolated, synthetic, read-only demo**, not a production deployment for actual residents, officials or businesses. `NODE_ENV=production` refuses to start without `DEMO_MODE=true`. The demo verifies the six expected synthetic identities at startup, restricts demo login to those roles and does not create database sessions for visitors. Non-demo development binds to loopback only.
+
+Use a dedicated PostgreSQL database containing synthetic data only. The startup identity check cannot establish that every row in the database is synthetic. Deployment migrations and the guarded demo seed are intentionally separate from the runtime read-only Prisma client; they still require database write privileges. Do not connect this application to the original SQL Server or any database containing personal information.
+
+## Findings and remediation
+
+| Area | Stage 2 change |
+| --- | --- |
+| Public demo writes | The HTTP boundary accepts only one GraphQL query operation per JSON POST. It rejects mutations, subscriptions, batched and persisted requests. The runtime Prisma middleware independently permits only known read actions and rejects raw SQL. Legacy auth routes are denied in demo; logout only clears browser cookies. |
+| Authentication | Access and refresh JWTs use explicitly allowed signing algorithms and token purposes, validate identity payloads and active user status, and fail closed for invalid credentials. Refresh sessions are bound to their user and rotated with securely generated identifiers in local non-demo code. Demo login does not issue refresh sessions. Cookies are HttpOnly, SameSite=Strict, and Secure in production. |
+| GraphQL authorization | Administrative, official, super-official, company and housing-association entry points apply server-side role checks. Shared lookups, company reports and ownership reads use the authenticated user's identity and relationships instead of trusting arbitrary identifiers. The legacy shared resident search is no longer available to housing associations; existing occupants and rented-card labels use their scoped endpoints. |
+| Official data scope | Resident searches apply the official's active community scope in the database. Selected resident addresses, linked cards, dumpsters, contracts and related rates are scoped. Pending address applications use the application's community; card and dumpster application reads restrict related dumpsters and card relationships. Archived applications use reviewer user identities and community filters. Unassigned cards without a demonstrable scoped dumpster are omitted from official selected-user views. |
+| Secret exposure | Legacy nullable GraphQL PIN fields return `null` rather than stored values. Passwords and recovery tokens are not exposed by the read schema. Incomplete legacy password-recovery flows are disabled instead of providing a misleading verification path. |
+| Database query safety and compatibility | Former resident dashboard reports used legacy SQL Server-specific expressions and joins. They now use scoped Prisma reads, actual card-linked dumpster IDs, per-contract rates, and fractional waste totals. This also permits removal of raw SQL from the demo runtime allowlist. |
+| Resource limits and responses | The JSON body limit and GraphQL field, alias, nesting and fragment-expansion limits bound individual requests. Batched requests and production introspection are disabled. The API suppresses stack traces, disables its identifying response header, adds basic clickjacking/content-type/referrer protections and marks API responses `no-store`. |
+| Seed protection | Demo seeding requires explicit demo mode, refuses a database with non-demo user identities, and does not delete existing data. The historical destructive seed is separately gated for explicitly authorized local development. |
+
+## Verification
+
+The regression suite (`scripts/smoke-demo.mjs`, `scripts/smoke-ui.cjs`) and CI use a disposable, seeded PostgreSQL instance; they cover the six role identities, representative permitted reads, role and relationship denials, malformed GraphQL requests, read-only behavior, and browser navigation/logout. See [DEVELOPMENT.md](DEVELOPMENT.md) for running the tests. These checks are a regression safety net, not a penetration test or a certification of every resolver.
+
+## Residual risks and prerequisites for real-data use
+
+- **Keep the production gate closed.** The non-demo legacy write workflows are not audited end to end. In particular, official application review, cross-community official administration, multi-community history, card assignment, transactional changes, and recovery/account lifecycle need an explicit authorization model and integration tests. A role gate alone is not object-level authorization.
+- Introduce database-level least privilege (separate migration/seed credentials and a read-only runtime credential for demo), tenant-scoped schema relationships and integrity constraints. Prisma middleware is an application control, not a replacement for database authorization.
+- Add infrastructure-level login/request rate limiting, concurrency limits, bounded pagination and monitoring before any wider deployment. The request-size/complexity checks alone do not control aggregate traffic or unbounded logical result sets.
+- Use distinct, strong token secrets and rotate them through the hosting provider. Check historical secrets in Git and revoke/rotate any that were ever valid; this cannot be accomplished by a source change alone. Do not log credentials or personal data. Demo logout clears local cookies but does not individually revoke a still-valid access token.
+- PIN and card authentication need a reviewed secret-handling/storage design before enabling writes; existing legacy inputs/storage are not a guarantee of safe handling. The nullable response redaction and read-only gate are intentionally conservative.
+- Renew supported dependencies regularly, evaluate remaining advisories and migrate off end-of-life components. Use reproducible lockfile installs and CI checks. This audit does not claim zero vulnerabilities or dependency support indefinitely.
+- Real personal data requires privacy, retention, access auditing, incident response, data minimization and security review beyond this demo's scope.
+
+## Reporting issues
+
+Report suspected security issues privately to the repository maintainers, without including credentials, personal information or exploit details in public issues. Test only locally or against an environment explicitly authorized for testing.

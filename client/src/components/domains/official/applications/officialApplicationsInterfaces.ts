@@ -1,5 +1,7 @@
-import { type ApolloQueryResult } from '@apollo/client'
-import { type CurrentUserQuery } from '@/gql/userGraphs'
+import { type AuthUser } from '@/auth/authProvider'
+import type { OfficialCardsApplicationGetQuery, OfficialNewUsersApplicationGetQuery, OfficialAddressInfoApplicationGetQuery, OfficialUserInfoApplicationGetQuery, OfficialAddressInfoApplicationGet3Query, OfficialDumpstersApplicationGetQuery, OfficialAddressInfoApplicationGet2Query } from '@/gql/graphql'
+
+type QueryProps<T> = { data?: T; loading?: boolean; refetch: () => Promise<unknown> }
 
 export interface NewCardVerificationValues {
   isVerified: boolean
@@ -21,18 +23,10 @@ export interface ApplicationUpdateProps {
   open: boolean
   setOpen: (state: boolean) => void
   verify: (arg0: VeifyVariables) => void
-  reviewer: {
-    userType?: number
-    basicInfo?: OfficialUserSearchType
-    cards?: OfficialCardsTypeWDumpstersType[]
-    dumpsters?: DumpsterInfoType[]
-    addressInfo?: UsersAddressInfoType[]
-  }
+  reviewer: Pick<AuthUser, 'basicInfo'>
   actualApplicationID: number
   actualApplicationUserID: number
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }
 
 interface VeifyVariables {
@@ -154,9 +148,7 @@ interface UsersAddressInfoType {
   usersAddress_communityID: number
 }
 
-export interface OfficialApplicationCardsProps {
-  searchData: string
-}
+export type OfficialApplicationCardsProps = QueryProps<OfficialCardsApplicationGetQuery>
 
 export interface NewUserVerificationValues {
   isVerified: boolean
@@ -181,9 +173,7 @@ interface NewUserAddress {
   usersAddress_city: string
 }
 
-export interface OfficialApplicationNewUsersProps {
-  searchData: string
-}
+export type OfficialApplicationNewUsersProps = QueryProps<OfficialNewUsersApplicationGetQuery>
 
 export interface NewAddressInfoVerificationValues {
   isVerified: boolean
@@ -192,9 +182,7 @@ export interface NewAddressInfoVerificationValues {
   user_ID: number
 }
 
-export interface OfficialApplicationNewAddressProps {
-  searchData: string
-}
+export type OfficialApplicationNewAddressProps = QueryProps<OfficialAddressInfoApplicationGetQuery>
 
 export interface OfficialNewAddressApplication {
   addressApplications_ID: number
@@ -225,9 +213,7 @@ export interface EditUserInfoVerificationValues {
   user_ID: number
 }
 
-export interface OfficialApplicationEditPersonalDataProps {
-  searchData: string
-}
+export type OfficialApplicationEditPersonalDataProps = QueryProps<OfficialUserInfoApplicationGetQuery>
 
 export interface OfficialPersonalDataApplication {
   personalDataApplications_ID: number
@@ -248,24 +234,7 @@ export interface EditAddressInfoVerificationValues {
   userAddress_ID: number
 }
 
-export interface AddressApplication {
-  addressApplications_ID: number
-  addressApplications_dateAdded: string
-  addressApplications_dateReviewed: string
-  addressApplications_typeID: number
-  addressApplications_reviewedBy: string
-  addressApplications_userID: number
-  addressApplications_statusID: number
-  addressApplications_street: string
-  addressApplications_houseNumber: string
-  addressApplications_apartamentNumber: string
-  addressApplications_postCode: string
-  addressApplications_city: string
-  addressApplications_addressTypeID: number
-  addressApplications_communityID: number
-  addressApplications_addressID: number
-  user: OfficialInfoType
-}
+export type AddressApplication = NonNullable<NonNullable<NonNullable<NonNullable<OfficialAddressInfoApplicationGet3Query['official']>['applications']>['addressInfo']>['get']>[number]
 
 interface OfficialInfoType {
   users_ID: number
@@ -303,9 +272,7 @@ export interface EditAddressInfoVerificationValues {
   userAddress_ID: number
 }
 
-export interface OfficialApplicationEditAddressProps {
-  searchData: string
-}
+export type OfficialApplicationEditAddressProps = QueryProps<OfficialAddressInfoApplicationGet3Query>
 
 export interface NewDumpsterVerificationValues {
   isVerified: boolean
@@ -315,9 +282,7 @@ export interface NewDumpsterVerificationValues {
   dumpster_ID: number
 }
 
-export interface OfficialApplicationAddDumpsterProps {
-  searchData: string
-}
+export type OfficialApplicationAddDumpsterProps = QueryProps<OfficialDumpstersApplicationGetQuery>
 
 export interface DumpsterData {
   dumpstersApplications_ID: number
@@ -340,9 +305,7 @@ export interface DeleteAddressInfoVerificationValues {
   userAddress_ID: number
 }
 
-export interface OfficialApplicationDeleteAddressProps {
-  searchData: string
-}
+export type OfficialApplicationDeleteAddressProps = QueryProps<OfficialAddressInfoApplicationGet2Query>
 
 export interface AddressToDelete {
   addressApplications_ID: number

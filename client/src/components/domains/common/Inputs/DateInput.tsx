@@ -7,7 +7,7 @@ import classNames from 'classnames'
 import { useState } from 'react'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pl'
-import pl_PL from 'antd/locale/pl_PL'
+import pl_PL from 'antd/es/date-picker/locale/pl_PL'
 import { ValidationError } from '../ValidationError/ValidationError'
 import type { InputProps } from './interface'
 import styles from './Input.module.scss'
@@ -24,9 +24,9 @@ export const DateInput: React.FC<InputProps> = ({
   const [selectedDate, setSelectedDate] = useState<string>('')
 
   const locale = {
-    ...pl_PL.DatePicker,
+    ...pl_PL,
     lang: {
-      ...pl_PL.DatePicker.lang,
+      ...pl_PL.lang,
       monthFormat: 'MMMM',
     },
   }

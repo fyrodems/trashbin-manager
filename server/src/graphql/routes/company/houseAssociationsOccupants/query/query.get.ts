@@ -16,7 +16,7 @@ export const CompanyOccupantsGetQueryResult = extendType({
         props: nullable('CompanyOccupantsGetQueryProps'),
       },
       async resolve(_parent, { props }, { user, prisma }) {
-        if (!user || user.users_typeID !== 10) {
+        if (!user || user.users_typeID !== 10 || (props && props.company_ID !== user.users_ID)) {
           throw new TypeError('Unauthorized')
         }
 
@@ -24,7 +24,7 @@ export const CompanyOccupantsGetQueryResult = extendType({
           await prisma.housingAssociation_Occupant.findMany({
             where: {
               AND: [
-                { housingAssociationOccupant_associationID: props?.company_ID },
+                { housingAssociationOccupant_associationID: user.users_ID },
                 { housingAssociationOccupant_statusID: 22 },
               ],
             },
@@ -50,16 +50,11 @@ export const CompanyOccupantsGetQueryResult = extendType({
           },
         })
 
-        const connections = await prisma.housingAssociation_Occupant.findMany({
-          where: {
-            housingAssociationOccupant_occupantID: { in: usersIDs },
-          },
-        })
 
         const result = users.map((u) => {
           return {
             ...u,
-            connection_ID: connections.find(
+            connection_ID: usersAssociationData.find(
               (c) => c.housingAssociationOccupant_occupantID === u.users_ID
             )?.housingAssociationOccupant_ID,
             addresses: addresses
