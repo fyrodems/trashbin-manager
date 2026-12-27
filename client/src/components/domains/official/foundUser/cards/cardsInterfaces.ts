@@ -1,5 +1,3 @@
-import { type ApolloQueryResult } from '@apollo/client'
-import { type CurrentUserQuery } from '@/gql/userGraphs'
 
 export interface DumpstersInfo {
   card_ID: number
@@ -20,9 +18,7 @@ export interface OfficialCreateDumpsterFormProps {
       dumpster_ID: number
     } | null>
   }
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
   userCommunityIDs: number[]
   officialCommunityIDs: number[]
 }
@@ -30,9 +26,7 @@ export interface OfficialCreateDumpsterFormProps {
 export interface DeleteDumpsterValue {
   card_ID: number
   dumpster_ID: number
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }
 
 export interface CardValues {
@@ -45,9 +39,7 @@ export interface CardValues {
 export interface CardUpdateProps {
   open: boolean
   setOpen: (state: boolean) => void
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
   cardData: {
     usersCards_statusID: number
     usersCards_ID: number
@@ -85,9 +77,7 @@ export interface UsersCard {
 
 export interface OfficialEditUserCardsProps {
   userInfoData: OfficialSelectedUserDataType
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }
 
 export interface Card {

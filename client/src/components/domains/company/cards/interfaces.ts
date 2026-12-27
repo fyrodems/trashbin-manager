@@ -1,5 +1,5 @@
 import { type ApolloQueryResult } from '@apollo/client'
-import { type Exact, type CurrentUser1Query } from '@/gql/graphql'
+import { type CurrentUser1Query, type CurrentUser1QueryVariables } from '@/gql/graphql'
 
 export interface CardsInfo {
   userID: number
@@ -24,6 +24,6 @@ export interface HousingAssociationOperationsProps {
   cardID: number
   userID: number
   refetchUserData: (
-    variables?: Partial<Exact<Record<string, never>>> | undefined
+    variables?: Partial<CurrentUser1QueryVariables> | undefined
   ) => Promise<ApolloQueryResult<CurrentUser1Query>>
 }

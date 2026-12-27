@@ -35,11 +35,12 @@ jobs:
       - run: npm run build --prefix server
         env:
           NODE_ENV: production
-      - run: node --test scripts/test-demo-traffic.cjs
+      - run: node --test scripts/test-demo-traffic.cjs scripts/test-waste-reports.cjs
       - run: npm run codegen --prefix client
       - run: git diff --exit-code -- client/src/gql
       - run: npm run typecheck --prefix client
       - run: npm run build --prefix client
+      - run: node scripts/check-client-bundle.cjs
       - name: Install pinned browser smoke tools
         run: |
           npm install --prefix "$RUNNER_TEMP/trashbin-smoke" --no-audit --no-fund --save-exact playwright@1.62.1

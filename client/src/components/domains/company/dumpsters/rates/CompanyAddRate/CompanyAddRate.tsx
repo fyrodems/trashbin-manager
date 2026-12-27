@@ -3,7 +3,6 @@ import { useMutation } from '@apollo/client'
 import { Form } from 'react-final-form'
 import { useState } from 'react'
 import { type DumpsterRate, type CompanyAddRateProps } from './interfaces'
-import { type RateInfoType } from '@/gql/graphql'
 import { graphql } from '@/gql'
 import { Input } from '@/components/domains/common/Input'
 import { validationMessages } from '@/utils/validationMessages'
@@ -55,10 +54,10 @@ export const CompanyAddRate: React.FC<CompanyAddRateProps> = ({
       : message.success('Dodano stawkę'))
   }
 
-  const validateRateInfo = (values: Partial<RateInfoType>) => {
+  const validateRateInfo = (values: Partial<Pick<DumpsterRate, 'rate_value' | 'rate_typeID'>>) => {
     const requiredError = validationMessages.required
 
-    const errors: Partial<Record<keyof RateInfoType, string>> = {
+    const errors: Partial<Record<'rate_value' | 'rate_typeID', string>> = {
       rate_value: values.rate_value ? undefined : requiredError,
       rate_typeID: values.rate_typeID ? undefined : requiredError,
     }

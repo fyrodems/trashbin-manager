@@ -1,5 +1,3 @@
-import { type ApolloQueryResult } from '@apollo/client'
-import { type CurrentUserQuery } from '@/gql/userGraphs'
 
 export interface UserInfo {
   users_ID: number
@@ -14,17 +12,13 @@ export interface UserInfo {
 }
 
 export interface SuperOfficialCreateOfficialProps {
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }
 
 export interface DeleteOfficialValue {
   users_ID: number
   users_name: string
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }
 
 export interface OfficialValues {
@@ -47,9 +41,7 @@ export interface OfficialUpdateProps {
     users_identificationNumber: string
     users_phoneNumber?: string | null
   }
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }
 
 export type OfficialInfoType = {

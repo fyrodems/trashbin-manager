@@ -49,6 +49,17 @@ assert.equal(health.headers.get('x-powered-by'), null)
 const demo = await request('/api/demo')
 assert.equal(demo.status, 200)
 assert.equal((await demo.json()).enabled, true)
+const missingApi = await request('/api/not-a-route')
+assert.equal(missingApi.status, 404)
+assert.equal(missingApi.headers.get('cache-control'), 'no-store')
+assert.match(missingApi.headers.get('content-type'), /application\/json/)
+const invalidJson = await fetch(new URL('/graphql', base), {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: '{"query": broken',
+})
+assert.equal(invalidJson.status, 400)
+assert.equal(invalidJson.headers.get('cache-control'), 'no-store')
+assert.deepEqual(await invalidJson.json(), { errors: [{ message: 'Invalid JSON body' }] })
 
 for (const body of [{ role: 8 }, { role: '4' }, { role: -1 }, { role: null }, {}]) {
   assert.equal((await request('/api/demo/login', body)).status, 400, JSON.stringify(body))
@@ -116,6 +127,8 @@ for (const role of roles) {
     const report = (await read('{ user { garbage { get { result(props: { garbage_startDate: "2000-01-01", garbage_endDate: "2100-01-01" }) { lineChart { garbage_sum garbage_typeID } pieChart { total } } } } } }', cookie)).user.garbage.get.result
     assert.ok(report.pieChart.total > 0)
     assert.ok(report.lineChart.some(entry => entry.garbage_sum % 1 !== 0), 'fractional waste weights remain readable')
+    assert.ok(Math.abs(report.pieChart.total - report.lineChart.reduce((sum, row) => sum + row.garbage_sum, 0)) < 1e-8, 'all report weights agree')
+    await denied('{ user { garbage { get { result(props: { garbage_startDate: "bad" }) { pieChart { total } } } } } }', cookie, 'invalid report date')
   } else {
     assert.deepEqual(contracts.userContracts, [], 'cannot read another user contract')
     assert.deepEqual(contracts.housingAssociationContracts, [], 'cannot read contracts for cards rented to another user')
@@ -189,6 +202,7 @@ for (const role of roles) {
     assert.deepEqual(garbage.map(d => d.dumpsterID), [expectedDumpster])
     assert.ok(Object.values(garbage[0].garbage).some(weight => weight > 0), 'demo report has data')
     await denied(garbageQuery, cookie, 'cannot read another company garbage', { props: { ...props, company_ID: role === 9 ? 10 : 9 } })
+    await denied(garbageQuery, cookie, 'invalid company date range', { props: { ...props, garbage_dateFrom: '2100-01-01', garbage_dateTo: '2000-01-01' } })
 
     const occupantsQuery = '{ company { occupants { get { users_ID } } } }'
     if (role === 9) await denied(occupantsQuery, cookie, 'company is not a housing association')

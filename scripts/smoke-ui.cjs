@@ -12,6 +12,15 @@ const scenarios = [
   { role: 'Administrator', dashboard: 'Wnioski o pakiety kart', data: 'Demo – Firma', denied: '/company-dumpsters' },
 ]
 
+const navigation = {
+  Mieszkaniec: ['/profile', '/statistics', '/cards', '/applications'],
+  Urzędnik: ['/users', '/create-user', '/dumpster', '/archived-applications'],
+  Superurzędnik: ['/users', '/create-user', '/officials', '/dumpster', '/archived-applications'],
+  Firma: ['/company-profile', '/company-dumpsters', '/cards', '/card-orders'],
+  Spółdzielnia: ['/company-profile', '/company-occupants', '/company-dumpsters', '/cards', '/card-orders'],
+  Administrator: [],
+}
+
 async function main() {
   const browser = await chromium.launch({
     ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
@@ -41,6 +50,8 @@ async function main() {
         await page.waitForURL('**/home')
         await visibleText(new RegExp('Demo – ' + scenario.role))
         await visibleText(scenario.dashboard)
+        const menuPaths = await page.locator('header nav a').evaluateAll(links => links.map(link => new URL(link.href).pathname))
+        assert.deepEqual(menuPaths, navigation[scenario.role], scenario.role + ': role menu')
         if (scenario.role === 'Mieszkaniec') {
           await page.getByLabel('Udział poszczególnych rodzajów odpadów').waitFor({ state: 'visible' })
           await page.getByLabel('Masa odpadów w ostatnich 30 dniach').waitFor({ state: 'visible' })

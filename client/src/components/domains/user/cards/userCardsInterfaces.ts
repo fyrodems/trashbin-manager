@@ -1,5 +1,5 @@
 import { type ApolloQueryResult } from '@apollo/client'
-import { type Exact, type CurrentUser1Query } from '@/gql/graphql'
+import { type CurrentUser1Query, type CurrentUser1QueryVariables } from '@/gql/graphql'
 
 export interface DumpsterFormProps {
   dumpstersIDs: number[]
@@ -9,7 +9,7 @@ export interface DumpsterFormProps {
   users_communities: number[]
   userType?: number
   refetchUserData: (
-    variables?: Partial<Exact<Record<string, never>>> | undefined
+    variables?: Partial<CurrentUser1QueryVariables> | undefined
   ) => Promise<ApolloQueryResult<CurrentUser1Query>>
 }
 
@@ -34,7 +34,7 @@ export interface DeleteCardValue {
   usersCards_ID: number
   cardNumber: string
   refetch: (
-    variables?: Partial<Exact<Record<string, never>>> | undefined
+    variables?: Partial<CurrentUser1QueryVariables> | undefined
   ) => Promise<ApolloQueryResult<CurrentUser1Query>>
 }
 
@@ -44,7 +44,7 @@ export interface DeleteDumpsterValue {
   cardNumber: string
   dumpsterNumber: string
   refetch: (
-    variables?: Partial<Exact<Record<string, never>>> | undefined
+    variables?: Partial<CurrentUser1QueryVariables> | undefined
   ) => Promise<ApolloQueryResult<CurrentUser1Query>>
 }
 
@@ -69,6 +69,6 @@ export interface OfficialUserInfoType {
     } | null> | null
   } | null
   refetch: (
-    variables?: Partial<Exact<Record<string, never>>> | undefined
+    variables?: Partial<CurrentUser1QueryVariables> | undefined
   ) => Promise<ApolloQueryResult<CurrentUser1Query>>
 }

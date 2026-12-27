@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useQuery } from '@apollo/client'
-import { Divider, Spin } from 'antd'
+import { Alert, Divider, Spin } from 'antd'
 import { UserReportForLast30DaysGarbageLineChart } from '../../mainView/UserReportForLast30DaysGarbageLineChart/UserReportForLast30DaysGarbageLineChart'
 import { UserCardsPreview } from '../../mainView/UserCardsPreview/UserCardsPreview'
 import { UserContracts } from '../../contracts/UserContracts/UserContracts'
@@ -81,7 +81,7 @@ export const UserView: React.FC = () => {
 
     return { startDate, endDate }
   }, [])
-  const { garbageData } = useFetchGarbageData({ date: datePeriod })
+  const { garbageData, error: garbageError } = useFetchGarbageData({ date: datePeriod })
 
   const { data: userCardsInfo, loading: isLoadinguserCardsInfo } =
     useQuery(UserCardsInfoQuery)
@@ -98,6 +98,7 @@ export const UserView: React.FC = () => {
       ) : (
         <div className={styles.section}>
           <Divider>Ostatnie 30 dni</Divider>
+          {garbageError && <Alert type="error" message="Nie udało się pobrać raportu." />}
           <div className={styles.chartWrapper}>
             {garbageData?.pieChart && (
               <DonutChart chartData={garbageData.pieChart} />

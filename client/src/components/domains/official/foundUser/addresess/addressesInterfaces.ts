@@ -1,12 +1,8 @@
-import { type ApolloQueryResult } from '@apollo/client'
-import { type CurrentUserQuery } from '@/gql/userGraphs'
 
 export interface DeleteAddressInfoValue {
   usersAddress_ID: number
   usersAddress_userID: number
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }
 
 export interface AddressInfoValues {
@@ -102,9 +98,7 @@ export interface OfficialSelectedUserDataType {
 
 export interface OfficialPanelAddressProps {
   userInfoData: OfficialSelectedUserDataType
-  refetch: (
-    variables?: Partial<Record<string, any>> | undefined
-  ) => Promise<ApolloQueryResult<CurrentUserQuery>>
+  refetch: () => Promise<unknown>
 }
 
 export interface OfficialEditAddressFormProps {

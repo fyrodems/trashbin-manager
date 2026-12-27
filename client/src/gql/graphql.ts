@@ -1,2934 +1,1236 @@
 /* eslint-disable */
 import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
-export type Maybe<T> = T | null;
-export type InputMaybe<T> = T | null | undefined;
-export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
-export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
-/** All built-in and custom scalars, mapped to their actual values */
-export type Scalars = {
-  ID: { input: string; output: string; }
-  String: { input: string; output: string; }
-  Boolean: { input: boolean; output: boolean; }
-  Int: { input: number; output: number; }
-  Float: { input: number; output: number; }
-};
-
-export type AddressApplicationArchiveType = {
-  __typename?: 'AddressApplicationArchiveType';
-  addressApplications_ID: Scalars['Int']['output'];
-  addressApplications_addressID?: Maybe<Scalars['Int']['output']>;
-  addressApplications_addressTypeID: Scalars['Int']['output'];
-  addressApplications_apartamentNumber?: Maybe<Scalars['String']['output']>;
-  addressApplications_city: Scalars['String']['output'];
-  addressApplications_communityID: Scalars['Int']['output'];
-  addressApplications_dateAdded: Scalars['String']['output'];
-  addressApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  addressApplications_houseNumber: Scalars['String']['output'];
-  addressApplications_postCode: Scalars['String']['output'];
-  addressApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  addressApplications_statusID: Scalars['Int']['output'];
-  addressApplications_street: Scalars['String']['output'];
-  addressApplications_typeID: Scalars['Int']['output'];
-  addressApplications_userID: Scalars['Int']['output'];
-  addressApplications_userIdentificationNumber: Scalars['String']['output'];
-  addressApplications_userLogin: Scalars['String']['output'];
-  addressApplications_userName: Scalars['String']['output'];
-};
-
-export type AdminCardsOrdersMutation = {
-  __typename?: 'AdminCardsOrdersMutation';
-  verifyAdd?: Maybe<MutationResponseType>;
-};
-
-
-export type AdminCardsOrdersMutationVerifyAddArgs = {
-  props: AdminCardsOrdersVerifyAddMutationProps;
-};
-
-export type AdminCardsOrdersQuery = {
-  __typename?: 'AdminCardsOrdersQuery';
-  get?: Maybe<Array<AdminNewOrderType>>;
-};
-
 export type AdminCardsOrdersVerifyAddMutationProps = {
-  cardsBulkOrder_ID: Scalars['Int']['input'];
-  cardsNumbers: Array<Scalars['String']['input']>;
-  isVerified: Scalars['Boolean']['input'];
+  cardsBulkOrder_ID: number;
+  cardsNumbers: Array<string>;
+  isVerified: boolean;
 };
 
 export type AdminChangeOfficialAndSuperOfficialChangePasswordProps = {
-  user_ID: Scalars['Int']['input'];
-  user_confirmNewPassword: Scalars['String']['input'];
-  user_newPassword: Scalars['String']['input'];
+  user_ID: number;
+  user_confirmNewPassword: string;
+  user_newPassword: string;
 };
 
 export type AdminDumpstersAddMutationProps = {
-  bio_binsNumber: Scalars['Int']['input'];
-  dumpster_city: Scalars['String']['input'];
-  dumpster_communityID: Scalars['Int']['input'];
-  dumpster_description?: InputMaybe<Scalars['String']['input']>;
-  dumpster_houseNumbers: Scalars['String']['input'];
-  dumpster_name: Scalars['String']['input'];
-  dumpster_postCode: Scalars['String']['input'];
-  dumpster_street: Scalars['String']['input'];
-  glass_binsNumber: Scalars['Int']['input'];
-  mixed_binsNumber: Scalars['Int']['input'];
-  paper_binsNumber: Scalars['Int']['input'];
-  plastic_binsNumber: Scalars['Int']['input'];
+  bio_binsNumber: number;
+  dumpster_city: string;
+  dumpster_communityID: number;
+  dumpster_description?: string | null | undefined;
+  dumpster_houseNumbers: string;
+  dumpster_name: string;
+  dumpster_postCode: string;
+  dumpster_street: string;
+  glass_binsNumber: number;
+  mixed_binsNumber: number;
+  paper_binsNumber: number;
+  plastic_binsNumber: number;
 };
 
 export type AdminDumpstersBinEditMutationProps = {
-  dumpsterBin_ID: Scalars['Int']['input'];
-  dumpsterBin_typeID: Scalars['Int']['input'];
+  dumpsterBin_ID: number;
+  dumpsterBin_typeID: number;
 };
 
 export type AdminDumpstersDeleteMutationProps = {
-  dumpster_ID: Scalars['Int']['input'];
+  dumpster_ID: number;
 };
 
 export type AdminDumpstersEditMutationProps = {
-  dumpster_ID: Scalars['Int']['input'];
-  dumpster_city: Scalars['String']['input'];
-  dumpster_communityID: Scalars['Int']['input'];
-  dumpster_description?: InputMaybe<Scalars['String']['input']>;
-  dumpster_hasError: Scalars['Boolean']['input'];
-  dumpster_houseNumbers: Scalars['String']['input'];
-  dumpster_name: Scalars['String']['input'];
-  dumpster_postCode: Scalars['String']['input'];
-  dumpster_street: Scalars['String']['input'];
-};
-
-export type AdminDumpstersMutation = {
-  __typename?: 'AdminDumpstersMutation';
-  add?: Maybe<MutationResponseType>;
-  bin?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-  edit?: Maybe<MutationResponseType>;
-};
-
-
-export type AdminDumpstersMutationAddArgs = {
-  props: AdminDumpstersAddMutationProps;
-};
-
-
-export type AdminDumpstersMutationBinArgs = {
-  props: AdminDumpstersBinEditMutationProps;
-};
-
-
-export type AdminDumpstersMutationDeleteArgs = {
-  props: AdminDumpstersDeleteMutationProps;
-};
-
-
-export type AdminDumpstersMutationEditArgs = {
-  props: AdminDumpstersEditMutationProps;
-};
-
-export type AdminDumpstersOwnerType = {
-  __typename?: 'AdminDumpstersOwnerType';
-  users_ID: Scalars['Int']['output'];
-  users_identificationNumber: Scalars['String']['output'];
-  users_login: Scalars['String']['output'];
-  users_name: Scalars['String']['output'];
-  users_phoneNumber?: Maybe<Scalars['String']['output']>;
-  users_statusID: Scalars['Int']['output'];
-};
-
-export type AdminDumpstersQuery = {
-  __typename?: 'AdminDumpstersQuery';
-  get?: Maybe<Array<AdminDumpstersSearchQueryResult>>;
-};
-
-export type AdminDumpstersSearchQueryResult = {
-  __typename?: 'AdminDumpstersSearchQueryResult';
-  bins: Array<Maybe<DumpsterBinType>>;
-  dumpster_ID: Scalars['Int']['output'];
-  dumpster_city: Scalars['String']['output'];
-  dumpster_communityID: Scalars['Int']['output'];
-  dumpster_description?: Maybe<Scalars['String']['output']>;
-  dumpster_hasError: Scalars['Boolean']['output'];
-  dumpster_houseNumbers: Scalars['String']['output'];
-  dumpster_name: Scalars['String']['output'];
-  dumpster_postCode: Scalars['String']['output'];
-  dumpster_statusID: Scalars['Int']['output'];
-  dumpster_street: Scalars['String']['output'];
-  owners: Array<Maybe<AdminDumpstersOwnerType>>;
-};
-
-export type AdminMutation = {
-  __typename?: 'AdminMutation';
-  cardsOrders?: Maybe<AdminCardsOrdersMutation>;
-  dumpsters?: Maybe<AdminDumpstersMutation>;
-  officials?: Maybe<AdminOfficialsMutation>;
-  owners?: Maybe<AdminOwnersMutation>;
+  dumpster_ID: number;
+  dumpster_city: string;
+  dumpster_communityID: number;
+  dumpster_description?: string | null | undefined;
+  dumpster_hasError: boolean;
+  dumpster_houseNumbers: string;
+  dumpster_name: string;
+  dumpster_postCode: string;
+  dumpster_street: string;
 };
 
 export type AdminNewOfficialAddMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
-  usersAddress_city: Scalars['String']['input'];
-  usersAddress_communityID: Scalars['Int']['input'];
-  usersAddress_houseNumber: Scalars['String']['input'];
-  usersAddress_postCode: Scalars['String']['input'];
-  usersAddress_street: Scalars['String']['input'];
-  users_identificationNumber: Scalars['String']['input'];
-  users_login: Scalars['String']['input'];
-  users_name: Scalars['String']['input'];
-  users_password: Scalars['String']['input'];
-  users_phoneNumber: Scalars['String']['input'];
-  users_typeID?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type AdminNewOrderType = {
-  __typename?: 'AdminNewOrderType';
-  cardsBulkOrder_ID: Scalars['Int']['output'];
-  cardsBulkOrder_numOfCards: Scalars['Int']['output'];
-  cardsBulkOrder_orderDate: Scalars['String']['output'];
-  cardsBulkOrder_statusID: Scalars['Int']['output'];
-  cardsBulkOrder_userID: Scalars['Int']['output'];
-  user: AdminUserInfoType;
+  usersAddress_apartamentNumber?: string | null | undefined;
+  usersAddress_city: string;
+  usersAddress_communityID: number;
+  usersAddress_houseNumber: string;
+  usersAddress_postCode: string;
+  usersAddress_street: string;
+  users_identificationNumber: string;
+  users_login: string;
+  users_name: string;
+  users_password: string;
+  users_phoneNumber: string;
+  users_typeID?: number | null | undefined;
 };
 
 export type AdminOfficialsDeleteMutationProps = {
-  user_ID: Scalars['Int']['input'];
-};
-
-export type AdminOfficialsMutation = {
-  __typename?: 'AdminOfficialsMutation';
-  add?: Maybe<MutationResponseType>;
-  changePassword?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-};
-
-
-export type AdminOfficialsMutationAddArgs = {
-  props: AdminNewOfficialAddMutationProps;
-};
-
-
-export type AdminOfficialsMutationChangePasswordArgs = {
-  props: AdminChangeOfficialAndSuperOfficialChangePasswordProps;
-};
-
-
-export type AdminOfficialsMutationDeleteArgs = {
-  props: AdminOfficialsDeleteMutationProps;
-};
-
-export type AdminOfficialsQuery = {
-  __typename?: 'AdminOfficialsQuery';
-  get?: Maybe<Array<AdminUserInfoType>>;
+  user_ID: number;
 };
 
 export type AdminOwnersAddMutationProps = {
-  dumpster_ID: Scalars['Int']['input'];
-  user_ID: Scalars['Int']['input'];
+  dumpster_ID: number;
+  user_ID: number;
 };
 
 export type AdminOwnersDeleteMutationProps = {
-  dumpster_ID: Scalars['Int']['input'];
-  user_ID: Scalars['Int']['input'];
-};
-
-export type AdminOwnersMutation = {
-  __typename?: 'AdminOwnersMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-};
-
-
-export type AdminOwnersMutationAddArgs = {
-  props: AdminOwnersAddMutationProps;
-};
-
-
-export type AdminOwnersMutationDeleteArgs = {
-  props: AdminOwnersDeleteMutationProps;
-};
-
-export type AdminQuery = {
-  __typename?: 'AdminQuery';
-  cardsOrders?: Maybe<AdminCardsOrdersQuery>;
-  dumpsters?: Maybe<AdminDumpstersQuery>;
-  officials?: Maybe<AdminOfficialsQuery>;
-};
-
-export type AdminUserAddressType = {
-  __typename?: 'AdminUserAddressType';
-  usersAddress_ID: Scalars['Int']['output'];
-  usersAddress_apartamentNumber?: Maybe<Scalars['String']['output']>;
-  usersAddress_city: Scalars['String']['output'];
-  usersAddress_communityID: Scalars['Int']['output'];
-  usersAddress_houseNumber: Scalars['String']['output'];
-  usersAddress_postCode: Scalars['String']['output'];
-  usersAddress_statusID: Scalars['Int']['output'];
-  usersAddress_street: Scalars['String']['output'];
-  usersAddress_typeID: Scalars['Int']['output'];
-  usersAddress_userID: Scalars['Int']['output'];
-};
-
-export type AdminUserInfoType = {
-  __typename?: 'AdminUserInfoType';
-  addresses: Array<AdminUserAddressType>;
-  users_ID: Scalars['Int']['output'];
-  users_identificationNumber: Scalars['String']['output'];
-  users_login: Scalars['String']['output'];
-  users_name: Scalars['String']['output'];
-  users_phoneNumber?: Maybe<Scalars['String']['output']>;
-  users_statusID: Scalars['Int']['output'];
-  users_typeID: Scalars['Int']['output'];
-};
-
-export type ApplicationAddressType = {
-  __typename?: 'ApplicationAddressType';
-  addressApplications_ID: Scalars['Int']['output'];
-  addressApplications_addressID?: Maybe<Scalars['Int']['output']>;
-  addressApplications_addressTypeID: Scalars['Int']['output'];
-  addressApplications_apartamentNumber?: Maybe<Scalars['String']['output']>;
-  addressApplications_city: Scalars['String']['output'];
-  addressApplications_communityID: Scalars['Int']['output'];
-  addressApplications_dateAdded: Scalars['String']['output'];
-  addressApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  addressApplications_houseNumber: Scalars['String']['output'];
-  addressApplications_postCode: Scalars['String']['output'];
-  addressApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  addressApplications_statusID: Scalars['Int']['output'];
-  addressApplications_street: Scalars['String']['output'];
-  addressApplications_typeID: Scalars['Int']['output'];
-  addressApplications_userID: Scalars['Int']['output'];
-};
-
-export type ApplicationArchiveType = {
-  __typename?: 'ApplicationArchiveType';
-  addressApplications: Array<Maybe<AddressApplicationArchiveType>>;
-  cardsApplications: Array<Maybe<CardApplicationArchiveType>>;
-  dumpstersApplications: Array<Maybe<DumpsterApplicationArchiveType>>;
-  personalDataApplications: Array<Maybe<PersonalDataApplicationArchiveType>>;
-};
-
-export type ApplicationCardType = {
-  __typename?: 'ApplicationCardType';
-  cardsApplications_ID: Scalars['Int']['output'];
-  cardsApplications_dateAdded: Scalars['String']['output'];
-  cardsApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  cardsApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  cardsApplications_statusID: Scalars['Int']['output'];
-  cardsApplications_typeID: Scalars['Int']['output'];
-  cardsApplications_userID: Scalars['Int']['output'];
+  dumpster_ID: number;
+  user_ID: number;
 };
 
 export type AuthLoginMutationProps = {
-  users_login: Scalars['String']['input'];
-  users_password: Scalars['String']['input'];
-};
-
-export type AuthMutation = {
-  __typename?: 'AuthMutation';
-  login: MutationResponseType;
-  register: MutationResponseType;
-};
-
-
-export type AuthMutationLoginArgs = {
-  props: AuthLoginMutationProps;
-};
-
-
-export type AuthMutationRegisterArgs = {
-  props: AuthRegisterMutationProps;
+  users_login: string;
+  users_password: string;
 };
 
 export type AuthRegisterMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
-  usersAddress_city: Scalars['String']['input'];
-  usersAddress_communityID: Scalars['Int']['input'];
-  usersAddress_houseNumber: Scalars['String']['input'];
-  usersAddress_postCode: Scalars['String']['input'];
-  usersAddress_street: Scalars['String']['input'];
-  users_identificationNumber: Scalars['String']['input'];
-  users_login: Scalars['String']['input'];
-  users_name: Scalars['String']['input'];
-  users_password: Scalars['String']['input'];
-  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type BasicInfoType = {
-  __typename?: 'BasicInfoType';
-  users_ID: Scalars['Int']['output'];
-  /** PESEL/NIP */
-  users_identificationNumber: Scalars['String']['output'];
-  /** login/email */
-  users_login: Scalars['String']['output'];
-  users_name: Scalars['String']['output'];
-  users_phoneNumber?: Maybe<Scalars['String']['output']>;
-  /** ID statusu usera */
-  users_statusID: Scalars['Int']['output'];
-};
-
-export type CardApplicationArchiveType = {
-  __typename?: 'CardApplicationArchiveType';
-  cardsApplications_ID: Scalars['Int']['output'];
-  cardsApplications_dateAdded: Scalars['String']['output'];
-  cardsApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  cardsApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  cardsApplications_statusID: Scalars['Int']['output'];
-  cardsApplications_typeID: Scalars['Int']['output'];
-  cardsApplications_userID: Scalars['Int']['output'];
-  cardsApplications_userIdentificationNumber: Scalars['String']['output'];
-  cardsApplications_userLogin: Scalars['String']['output'];
-  cardsApplications_userName: Scalars['String']['output'];
-};
-
-export type CardsBulkOrderType = {
-  __typename?: 'CardsBulkOrderType';
-  cardsBulkOrder_ID: Scalars['Int']['output'];
-  cardsBulkOrder_numOfCards: Scalars['Int']['output'];
-  cardsBulkOrder_orderDate: Scalars['String']['output'];
-  cardsBulkOrder_statusID: Scalars['Int']['output'];
-  cardsBulkOrder_userID: Scalars['Int']['output'];
-};
-
-export type CardsWithMatchingDumpstersType = {
-  __typename?: 'CardsWithMatchingDumpstersType';
-  dumpsters: Array<DumpsterMathingCardInfoType>;
-  usersCards_ID: Scalars['Int']['output'];
-  usersCards_number: Scalars['String']['output'];
+  usersAddress_apartamentNumber?: string | null | undefined;
+  usersAddress_city: string;
+  usersAddress_communityID: number;
+  usersAddress_houseNumber: string;
+  usersAddress_postCode: string;
+  usersAddress_street: string;
+  users_identificationNumber: string;
+  users_login: string;
+  users_name: string;
+  users_password: string;
+  users_phoneNumber?: string | null | undefined;
 };
 
 export type ChangePasswordMutationProps = {
-  user_ID: Scalars['Int']['input'];
-  user_newPassword: Scalars['String']['input'];
+  user_ID: number;
+  user_newPassword: string;
 };
 
 export type CommonDumpstersGetQueryProps = {
-  communities: Array<Scalars['Int']['input']>;
-  ownerID?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type CommonDumpstersInfoType = {
-  __typename?: 'CommonDumpstersInfoType';
-  dumpster_ID: Scalars['Int']['output'];
-  dumpster_city: Scalars['String']['output'];
-  dumpster_communityID: Scalars['Int']['output'];
-  dumpster_description?: Maybe<Scalars['String']['output']>;
-  dumpster_hasError: Scalars['Boolean']['output'];
-  /** numery domów do których należy */
-  dumpster_houseNumbers: Scalars['String']['output'];
-  dumpster_name: Scalars['String']['output'];
-  dumpster_postCode: Scalars['String']['output'];
-  dumpster_street: Scalars['String']['output'];
-};
-
-export type CommonDumpstersQuery = {
-  __typename?: 'CommonDumpstersQuery';
-  get?: Maybe<Array<CommonDumpstersInfoType>>;
-};
-
-
-export type CommonDumpstersQueryGetArgs = {
-  props: CommonDumpstersGetQueryProps;
-};
-
-export type CommonQuery = {
-  __typename?: 'CommonQuery';
-  dumpsters?: Maybe<CommonDumpstersQuery>;
-  user?: Maybe<CommonUserQuery>;
+  communities: Array<number>;
+  ownerID?: number | null | undefined;
 };
 
 export type CommonUserDataGetQueryProps = {
-  users_ID: Scalars['Int']['input'];
-};
-
-export type CommonUserDataGetQueryType = {
-  __typename?: 'CommonUserDataGetQueryType';
-  basicInfo: BasicInfoType;
-};
-
-export type CommonUserQuery = {
-  __typename?: 'CommonUserQuery';
-  get: CommonUserDataGetQueryType;
-};
-
-
-export type CommonUserQueryGetArgs = {
-  props?: InputMaybe<CommonUserDataGetQueryProps>;
-};
-
-export type CommunityInfoType = {
-  __typename?: 'CommunityInfoType';
-  community_ID: Scalars['Int']['output'];
-  community_description: Scalars['String']['output'];
-  community_municipalityID: Scalars['Int']['output'];
-  community_name: Scalars['String']['output'];
-  community_voivodeshipID: Scalars['Int']['output'];
+  users_ID: number;
 };
 
 export type CompanyAddressAddMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
-  usersAddress_city: Scalars['String']['input'];
-  usersAddress_communityID: Scalars['Int']['input'];
-  usersAddress_houseNumber: Scalars['String']['input'];
-  usersAddress_postCode: Scalars['String']['input'];
-  usersAddress_street: Scalars['String']['input'];
-  usersAddress_typeID: Scalars['Int']['input'];
-  usersAddress_userID: Scalars['Int']['input'];
+  usersAddress_apartamentNumber?: string | null | undefined;
+  usersAddress_city: string;
+  usersAddress_communityID: number;
+  usersAddress_houseNumber: string;
+  usersAddress_postCode: string;
+  usersAddress_street: string;
+  usersAddress_typeID: number;
+  usersAddress_userID: number;
 };
 
 export type CompanyAddressDeleteMutationProps = {
-  usersAddress_ID: Scalars['Int']['input'];
-  usersAddress_userID: Scalars['Int']['input'];
+  usersAddress_ID: number;
+  usersAddress_userID: number;
 };
 
 export type CompanyAddressEditMutationProps = {
-  usersAddress_addressID: Scalars['Int']['input'];
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
-  usersAddress_city: Scalars['String']['input'];
-  usersAddress_communityID: Scalars['Int']['input'];
-  usersAddress_houseNumber: Scalars['String']['input'];
-  usersAddress_postCode: Scalars['String']['input'];
-  usersAddress_street: Scalars['String']['input'];
-  usersAddress_typeID: Scalars['Int']['input'];
-  usersAddress_userID: Scalars['Int']['input'];
-};
-
-export type CompanyAddressMutation = {
-  __typename?: 'CompanyAddressMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-  edit?: Maybe<MutationResponseType>;
-};
-
-
-export type CompanyAddressMutationAddArgs = {
-  props: CompanyAddressAddMutationProps;
-};
-
-
-export type CompanyAddressMutationDeleteArgs = {
-  props: CompanyAddressDeleteMutationProps;
-};
-
-
-export type CompanyAddressMutationEditArgs = {
-  props: CompanyAddressEditMutationProps;
-};
-
-export type CompanyAddressQuery = {
-  __typename?: 'CompanyAddressQuery';
-  get?: Maybe<Array<UsersAddressType>>;
+  usersAddress_addressID: number;
+  usersAddress_apartamentNumber?: string | null | undefined;
+  usersAddress_city: string;
+  usersAddress_communityID: number;
+  usersAddress_houseNumber: string;
+  usersAddress_postCode: string;
+  usersAddress_street: string;
+  usersAddress_typeID: number;
+  usersAddress_userID: number;
 };
 
 export type CompanyCardsAddMutationProps = {
-  numOfCards: Scalars['Int']['input'];
-  userID: Scalars['Int']['input'];
-};
-
-export type CompanyCardsMutation = {
-  __typename?: 'CompanyCardsMutation';
-  add?: Maybe<MutationResponseType>;
-};
-
-
-export type CompanyCardsMutationAddArgs = {
-  props: CompanyCardsAddMutationProps;
-};
-
-export type CompanyCardsQuery = {
-  __typename?: 'CompanyCardsQuery';
-  get?: Maybe<Array<CardsBulkOrderType>>;
+  numOfCards: number;
+  userID: number;
 };
 
 export type CompanyCardsRentAddMutationProps = {
-  cardID: Scalars['Int']['input'];
-  userID: Scalars['Int']['input'];
+  cardID: number;
+  userID: number;
 };
 
 export type CompanyCardsRentDeleteMutationProps = {
-  cardID: Scalars['Int']['input'];
-  userID: Scalars['Int']['input'];
-};
-
-export type CompanyCardsRentMutation = {
-  __typename?: 'CompanyCardsRentMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-};
-
-
-export type CompanyCardsRentMutationAddArgs = {
-  props: CompanyCardsRentAddMutationProps;
-};
-
-
-export type CompanyCardsRentMutationDeleteArgs = {
-  props: CompanyCardsRentDeleteMutationProps;
+  cardID: number;
+  userID: number;
 };
 
 export type CompanyDumpstersAddMutationProps = {
-  card_ID: Scalars['Int']['input'];
-  dumpster_ID: Scalars['Int']['input'];
-  user_ID: Scalars['Int']['input'];
-};
-
-export type CompanyDumpstersMutation = {
-  __typename?: 'CompanyDumpstersMutation';
-  add?: Maybe<MutationResponseType>;
-};
-
-
-export type CompanyDumpstersMutationAddArgs = {
-  props: CompanyDumpstersAddMutationProps;
-};
-
-export type CompanyDumpstersQuery = {
-  __typename?: 'CompanyDumpstersQuery';
-  get?: Maybe<Array<DumpsterInfoType>>;
+  card_ID: number;
+  dumpster_ID: number;
+  user_ID: number;
 };
 
 export type CompanyGarbageGetQueryProps = {
-  company_ID: Scalars['Int']['input'];
-  garbage_dateFrom: Scalars['String']['input'];
-  garbage_dateTo: Scalars['String']['input'];
-};
-
-export type CompanyGarbageQuery = {
-  __typename?: 'CompanyGarbageQuery';
-  get?: Maybe<Array<CompanyGarbageType>>;
-};
-
-
-export type CompanyGarbageQueryGetArgs = {
-  props?: InputMaybe<CompanyGarbageGetQueryProps>;
-};
-
-export type CompanyGarbageType = {
-  __typename?: 'CompanyGarbageType';
-  dumpsterID: Scalars['Int']['output'];
-  garbage: RateType;
-};
-
-export type CompanyInfoMutation = {
-  __typename?: 'CompanyInfoMutation';
-  pin: MutationResponseType;
-  profile: MutationResponseType;
-};
-
-
-export type CompanyInfoMutationPinArgs = {
-  props: CompanyPiNnumberMutationProps;
-};
-
-
-export type CompanyInfoMutationProfileArgs = {
-  props: CompanyInfoProfileMutationProps;
+  company_ID: number;
+  garbage_dateFrom: string;
+  garbage_dateTo: string;
 };
 
 export type CompanyInfoProfileMutationProps = {
-  email?: InputMaybe<Scalars['String']['input']>;
-  name?: InputMaybe<Scalars['String']['input']>;
-  phoneNumber?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type CompanyMutation = {
-  __typename?: 'CompanyMutation';
-  addresses?: Maybe<CompanyAddressMutation>;
-  cards?: Maybe<CompanyCardsMutation>;
-  cardsRent?: Maybe<CompanyCardsRentMutation>;
-  dumpsters?: Maybe<CompanyDumpstersMutation>;
-  info?: Maybe<CompanyInfoMutation>;
-  occupants?: Maybe<CompanyOccupantsMutation>;
+  email?: string | null | undefined;
+  name?: string | null | undefined;
+  phoneNumber?: string | null | undefined;
 };
 
 export type CompanyOccupantsAddMutationProps = {
-  company_ID: Scalars['Int']['input'];
-  occupant_ID: Scalars['Int']['input'];
+  company_ID: number;
+  occupant_ID: number;
 };
 
 export type CompanyOccupantsDeleteMutationProps = {
-  connection_ID: Scalars['Int']['input'];
-};
-
-export type CompanyOccupantsGetQueryProps = {
-  company_ID: Scalars['Int']['input'];
-};
-
-export type CompanyOccupantsMutation = {
-  __typename?: 'CompanyOccupantsMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-};
-
-
-export type CompanyOccupantsMutationAddArgs = {
-  props: CompanyOccupantsAddMutationProps;
-};
-
-
-export type CompanyOccupantsMutationDeleteArgs = {
-  props: CompanyOccupantsDeleteMutationProps;
-};
-
-export type CompanyOccupantsQuery = {
-  __typename?: 'CompanyOccupantsQuery';
-  get?: Maybe<Array<CompanyUserType>>;
-};
-
-
-export type CompanyOccupantsQueryGetArgs = {
-  props?: InputMaybe<CompanyOccupantsGetQueryProps>;
-};
-
-export type CompanyPiNnumberMutationProps = {
-  newPIN: Scalars['String']['input'];
-};
-
-export type CompanyQuery = {
-  __typename?: 'CompanyQuery';
-  addresses?: Maybe<CompanyAddressQuery>;
-  cards?: Maybe<CompanyCardsQuery>;
-  dumpsters?: Maybe<CompanyDumpstersQuery>;
-  garbage?: Maybe<CompanyGarbageQuery>;
-  occupants?: Maybe<CompanyOccupantsQuery>;
-};
-
-export type CompanyUserType = {
-  __typename?: 'CompanyUserType';
-  addresses?: Maybe<Array<Maybe<UsersAddressType>>>;
-  connection_ID?: Maybe<Scalars['Int']['output']>;
-  users_ID: Scalars['Int']['output'];
-  /** PESEL/NIP */
-  users_identificationNumber: Scalars['String']['output'];
-  /** login/email */
-  users_login: Scalars['String']['output'];
-  users_name: Scalars['String']['output'];
-  users_phoneNumber?: Maybe<Scalars['String']['output']>;
-  /** ID statusu usera */
-  users_statusID: Scalars['Int']['output'];
-};
-
-export type ContractType = {
-  __typename?: 'ContractType';
-  /** ID of the contract */
-  dumpsterContract_ID: Scalars['Int']['output'];
-  dumpsterContract_communityID: Scalars['Int']['output'];
-  dumpsterContract_dateFrom: Scalars['String']['output'];
-  dumpsterContract_dateTo: Scalars['String']['output'];
-  dumpsterContract_dumpsterID: Scalars['Int']['output'];
-  /** Contract number */
-  dumpsterContract_number: Scalars['String']['output'];
-  dumpsterContract_statusID: Scalars['Int']['output'];
-  rates?: Maybe<Array<Maybe<RateInfoType>>>;
-};
-
-export type DumpsterApplicationArchiveType = {
-  __typename?: 'DumpsterApplicationArchiveType';
-  dumpstersApplications_ID: Scalars['Int']['output'];
-  dumpstersApplications_cardID: Scalars['Int']['output'];
-  dumpstersApplications_cardNumber: Scalars['String']['output'];
-  dumpstersApplications_dateAdded: Scalars['String']['output'];
-  dumpstersApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  dumpstersApplications_dumpsterID: Scalars['Int']['output'];
-  dumpstersApplications_dumpsterNumber: Scalars['String']['output'];
-  dumpstersApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  dumpstersApplications_statusID: Scalars['Int']['output'];
-  dumpstersApplications_typeID: Scalars['Int']['output'];
-  dumpstersApplications_userID: Scalars['Int']['output'];
-  dumpstersApplications_userIdentificationNumber: Scalars['String']['output'];
-  dumpstersApplications_userLogin: Scalars['String']['output'];
-  dumpstersApplications_userName: Scalars['String']['output'];
-};
-
-export type DumpsterBinType = {
-  __typename?: 'DumpsterBinType';
-  dumpsterBin_ID: Scalars['Int']['output'];
-  dumpsterBin_dumpsterID: Scalars['Int']['output'];
-  dumpsterBin_isFull: Scalars['Boolean']['output'];
-  dumpsterBin_typeID: Scalars['Int']['output'];
-};
-
-export type DumpsterDataType = {
-  __typename?: 'DumpsterDataType';
-  dumpster_ID: Scalars['Int']['output'];
-  dumpster_city: Scalars['String']['output'];
-  dumpster_communityID: Scalars['Int']['output'];
-  dumpster_description?: Maybe<Scalars['String']['output']>;
-  dumpster_hasError: Scalars['Boolean']['output'];
-  dumpster_houseNumbers: Scalars['String']['output'];
-  dumpster_name: Scalars['String']['output'];
-  dumpster_postCode: Scalars['String']['output'];
-  dumpster_street: Scalars['String']['output'];
-};
-
-export type DumpsterInfoType = {
-  __typename?: 'DumpsterInfoType';
-  bins: Array<Maybe<DumpsterBinType>>;
-  contracts: Array<Maybe<ContractType>>;
-  dumpster_ID: Scalars['Int']['output'];
-  dumpster_city: Scalars['String']['output'];
-  /** id gminy */
-  dumpster_communityID: Scalars['Int']['output'];
-  dumpster_description?: Maybe<Scalars['String']['output']>;
-  dumpster_hasError: Scalars['Boolean']['output'];
-  /** numery domów do których należy */
-  dumpster_houseNumbers: Scalars['String']['output'];
-  dumpster_name: Scalars['String']['output'];
-  dumpster_postCode: Scalars['String']['output'];
-  dumpster_statusID: Scalars['Int']['output'];
-  dumpster_street: Scalars['String']['output'];
-};
-
-export type DumpsterMathingCardInfoType = {
-  __typename?: 'DumpsterMathingCardInfoType';
-  dumpster_city: Scalars['String']['output'];
-  /** numery domów do których należy */
-  dumpster_houseNumbers: Scalars['String']['output'];
-  dumpster_name: Scalars['String']['output'];
-  dumpster_street: Scalars['String']['output'];
-};
-
-export type GarbageLineChartType = {
-  __typename?: 'GarbageLineChartType';
-  garbage_fullDate: Scalars['String']['output'];
-  garbage_sum: Scalars['Float']['output'];
-  garbage_typeID: Scalars['Int']['output'];
-  month: Scalars['String']['output'];
-  monthIndex: Scalars['Int']['output'];
-  waste_name: Scalars['String']['output'];
-};
-
-export type GarbagePieChartType = {
-  __typename?: 'GarbagePieChartType';
-  garbageTypes: Array<GarbageSummaryByTypesType>;
-  total: Scalars['Float']['output'];
-};
-
-export type GarbageSummaryByTypesType = {
-  __typename?: 'GarbageSummaryByTypesType';
-  color: Scalars['String']['output'];
-  mass: Scalars['Float']['output'];
-  type: Scalars['String']['output'];
-  typeID?: Maybe<Scalars['Int']['output']>;
-};
-
-export type GenericStatusesType = {
-  __typename?: 'GenericStatusesType';
-  Users: Array<UserInfoType>;
-  UsersCards: Array<UsersCardsType>;
-  UsersContract: Array<ContractType>;
-  status_ID: Scalars['Int']['output'];
-  status_description?: Maybe<Scalars['String']['output']>;
-  status_name: Scalars['String']['output'];
-  status_type: Scalars['String']['output'];
-};
-
-export type GenericTypesType = {
-  __typename?: 'GenericTypesType';
-  Garbage: Array<UserGarbageSummaryQuery>;
-  Rate: Array<RateInfoType>;
-  Users: Array<UserInfoType>;
-  UsersAddress: Array<UsersAddressType>;
-  type_ID: Scalars['Int']['output'];
-  type_description?: Maybe<Scalars['String']['output']>;
-  type_name: Scalars['String']['output'];
-  type_type: Scalars['String']['output'];
-};
-
-export type HousingAssociationContractsType = {
-  __typename?: 'HousingAssociationContractsType';
-  dumpsterContract_ID: Scalars['Int']['output'];
-  dumpsterContract_communityID: Scalars['Int']['output'];
-  dumpsterContract_dateFrom: Scalars['String']['output'];
-  dumpsterContract_dateTo: Scalars['String']['output'];
-  dumpsterContract_dumpsterID: Scalars['Int']['output'];
-  dumpsterContract_number: Scalars['String']['output'];
-  dumpsterContract_statusID: Scalars['Int']['output'];
-  rates?: Maybe<HousingAssociationRatesType>;
-};
-
-export type HousingAssociationRatesType = {
-  __typename?: 'HousingAssociationRatesType';
-  bio?: Maybe<Scalars['Int']['output']>;
-  glass?: Maybe<Scalars['Int']['output']>;
-  mixed?: Maybe<Scalars['Int']['output']>;
-  paper?: Maybe<Scalars['Int']['output']>;
-  plastic?: Maybe<Scalars['Int']['output']>;
+  connection_ID: number;
 };
 
 export type IsUserExistProps = {
-  users_login: Scalars['String']['input'];
-};
-
-export type MunicipalityInfoType = {
-  __typename?: 'MunicipalityInfoType';
-  municipality_ID: Scalars['Int']['output'];
-  municipality_description: Scalars['String']['output'];
-  municipality_name: Scalars['String']['output'];
-  municipality_voivodeshipID: Scalars['Int']['output'];
-};
-
-export type Mutation = {
-  __typename?: 'Mutation';
-  admin?: Maybe<AdminMutation>;
-  auth?: Maybe<AuthMutation>;
-  company?: Maybe<CompanyMutation>;
-  official?: Maybe<OfficialMutation>;
-  user?: Maybe<UserMutation>;
-};
-
-export type MutationResponseStatusType = {
-  __typename?: 'MutationResponseStatusType';
-  description?: Maybe<Scalars['String']['output']>;
-  message: StatusEnum;
-};
-
-export type MutationResponseType = {
-  __typename?: 'MutationResponseType';
-  description?: Maybe<Scalars['String']['output']>;
-  status: MutationResponseStatusType;
-};
-
-export type NewAddressType = {
-  __typename?: 'NewAddressType';
-  addressApplications_ID: Scalars['Int']['output'];
-  addressApplications_addressID?: Maybe<Scalars['Int']['output']>;
-  addressApplications_addressTypeID: Scalars['Int']['output'];
-  addressApplications_apartamentNumber?: Maybe<Scalars['String']['output']>;
-  addressApplications_city: Scalars['String']['output'];
-  addressApplications_communityID: Scalars['Int']['output'];
-  addressApplications_dateAdded: Scalars['String']['output'];
-  addressApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  addressApplications_houseNumber: Scalars['String']['output'];
-  addressApplications_postCode: Scalars['String']['output'];
-  addressApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  addressApplications_statusID: Scalars['Int']['output'];
-  addressApplications_street: Scalars['String']['output'];
-  addressApplications_typeID: Scalars['Int']['output'];
-  addressApplications_userID: Scalars['Int']['output'];
-  user: OfficialApplicationsUserInfoType;
-};
-
-export type NewCardType = {
-  __typename?: 'NewCardType';
-  cardsApplications_ID: Scalars['Int']['output'];
-  cardsApplications_dateAdded: Scalars['String']['output'];
-  cardsApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  cardsApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  cardsApplications_statusID: Scalars['Int']['output'];
-  cardsApplications_typeID: Scalars['Int']['output'];
-  cardsApplications_userID: Scalars['Int']['output'];
-  dumpsters: Array<Maybe<DumpsterDataType>>;
-  user: UserInfoType;
-};
-
-export type NewDumpsterApplicationType = {
-  __typename?: 'NewDumpsterApplicationType';
-  dumpstersApplications_ID: Scalars['Int']['output'];
-  dumpstersApplications_cardID: Scalars['Int']['output'];
-  dumpstersApplications_cardNumber: Scalars['String']['output'];
-  dumpstersApplications_dateAdded: Scalars['String']['output'];
-  dumpstersApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  dumpstersApplications_dumpsterID: Scalars['Int']['output'];
-  dumpstersApplications_dumpsterName: Scalars['String']['output'];
-  dumpstersApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  dumpstersApplications_statusID: Scalars['Int']['output'];
-  dumpstersApplications_typeID: Scalars['Int']['output'];
-  dumpstersApplications_userID: Scalars['Int']['output'];
-  dumpstersApplications_userName: Scalars['String']['output'];
-};
-
-export type NewOrderType = {
-  __typename?: 'NewOrderType';
-  cardsBulkOrder_ID: Scalars['Int']['output'];
-  cardsBulkOrder_numOfCards: Scalars['Int']['output'];
-  cardsBulkOrder_orderDate: Scalars['String']['output'];
-  cardsBulkOrder_statusID: Scalars['Int']['output'];
-  cardsBulkOrder_userID: Scalars['Int']['output'];
-  user: UserInfoType;
-};
-
-export type NewUserInfoType = {
-  __typename?: 'NewUserInfoType';
-  personalDataApplications_ID: Scalars['Int']['output'];
-  personalDataApplications_dateAdded: Scalars['String']['output'];
-  personalDataApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  personalDataApplications_name: Scalars['String']['output'];
-  personalDataApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  personalDataApplications_statusID: Scalars['Int']['output'];
-  personalDataApplications_typeID: Scalars['Int']['output'];
-  personalDataApplications_userID: Scalars['Int']['output'];
+  users_login: string;
 };
 
 export type OfficialAddAddressInfoApplicationsVerifyMutationProps = {
-  addressApplications_ID: Scalars['Int']['input'];
-  isVerified: Scalars['Boolean']['input'];
-  reviewer: Scalars['Int']['input'];
-  user_ID: Scalars['Int']['input'];
+  addressApplications_ID: number;
+  isVerified: boolean;
+  reviewer: number;
+  user_ID: number;
 };
 
 export type OfficialAddDumpstersApplicationsVerifyMutationProps = {
-  card_ID: Scalars['Int']['input'];
-  dumpster_ID: Scalars['Int']['input'];
-  dumpstersApplications_ID: Scalars['Int']['input'];
-  isVerified: Scalars['Boolean']['input'];
-  reviewer: Scalars['Int']['input'];
+  card_ID: number;
+  dumpster_ID: number;
+  dumpstersApplications_ID: number;
+  isVerified: boolean;
+  reviewer: number;
 };
 
 export type OfficialAddressInfoAddMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
-  usersAddress_city: Scalars['String']['input'];
-  usersAddress_communityID: Scalars['Int']['input'];
-  usersAddress_houseNumber: Scalars['String']['input'];
-  usersAddress_postCode: Scalars['String']['input'];
-  usersAddress_street: Scalars['String']['input'];
-  usersAddress_typeID: Scalars['Int']['input'];
-  usersAddress_userID: Scalars['Int']['input'];
-};
-
-export type OfficialAddressInfoApplicationsMutation = {
-  __typename?: 'OfficialAddressInfoApplicationsMutation';
-  verifyAdd?: Maybe<MutationResponseType>;
-  verifyDelete?: Maybe<MutationResponseType>;
-  verifyEdit?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialAddressInfoApplicationsMutationVerifyAddArgs = {
-  props: OfficialAddAddressInfoApplicationsVerifyMutationProps;
-};
-
-
-export type OfficialAddressInfoApplicationsMutationVerifyDeleteArgs = {
-  props: OfficialDeleteAddressInfoApplicationsVerifyMutationProps;
-};
-
-
-export type OfficialAddressInfoApplicationsMutationVerifyEditArgs = {
-  props: OfficialEditAddressInfoApplicationsVerifyMutationProps;
+  usersAddress_apartamentNumber?: string | null | undefined;
+  usersAddress_city: string;
+  usersAddress_communityID: number;
+  usersAddress_houseNumber: string;
+  usersAddress_postCode: string;
+  usersAddress_street: string;
+  usersAddress_typeID: number;
+  usersAddress_userID: number;
 };
 
 export type OfficialAddressInfoDeleteMutationProps = {
-  usersAddress_ID: Scalars['Int']['input'];
-  usersAddress_userID: Scalars['Int']['input'];
+  usersAddress_ID: number;
+  usersAddress_userID: number;
 };
 
 export type OfficialAddressInfoEditMutationProps = {
-  usersAddress_ID: Scalars['Int']['input'];
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
-  usersAddress_city: Scalars['String']['input'];
-  usersAddress_communityID: Scalars['Int']['input'];
-  usersAddress_houseNumber: Scalars['String']['input'];
-  usersAddress_postCode: Scalars['String']['input'];
-  usersAddress_street: Scalars['String']['input'];
-  usersAddress_typeID: Scalars['Int']['input'];
-};
-
-export type OfficialAddressInfoMutation = {
-  __typename?: 'OfficialAddressInfoMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-  edit?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialAddressInfoMutationAddArgs = {
-  props: OfficialAddressInfoAddMutationProps;
-};
-
-
-export type OfficialAddressInfoMutationDeleteArgs = {
-  props: OfficialAddressInfoDeleteMutationProps;
-};
-
-
-export type OfficialAddressInfoMutationEditArgs = {
-  props: OfficialAddressInfoEditMutationProps;
-};
-
-export type OfficialApplicationsAddressInfoQuery = {
-  __typename?: 'OfficialApplicationsAddressInfoQuery';
-  get?: Maybe<Array<NewAddressType>>;
-};
-
-
-export type OfficialApplicationsAddressInfoQueryGetArgs = {
-  props?: InputMaybe<OfficialApplicationsAddressInfoQueryProps>;
+  usersAddress_ID: number;
+  usersAddress_apartamentNumber?: string | null | undefined;
+  usersAddress_city: string;
+  usersAddress_communityID: number;
+  usersAddress_houseNumber: string;
+  usersAddress_postCode: string;
+  usersAddress_street: string;
+  usersAddress_typeID: number;
 };
 
 export type OfficialApplicationsAddressInfoQueryProps = {
-  users_data?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type OfficialApplicationsArchiveQuery = {
-  __typename?: 'OfficialApplicationsArchiveQuery';
-  get: ApplicationArchiveType;
-};
-
-export type OfficialApplicationsCardsQuery = {
-  __typename?: 'OfficialApplicationsCardsQuery';
-  get?: Maybe<Array<NewCardType>>;
-};
-
-
-export type OfficialApplicationsCardsQueryGetArgs = {
-  props?: InputMaybe<OfficialApplicationsCardsQueryProps>;
+  users_data?: string | null | undefined;
 };
 
 export type OfficialApplicationsCardsQueryProps = {
-  users_data?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type OfficialApplicationsDumpstersQuery = {
-  __typename?: 'OfficialApplicationsDumpstersQuery';
-  get?: Maybe<Array<NewDumpsterApplicationType>>;
-};
-
-
-export type OfficialApplicationsDumpstersQueryGetArgs = {
-  props?: InputMaybe<OfficialApplicationsDumpstersQueryProps>;
+  users_data?: string | null | undefined;
 };
 
 export type OfficialApplicationsDumpstersQueryProps = {
-  users_data?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type OfficialApplicationsMutation = {
-  __typename?: 'OfficialApplicationsMutation';
-  addressInfo?: Maybe<OfficialAddressInfoApplicationsMutation>;
-  cards?: Maybe<OfficialCardsApplicationsMutation>;
-  dumpsters?: Maybe<OfficialDumpstersApplicationsMutation>;
-  newUser?: Maybe<OfficialNewUserApplicationMutation>;
-  userInfo?: Maybe<OfficialUserInfoApplicationsMutation>;
-};
-
-export type OfficialApplicationsNewUsersQuery = {
-  __typename?: 'OfficialApplicationsNewUsersQuery';
-  get?: Maybe<Array<UserInfoType>>;
-};
-
-
-export type OfficialApplicationsNewUsersQueryGetArgs = {
-  props?: InputMaybe<OfficialApplicationsNewUsersQueryProps>;
+  users_data?: string | null | undefined;
 };
 
 export type OfficialApplicationsNewUsersQueryProps = {
-  users_data?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type OfficialApplicationsQuery = {
-  __typename?: 'OfficialApplicationsQuery';
-  addressInfo?: Maybe<OfficialApplicationsAddressInfoQuery>;
-  archive?: Maybe<OfficialApplicationsArchiveQuery>;
-  cards?: Maybe<OfficialApplicationsCardsQuery>;
-  dumpsters?: Maybe<OfficialApplicationsDumpstersQuery>;
-  newUser?: Maybe<OfficialApplicationsNewUsersQuery>;
-  userInfo?: Maybe<OfficialApplicationsUserInfoQuery>;
-};
-
-export type OfficialApplicationsUserInfoQuery = {
-  __typename?: 'OfficialApplicationsUserInfoQuery';
-  get?: Maybe<Array<PersonalDataApplicationsType>>;
-};
-
-
-export type OfficialApplicationsUserInfoQueryGetArgs = {
-  props?: InputMaybe<OfficialApplicationsUserInfoQueryProps>;
+  users_data?: string | null | undefined;
 };
 
 export type OfficialApplicationsUserInfoQueryProps = {
-  users_data?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type OfficialApplicationsUserInfoType = {
-  __typename?: 'OfficialApplicationsUserInfoType';
-  addresses?: Maybe<Array<Maybe<UsersAddressType>>>;
-  users_ID: Scalars['Int']['output'];
-  /** PESEL/NIP */
-  users_identificationNumber: Scalars['String']['output'];
-  /** login/email */
-  users_login: Scalars['String']['output'];
-  users_name: Scalars['String']['output'];
-  users_phoneNumber?: Maybe<Scalars['String']['output']>;
-  /** ID statusu usera */
-  users_statusID: Scalars['Int']['output'];
+  users_data?: string | null | undefined;
 };
 
 export type OfficialBinGetQueryProps = {
-  dumpsterBin_ID: Scalars['Int']['input'];
-};
-
-export type OfficialBinsQuery = {
-  __typename?: 'OfficialBinsQuery';
-  get?: Maybe<DumpsterBinType>;
-};
-
-
-export type OfficialBinsQueryGetArgs = {
-  props: OfficialBinGetQueryProps;
+  dumpsterBin_ID: number;
 };
 
 export type OfficialCardsAddMutationProps = {
-  usersCards_number: Scalars['String']['input'];
-  usersCards_numberPIN?: InputMaybe<Scalars['String']['input']>;
+  usersCards_number: string;
+  usersCards_numberPIN?: string | null | undefined;
   /** id statusu karty */
-  usersCards_statusID: Scalars['Int']['input'];
-  usersCards_userID: Scalars['Int']['input'];
-};
-
-export type OfficialCardsApplicationsMutation = {
-  __typename?: 'OfficialCardsApplicationsMutation';
-  verify?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialCardsApplicationsMutationVerifyArgs = {
-  props: OfficialCardsApplicationsVerifyMutationProps;
+  usersCards_statusID: number;
+  usersCards_userID: number;
 };
 
 export type OfficialCardsApplicationsVerifyMutationProps = {
-  card_number?: InputMaybe<Scalars['String']['input']>;
-  cardsApplications_ID: Scalars['Int']['input'];
-  isVerified: Scalars['Boolean']['input'];
-  reviewer: Scalars['Int']['input'];
-  user_ID?: InputMaybe<Scalars['Int']['input']>;
-};
-
-export type OfficialCardsDeleteMutationProps = {
-  usersCards_ID: Scalars['Int']['input'];
+  card_number?: string | null | undefined;
+  cardsApplications_ID: number;
+  isVerified: boolean;
+  reviewer: number;
+  user_ID?: number | null | undefined;
 };
 
 export type OfficialCardsEditMutationProps = {
-  usersCards_ID: Scalars['Int']['input'];
-  usersCards_number: Scalars['String']['input'];
-  usersCards_numberPIN?: InputMaybe<Scalars['String']['input']>;
+  usersCards_ID: number;
+  usersCards_number: string;
+  usersCards_numberPIN?: string | null | undefined;
   /** id statusu karty */
-  usersCards_statusID: Scalars['Int']['input'];
-};
-
-export type OfficialCardsMutation = {
-  __typename?: 'OfficialCardsMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-  edit?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialCardsMutationAddArgs = {
-  props: OfficialCardsAddMutationProps;
-};
-
-
-export type OfficialCardsMutationDeleteArgs = {
-  props: OfficialCardsDeleteMutationProps;
-};
-
-
-export type OfficialCardsMutationEditArgs = {
-  props: OfficialCardsEditMutationProps;
-};
-
-export type OfficialCardsTypeWDumpstersType = {
-  __typename?: 'OfficialCardsTypeWDumpstersType';
-  dumpsters: Array<Maybe<DumpsterInfoType>>;
-  usersCards_ID: Scalars['Int']['output'];
-  usersCards_number: Scalars['String']['output'];
-  usersCards_numberPIN?: Maybe<Scalars['String']['output']>;
-  usersCards_rentedToUserID?: Maybe<Scalars['Int']['output']>;
-  /** id statusu karty */
-  usersCards_statusID: Scalars['Int']['output'];
-  usersCards_userID: Scalars['Int']['output'];
+  usersCards_statusID: number;
 };
 
 export type OfficialContractsAddMutationProps = {
-  dumpsterContract_communityID: Scalars['Int']['input'];
-  dumpsterContract_dateFrom: Scalars['String']['input'];
-  dumpsterContract_dateTo: Scalars['String']['input'];
-  dumpsterContract_dumpsterID: Scalars['Int']['input'];
-  dumpsterContract_number: Scalars['String']['input'];
-  dumpsterContract_statusID: Scalars['Int']['input'];
+  dumpsterContract_communityID: number;
+  dumpsterContract_dateFrom: string;
+  dumpsterContract_dateTo: string;
+  dumpsterContract_dumpsterID: number;
+  dumpsterContract_number: string;
+  dumpsterContract_statusID: number;
 };
 
 export type OfficialContractsArchivizeMutationProps = {
-  dumpsterContract_ID: Scalars['Int']['input'];
-};
-
-export type OfficialContractsDeleteMutationProps = {
-  dumpsterContract_ID: Scalars['Int']['input'];
+  dumpsterContract_ID: number;
 };
 
 export type OfficialContractsEditMutationProps = {
-  dumpsterContract_ID: Scalars['Int']['input'];
-  dumpsterContract_dateFrom: Scalars['String']['input'];
-  dumpsterContract_dateTo: Scalars['String']['input'];
-  dumpsterContract_dumpsterID: Scalars['Int']['input'];
-  dumpsterContract_statusID: Scalars['Int']['input'];
-};
-
-export type OfficialContractsMutation = {
-  __typename?: 'OfficialContractsMutation';
-  add?: Maybe<MutationResponseType>;
-  archivize?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-  edit?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialContractsMutationAddArgs = {
-  props: OfficialContractsAddMutationProps;
-};
-
-
-export type OfficialContractsMutationArchivizeArgs = {
-  props: OfficialContractsArchivizeMutationProps;
-};
-
-
-export type OfficialContractsMutationDeleteArgs = {
-  props: OfficialContractsDeleteMutationProps;
-};
-
-
-export type OfficialContractsMutationEditArgs = {
-  props: OfficialContractsEditMutationProps;
+  dumpsterContract_ID: number;
+  dumpsterContract_dateFrom: string;
+  dumpsterContract_dateTo: string;
+  dumpsterContract_dumpsterID: number;
+  dumpsterContract_statusID: number;
 };
 
 export type OfficialCreateUserAddMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
-  usersAddress_city: Scalars['String']['input'];
-  usersAddress_communityID: Scalars['Int']['input'];
-  usersAddress_houseNumber: Scalars['String']['input'];
-  usersAddress_postCode: Scalars['String']['input'];
-  usersAddress_street: Scalars['String']['input'];
-  users_identificationNumber: Scalars['String']['input'];
-  users_login: Scalars['String']['input'];
-  users_name: Scalars['String']['input'];
-  users_password: Scalars['String']['input'];
-  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type OfficialCreateUserMutation = {
-  __typename?: 'OfficialCreateUserMutation';
-  add: MutationResponseType;
-};
-
-
-export type OfficialCreateUserMutationAddArgs = {
-  props: OfficialCreateUserAddMutationProps;
+  usersAddress_apartamentNumber?: string | null | undefined;
+  usersAddress_city: string;
+  usersAddress_communityID: number;
+  usersAddress_houseNumber: string;
+  usersAddress_postCode: string;
+  usersAddress_street: string;
+  users_identificationNumber: string;
+  users_login: string;
+  users_name: string;
+  users_password: string;
+  users_phoneNumber?: string | null | undefined;
 };
 
 export type OfficialDeleteAddressInfoApplicationsVerifyMutationProps = {
-  addressApplications_ID: Scalars['Int']['input'];
-  isVerified: Scalars['Boolean']['input'];
-  reviewer: Scalars['Int']['input'];
-  userAddress_ID: Scalars['Int']['input'];
-};
-
-export type OfficialDeleteUserMutation = {
-  __typename?: 'OfficialDeleteUserMutation';
-  delete?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialDeleteUserMutationDeleteArgs = {
-  props: OfficialDeleteUserMutationProps;
+  addressApplications_ID: number;
+  isVerified: boolean;
+  reviewer: number;
+  userAddress_ID: number;
 };
 
 export type OfficialDeleteUserMutationProps = {
-  user_ID: Scalars['Int']['input'];
+  user_ID: number;
 };
 
 export type OfficialDumpstersAddMutationProps = {
-  card_ID: Scalars['Int']['input'];
-  dumpster_ID: Scalars['Int']['input'];
-};
-
-export type OfficialDumpstersApplicationsMutation = {
-  __typename?: 'OfficialDumpstersApplicationsMutation';
-  verifyAdd?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialDumpstersApplicationsMutationVerifyAddArgs = {
-  props: OfficialAddDumpstersApplicationsVerifyMutationProps;
+  card_ID: number;
+  dumpster_ID: number;
 };
 
 export type OfficialDumpstersDeleteMutationProps = {
-  card_ID: Scalars['Int']['input'];
-  dumpster_ID: Scalars['Int']['input'];
-};
-
-export type OfficialDumpstersMutation = {
-  __typename?: 'OfficialDumpstersMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialDumpstersMutationAddArgs = {
-  props: OfficialDumpstersAddMutationProps;
-};
-
-
-export type OfficialDumpstersMutationDeleteArgs = {
-  props: OfficialDumpstersDeleteMutationProps;
-};
-
-export type OfficialDumpstersQuery = {
-  __typename?: 'OfficialDumpstersQuery';
-  get?: Maybe<Array<DumpsterInfoType>>;
+  card_ID: number;
+  dumpster_ID: number;
 };
 
 export type OfficialEditAddressInfoApplicationsVerifyMutationProps = {
-  addressApplications_ID: Scalars['Int']['input'];
-  isVerified: Scalars['Boolean']['input'];
-  reviewer: Scalars['Int']['input'];
-  userAddress_ID: Scalars['Int']['input'];
+  addressApplications_ID: number;
+  isVerified: boolean;
+  reviewer: number;
+  userAddress_ID: number;
 };
 
 export type OfficialEditUserInfoApplicationsVerifyMutationProps = {
-  isVerified: Scalars['Boolean']['input'];
-  personalDataApplications_ID: Scalars['Int']['input'];
-  reviewer: Scalars['Int']['input'];
-  user_ID: Scalars['Int']['input'];
-};
-
-export type OfficialMutation = {
-  __typename?: 'OfficialMutation';
-  address?: Maybe<OfficialAddressInfoMutation>;
-  applications?: Maybe<OfficialApplicationsMutation>;
-  cards?: Maybe<OfficialCardsMutation>;
-  contracts?: Maybe<OfficialContractsMutation>;
-  createUser?: Maybe<OfficialCreateUserMutation>;
-  dumpsters?: Maybe<OfficialDumpstersMutation>;
-  info?: Maybe<OfficialUserInfoMutation>;
-  officials?: Maybe<SuperOfficialOfficialsMutation>;
-  rates?: Maybe<OfficialRatesMutation>;
-  userContracts?: Maybe<OfficialUserContractsMutation>;
-  users?: Maybe<OfficialDeleteUserMutation>;
-};
-
-export type OfficialNewUserApplicationMutation = {
-  __typename?: 'OfficialNewUserApplicationMutation';
-  verify?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialNewUserApplicationMutationVerifyArgs = {
-  props: OfficialNewUserApplicationVerifyMutationProps;
+  isVerified: boolean;
+  personalDataApplications_ID: number;
+  reviewer: number;
+  user_ID: number;
 };
 
 export type OfficialNewUserApplicationVerifyMutationProps = {
-  isVerified: Scalars['Boolean']['input'];
-  userID: Scalars['Int']['input'];
-};
-
-export type OfficialQuery = {
-  __typename?: 'OfficialQuery';
-  applications?: Maybe<OfficialApplicationsQuery>;
-  bins?: Maybe<OfficialBinsQuery>;
-  dumpsters?: Maybe<OfficialDumpstersQuery>;
-  officials?: Maybe<SuperOfficialOfficialsQuery>;
-  user?: Maybe<OfficialSelectedUserDataQuery>;
-  users?: Maybe<OfficialUserInfoQuery>;
+  isVerified: boolean;
+  userID: number;
 };
 
 export type OfficialRatesAddMutationProps = {
-  rate_dumpsterContractID: Scalars['Int']['input'];
-  rate_typeID: Scalars['Int']['input'];
-  rate_value: Scalars['Float']['input'];
+  rate_dumpsterContractID: number;
+  rate_typeID: number;
+  rate_value: number;
 };
 
 export type OfficialRatesDeleteMutationProps = {
-  rate_ID: Scalars['Int']['input'];
+  rate_ID: number;
 };
 
 export type OfficialRatesEditMutationProps = {
-  rate_ID: Scalars['Int']['input'];
-  rate_typeID: Scalars['Int']['input'];
-  rate_value: Scalars['Float']['input'];
-};
-
-export type OfficialRatesMutation = {
-  __typename?: 'OfficialRatesMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-  edit?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialRatesMutationAddArgs = {
-  props: OfficialRatesAddMutationProps;
-};
-
-
-export type OfficialRatesMutationDeleteArgs = {
-  props: OfficialRatesDeleteMutationProps;
-};
-
-
-export type OfficialRatesMutationEditArgs = {
-  props: OfficialRatesEditMutationProps;
+  rate_ID: number;
+  rate_typeID: number;
+  rate_value: number;
 };
 
 export type OfficialSelectedUserDataGetQueryProps = {
-  users_ID: Scalars['Int']['input'];
-};
-
-export type OfficialSelectedUserDataGetQueryResult = {
-  __typename?: 'OfficialSelectedUserDataGetQueryResult';
-  result: OfficialSelectedUserDataType;
-};
-
-
-export type OfficialSelectedUserDataGetQueryResultResultArgs = {
-  props?: InputMaybe<OfficialSelectedUserDataGetQueryProps>;
-};
-
-export type OfficialSelectedUserDataQuery = {
-  __typename?: 'OfficialSelectedUserDataQuery';
-  get?: Maybe<OfficialSelectedUserDataGetQueryResult>;
-};
-
-
-export type OfficialSelectedUserDataQueryGetArgs = {
-  props?: InputMaybe<OfficialSelectedUserDataGetQueryProps>;
-};
-
-export type OfficialSelectedUserDataType = {
-  __typename?: 'OfficialSelectedUserDataType';
-  addressInfo: Array<Maybe<UsersAddressType>>;
-  basicInfo: OfficialUserSearchType;
-  cards: Array<Maybe<OfficialCardsTypeWDumpstersType>>;
-  contracts?: Maybe<UserContractType>;
-  dumpsters: Array<Maybe<DumpsterInfoType>>;
-  userType: Scalars['Int']['output'];
+  users_ID: number;
 };
 
 export type OfficialUserContractsAddMutationProps = {
-  usersContract_communityID: Scalars['Int']['input'];
-  usersContract_dateFrom: Scalars['String']['input'];
-  usersContract_dateTo: Scalars['String']['input'];
-  usersContract_number: Scalars['String']['input'];
-  usersContract_rateBio: Scalars['Float']['input'];
-  usersContract_rateGlass: Scalars['Float']['input'];
-  usersContract_rateMixed: Scalars['Float']['input'];
-  usersContract_ratePaper: Scalars['Float']['input'];
-  usersContract_ratePlastic: Scalars['Float']['input'];
-  usersContract_statusID: Scalars['Int']['input'];
-  usersContract_userID: Scalars['Int']['input'];
+  usersContract_communityID: number;
+  usersContract_dateFrom: string;
+  usersContract_dateTo: string;
+  usersContract_number: string;
+  usersContract_rateBio: number;
+  usersContract_rateGlass: number;
+  usersContract_rateMixed: number;
+  usersContract_ratePaper: number;
+  usersContract_ratePlastic: number;
+  usersContract_statusID: number;
+  usersContract_userID: number;
 };
 
 export type OfficialUserContractsArchivizeMutationProps = {
-  usersContract_ID: Scalars['Int']['input'];
+  usersContract_ID: number;
 };
 
 export type OfficialUserContractsEditMutationProps = {
-  usersContract_ID: Scalars['Int']['input'];
-  usersContract_dateFrom: Scalars['String']['input'];
-  usersContract_dateTo: Scalars['String']['input'];
-  usersContract_number: Scalars['String']['input'];
-  usersContract_rateBio: Scalars['Float']['input'];
-  usersContract_rateGlass: Scalars['Float']['input'];
-  usersContract_rateMixed: Scalars['Float']['input'];
-  usersContract_ratePaper: Scalars['Float']['input'];
-  usersContract_ratePlastic: Scalars['Float']['input'];
-  usersContract_statusID: Scalars['Int']['input'];
-};
-
-export type OfficialUserContractsMutation = {
-  __typename?: 'OfficialUserContractsMutation';
-  add?: Maybe<MutationResponseType>;
-  archivize?: Maybe<MutationResponseType>;
-  edit?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialUserContractsMutationAddArgs = {
-  props: OfficialUserContractsAddMutationProps;
-};
-
-
-export type OfficialUserContractsMutationArchivizeArgs = {
-  props: OfficialUserContractsArchivizeMutationProps;
-};
-
-
-export type OfficialUserContractsMutationEditArgs = {
-  props: OfficialUserContractsEditMutationProps;
-};
-
-export type OfficialUserInfoApplicationsMutation = {
-  __typename?: 'OfficialUserInfoApplicationsMutation';
-  verifyEdit?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialUserInfoApplicationsMutationVerifyEditArgs = {
-  props: OfficialEditUserInfoApplicationsVerifyMutationProps;
+  usersContract_ID: number;
+  usersContract_dateFrom: string;
+  usersContract_dateTo: string;
+  usersContract_number: string;
+  usersContract_rateBio: number;
+  usersContract_rateGlass: number;
+  usersContract_rateMixed: number;
+  usersContract_ratePaper: number;
+  usersContract_ratePlastic: number;
+  usersContract_statusID: number;
 };
 
 export type OfficialUserInfoEditMutationProps = {
-  newPassword?: InputMaybe<Scalars['String']['input']>;
-  oldPassword?: InputMaybe<Scalars['String']['input']>;
-  users_ID: Scalars['Int']['input'];
-  users_identificationNumber: Scalars['String']['input'];
-  users_login: Scalars['String']['input'];
-  users_name: Scalars['String']['input'];
-  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
-  users_statusID: Scalars['Int']['input'];
+  newPassword?: string | null | undefined;
+  oldPassword?: string | null | undefined;
+  users_ID: number;
+  users_identificationNumber: string;
+  users_login: string;
+  users_name: string;
+  users_phoneNumber?: string | null | undefined;
+  users_statusID: number;
 };
 
 export type OfficialUserInfoGetQueryProps = {
-  limit?: InputMaybe<Scalars['Int']['input']>;
-  offset?: InputMaybe<Scalars['Int']['input']>;
-  users_name?: InputMaybe<Scalars['String']['input']>;
+  limit?: number | null | undefined;
+  offset?: number | null | undefined;
+  users_name?: string | null | undefined;
 };
 
-export type OfficialUserInfoGetQueryResult = {
-  __typename?: 'OfficialUserInfoGetQueryResult';
-  result?: Maybe<Array<OfficialUserSearchType>>;
-};
-
-
-export type OfficialUserInfoGetQueryResultResultArgs = {
-  props?: InputMaybe<OfficialUserInfoGetQueryProps>;
-};
-
-export type OfficialUserInfoMutation = {
-  __typename?: 'OfficialUserInfoMutation';
-  edit?: Maybe<MutationResponseType>;
-};
-
-
-export type OfficialUserInfoMutationEditArgs = {
-  props: OfficialUserInfoEditMutationProps;
-};
-
-export type OfficialUserInfoQuery = {
-  __typename?: 'OfficialUserInfoQuery';
-  get?: Maybe<OfficialUserInfoGetQueryResult>;
-};
-
-
-export type OfficialUserInfoQueryGetArgs = {
-  props?: InputMaybe<OfficialUserInfoGetQueryProps>;
-};
-
-export type OfficialUserSearchType = {
-  __typename?: 'OfficialUserSearchType';
-  users_ID: Scalars['Int']['output'];
-  users_PINnumber?: Maybe<Scalars['String']['output']>;
-  users_identificationNumber: Scalars['String']['output'];
-  users_login: Scalars['String']['output'];
-  users_name: Scalars['String']['output'];
-  users_phoneNumber?: Maybe<Scalars['String']['output']>;
-  users_statusID: Scalars['Int']['output'];
-};
-
-export type PersonalDataApplicationArchiveType = {
-  __typename?: 'PersonalDataApplicationArchiveType';
-  personalDataApplications_ID: Scalars['Int']['output'];
-  personalDataApplications_dateAdded: Scalars['String']['output'];
-  personalDataApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  personalDataApplications_name: Scalars['String']['output'];
-  personalDataApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  personalDataApplications_statusID: Scalars['Int']['output'];
-  personalDataApplications_typeID: Scalars['Int']['output'];
-  personalDataApplications_userID: Scalars['Int']['output'];
-  personalDataApplications_userIdentificationNumber: Scalars['String']['output'];
-  personalDataApplications_userLogin: Scalars['String']['output'];
-  personalDataApplications_userName: Scalars['String']['output'];
-};
-
-export type PersonalDataApplicationsType = {
-  __typename?: 'PersonalDataApplicationsType';
-  personalDataApplications_ID: Scalars['Int']['output'];
-  personalDataApplications_dateAdded: Scalars['String']['output'];
-  personalDataApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  personalDataApplications_name: Scalars['String']['output'];
-  personalDataApplications_oldName: Scalars['String']['output'];
-  personalDataApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
-  personalDataApplications_statusID: Scalars['Int']['output'];
-  personalDataApplications_typeID: Scalars['Int']['output'];
-  personalDataApplications_userID: Scalars['Int']['output'];
-};
-
-export type Query = {
-  __typename?: 'Query';
-  admin?: Maybe<AdminQuery>;
-  common?: Maybe<CommonQuery>;
-  company?: Maybe<CompanyQuery>;
-  official?: Maybe<OfficialQuery>;
-  territorialDivision?: Maybe<TerritorialDivisionQuery>;
-  user?: Maybe<UserQuery>;
-};
-
-export type RateInfoType = {
-  __typename?: 'RateInfoType';
-  rate_ID: Scalars['Int']['output'];
-  rate_dumpsterContractID?: Maybe<Scalars['Int']['output']>;
-  rate_statusID: Scalars['Int']['output'];
-  rate_typeID: Scalars['Int']['output'];
-  rate_userContractID?: Maybe<Scalars['Int']['output']>;
-  rate_value: Scalars['Float']['output'];
-};
-
-export type RateLogsType = {
-  __typename?: 'RateLogsType';
-  rateLogs_ID: Scalars['Int']['output'];
-  rateLogs_changeDate: Scalars['String']['output'];
-  /** Identyfikator użytkownika, który zmienia */
-  rateLogs_changeIDUser: Scalars['Int']['output'];
-  rateLogs_changeSQL: Scalars['String']['output'];
-  /** Identyfikator stawki, której dane są zmieniane */
-  rateLogs_rateID: Scalars['Int']['output'];
-};
-
-export type RateType = {
-  __typename?: 'RateType';
-  bio?: Maybe<Scalars['Float']['output']>;
-  glass?: Maybe<Scalars['Float']['output']>;
-  mixed?: Maybe<Scalars['Float']['output']>;
-  paper?: Maybe<Scalars['Float']['output']>;
-  plastic?: Maybe<Scalars['Float']['output']>;
-};
-
-export enum StatusEnum {
-  Blocked = 'Blocked',
-  Error = 'Error',
-  Success = 'Success',
-  WaitingForApproval = 'WaitingForApproval'
-}
+export type StatusEnum =
+  | 'Blocked'
+  | 'Error'
+  | 'Success'
+  | 'WaitingForApproval';
 
 export type SuperOfficialNewOfficialAddMutationProps = {
-  users_identificationNumber: Scalars['String']['input'];
-  users_login: Scalars['String']['input'];
-  users_name: Scalars['String']['input'];
-  users_password: Scalars['String']['input'];
-  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
+  users_identificationNumber: string;
+  users_login: string;
+  users_name: string;
+  users_password: string;
+  users_phoneNumber?: string | null | undefined;
 };
 
 export type SuperOfficialOfficialDeleteMutationProps = {
-  users_ID: Scalars['Int']['input'];
+  users_ID: number;
 };
 
 export type SuperOfficialOfficialEditMutationProps = {
-  users_ID: Scalars['Int']['input'];
-  users_confirmPassword?: InputMaybe<Scalars['String']['input']>;
-  users_identificationNumber: Scalars['String']['input'];
-  users_login: Scalars['String']['input'];
-  users_name: Scalars['String']['input'];
-  users_password?: InputMaybe<Scalars['String']['input']>;
-  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
+  users_ID: number;
+  users_confirmPassword?: string | null | undefined;
+  users_identificationNumber: string;
+  users_login: string;
+  users_name: string;
+  users_password?: string | null | undefined;
+  users_phoneNumber?: string | null | undefined;
 };
 
 export type SuperOfficialOfficialRestoreMutationProps = {
-  users_ID: Scalars['Int']['input'];
-};
-
-export type SuperOfficialOfficialsMutation = {
-  __typename?: 'SuperOfficialOfficialsMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-  edit?: Maybe<MutationResponseType>;
-  restore?: Maybe<MutationResponseType>;
-};
-
-
-export type SuperOfficialOfficialsMutationAddArgs = {
-  props: SuperOfficialNewOfficialAddMutationProps;
-};
-
-
-export type SuperOfficialOfficialsMutationDeleteArgs = {
-  props: SuperOfficialOfficialDeleteMutationProps;
-};
-
-
-export type SuperOfficialOfficialsMutationEditArgs = {
-  props: SuperOfficialOfficialEditMutationProps;
-};
-
-
-export type SuperOfficialOfficialsMutationRestoreArgs = {
-  props: SuperOfficialOfficialRestoreMutationProps;
-};
-
-export type SuperOfficialOfficialsQuery = {
-  __typename?: 'SuperOfficialOfficialsQuery';
-  get?: Maybe<Array<Maybe<UserInfoType>>>;
+  users_ID: number;
 };
 
 export type TerritorialCommunitiesGetQueryProps = {
-  municipality_ID: Scalars['Int']['input'];
-};
-
-export type TerritorialCommunitiesQuery = {
-  __typename?: 'TerritorialCommunitiesQuery';
-  get?: Maybe<Array<CommunityInfoType>>;
-};
-
-
-export type TerritorialCommunitiesQueryGetArgs = {
-  props?: InputMaybe<TerritorialCommunitiesGetQueryProps>;
-};
-
-export type TerritorialDivisionFullDataType = {
-  __typename?: 'TerritorialDivisionFullDataType';
-  community: CommunityInfoType;
-  municipality: MunicipalityInfoType;
-  voivodeship: VoivodeshipInfoType;
-};
-
-export type TerritorialDivisionQuery = {
-  __typename?: 'TerritorialDivisionQuery';
-  communities?: Maybe<TerritorialCommunitiesQuery>;
-  fullData?: Maybe<TerritorialFullDataQuery>;
-  municipalities?: Maybe<TerritorialMunicipalitiesQuery>;
-  voivodeships?: Maybe<TerritorialVoivodeshipsQuery>;
+  municipality_ID: number;
 };
 
 export type TerritorialFullDataGetQueryProps = {
-  community_ID: Scalars['Int']['input'];
-};
-
-export type TerritorialFullDataQuery = {
-  __typename?: 'TerritorialFullDataQuery';
-  get: TerritorialDivisionFullDataType;
-};
-
-
-export type TerritorialFullDataQueryGetArgs = {
-  props?: InputMaybe<TerritorialFullDataGetQueryProps>;
+  community_ID: number;
 };
 
 export type TerritorialMunicipalitiesGetQueryProps = {
-  voivodeship_ID: Scalars['Int']['input'];
-};
-
-export type TerritorialMunicipalitiesQuery = {
-  __typename?: 'TerritorialMunicipalitiesQuery';
-  get?: Maybe<Array<MunicipalityInfoType>>;
-};
-
-
-export type TerritorialMunicipalitiesQueryGetArgs = {
-  props?: InputMaybe<TerritorialMunicipalitiesGetQueryProps>;
-};
-
-export type TerritorialVoivodeshipsQuery = {
-  __typename?: 'TerritorialVoivodeshipsQuery';
-  get?: Maybe<Array<VoivodeshipInfoType>>;
+  voivodeship_ID: number;
 };
 
 export type UserAddressInfoAddMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
-  usersAddress_city: Scalars['String']['input'];
-  usersAddress_communityID: Scalars['Int']['input'];
-  usersAddress_houseNumber: Scalars['String']['input'];
-  usersAddress_postCode: Scalars['String']['input'];
-  usersAddress_street: Scalars['String']['input'];
-  usersAddress_typeID: Scalars['Int']['input'];
-  usersAddress_userID: Scalars['Int']['input'];
+  usersAddress_apartamentNumber?: string | null | undefined;
+  usersAddress_city: string;
+  usersAddress_communityID: number;
+  usersAddress_houseNumber: string;
+  usersAddress_postCode: string;
+  usersAddress_street: string;
+  usersAddress_typeID: number;
+  usersAddress_userID: number;
 };
 
 export type UserAddressInfoDeleteMutationProps = {
-  usersAddress_addressID: Scalars['Int']['input'];
-  usersAddress_userID: Scalars['Int']['input'];
+  usersAddress_addressID: number;
+  usersAddress_userID: number;
 };
 
 export type UserAddressInfoEditMutationProps = {
-  usersAddress_addressID?: InputMaybe<Scalars['Int']['input']>;
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
-  usersAddress_city: Scalars['String']['input'];
-  usersAddress_communityID: Scalars['Int']['input'];
-  usersAddress_houseNumber: Scalars['String']['input'];
-  usersAddress_postCode: Scalars['String']['input'];
-  usersAddress_street: Scalars['String']['input'];
-  usersAddress_typeID: Scalars['Int']['input'];
-  usersAddress_userID: Scalars['Int']['input'];
-};
-
-export type UserAddressInfoMutation = {
-  __typename?: 'UserAddressInfoMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-  edit?: Maybe<MutationResponseType>;
-};
-
-
-export type UserAddressInfoMutationAddArgs = {
-  props: UserAddressInfoAddMutationProps;
-};
-
-
-export type UserAddressInfoMutationDeleteArgs = {
-  props: UserAddressInfoDeleteMutationProps;
-};
-
-
-export type UserAddressInfoMutationEditArgs = {
-  props: UserAddressInfoEditMutationProps;
-};
-
-export type UserAddressInfoQuery = {
-  __typename?: 'UserAddressInfoQuery';
-  get?: Maybe<Array<UsersAddressType>>;
+  usersAddress_addressID?: number | null | undefined;
+  usersAddress_apartamentNumber?: string | null | undefined;
+  usersAddress_city: string;
+  usersAddress_communityID: number;
+  usersAddress_houseNumber: string;
+  usersAddress_postCode: string;
+  usersAddress_street: string;
+  usersAddress_typeID: number;
+  usersAddress_userID: number;
 };
 
 export type UserApplicationCancelMutationProps = {
-  applicationCategory: Scalars['String']['input'];
-  application_ID: Scalars['Int']['input'];
-};
-
-export type UserApplicationCardType = {
-  __typename?: 'UserApplicationCardType';
-  cardsApplications_ID: Scalars['Int']['output'];
-  cardsApplications_dateAdded: Scalars['String']['output'];
-  cardsApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
-  cardsApplications_statusID: Scalars['Int']['output'];
-  cardsApplications_typeID: Scalars['Int']['output'];
-  cardsApplications_userID: Scalars['Int']['output'];
-};
-
-export type UserApplicationsMutation = {
-  __typename?: 'UserApplicationsMutation';
-  cancel?: Maybe<MutationResponseType>;
-};
-
-
-export type UserApplicationsMutationCancelArgs = {
-  props: UserApplicationCancelMutationProps;
-};
-
-export type UserApplicationsQuery = {
-  __typename?: 'UserApplicationsQuery';
-  get?: Maybe<UserApplicationsType>;
-};
-
-export type UserApplicationsType = {
-  __typename?: 'UserApplicationsType';
-  address: Array<ApplicationAddressType>;
-  cards: Array<UserApplicationCardType>;
-  dumpsters: Array<NewDumpsterApplicationType>;
-  personalData: Array<NewUserInfoType>;
-};
-
-export type UserCardQuery = {
-  __typename?: 'UserCardQuery';
-  cardsAndDumpsters?: Maybe<Array<CardsWithMatchingDumpstersType>>;
-  get?: Maybe<Array<UsersCardsType>>;
+  applicationCategory: string;
+  application_ID: number;
 };
 
 export type UserCardsAddMutationProps = {
-  dumpstersIDs: Array<Scalars['Int']['input']>;
-  usersCards_numberPIN?: InputMaybe<Scalars['Int']['input']>;
-  usersCards_userID: Scalars['Int']['input'];
+  dumpstersIDs: Array<number>;
+  usersCards_numberPIN?: number | null | undefined;
+  usersCards_userID: number;
 };
 
 export type UserCardsDeleteMutationProps = {
-  usersCards_ID: Scalars['Int']['input'];
-};
-
-export type UserCardsMutation = {
-  __typename?: 'UserCardsMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-};
-
-
-export type UserCardsMutationAddArgs = {
-  props: UserCardsAddMutationProps;
-};
-
-
-export type UserCardsMutationDeleteArgs = {
-  props: UserCardsDeleteMutationProps;
-};
-
-export type UserChangerType = {
-  __typename?: 'UserChangerType';
-  userChanger_ID: Scalars['Int']['output'];
-  /** ID usera dokonujuącego zmiany */
-  userChanger_userID: Scalars['Int']['output'];
-  usersLogs?: Maybe<Array<UsersLogsType>>;
-};
-
-export type UserContractDumpsterType = {
-  __typename?: 'UserContractDumpsterType';
-  /** ID of the contract */
-  dumpsterContract_ID: Scalars['Int']['output'];
-  dumpsterContract_communityID: Scalars['Int']['output'];
-  dumpsterContract_dateFrom: Scalars['String']['output'];
-  dumpsterContract_dateTo: Scalars['String']['output'];
-  dumpsterContract_dumpsterID: Scalars['Int']['output'];
-  /** Contract number */
-  dumpsterContract_number: Scalars['String']['output'];
-  dumpsterContract_statusID: Scalars['Int']['output'];
-  rates?: Maybe<RateType>;
-};
-
-export type UserContractMainType = {
-  __typename?: 'UserContractMainType';
-  rates?: Maybe<RateType>;
-  usersContract_ID: Scalars['Int']['output'];
-  usersContract_communityID: Scalars['Int']['output'];
-  usersContract_dateFrom: Scalars['String']['output'];
-  usersContract_dateTo: Scalars['String']['output'];
-  usersContract_number: Scalars['String']['output'];
-  usersContract_statusID: Scalars['Int']['output'];
-  usersContract_userID: Scalars['Int']['output'];
-};
-
-export type UserContractQuery = {
-  __typename?: 'UserContractQuery';
-  get: UserContractType;
-};
-
-export type UserContractType = {
-  __typename?: 'UserContractType';
-  housingAssociationContracts?: Maybe<Array<UserContractDumpsterType>>;
-  userContracts?: Maybe<Array<UserContractMainType>>;
-};
-
-export type UserDumpsterQuery = {
-  __typename?: 'UserDumpsterQuery';
-  get?: Maybe<Array<DumpsterInfoType>>;
+  usersCards_ID: number;
 };
 
 export type UserDumpstersAddMutationProps = {
-  card_ID: Scalars['Int']['input'];
-  dumpster_ID: Scalars['Int']['input'];
-  user_ID: Scalars['Int']['input'];
+  card_ID: number;
+  dumpster_ID: number;
+  user_ID: number;
 };
 
 export type UserDumpstersDeleteMutationProps = {
-  card_ID: Scalars['Int']['input'];
-  dumpster_ID: Scalars['Int']['input'];
-};
-
-export type UserDumpstersMutation = {
-  __typename?: 'UserDumpstersMutation';
-  add?: Maybe<MutationResponseType>;
-  delete?: Maybe<MutationResponseType>;
-};
-
-
-export type UserDumpstersMutationAddArgs = {
-  props: UserDumpstersAddMutationProps;
-};
-
-
-export type UserDumpstersMutationDeleteArgs = {
-  props: UserDumpstersDeleteMutationProps;
+  card_ID: number;
+  dumpster_ID: number;
 };
 
 export type UserGarbageGetQueryProps = {
-  garbage_endDate: Scalars['String']['input'];
-  garbage_startDate: Scalars['String']['input'];
-};
-
-export type UserGarbageGetQueryResult = {
-  __typename?: 'UserGarbageGetQueryResult';
-  result: UserGarbageSummaryQuery;
-};
-
-
-export type UserGarbageGetQueryResultResultArgs = {
-  props: UserGarbageGetQueryProps;
-};
-
-export type UserGarbageQuery = {
-  __typename?: 'UserGarbageQuery';
-  get?: Maybe<UserGarbageGetQueryResult>;
-};
-
-
-export type UserGarbageQueryGetArgs = {
-  props?: InputMaybe<UserGarbageGetQueryProps>;
-};
-
-export type UserGarbageSummaryQuery = {
-  __typename?: 'UserGarbageSummaryQuery';
-  lineChart: Array<GarbageLineChartType>;
-  pieChart: GarbagePieChartType;
+  garbage_endDate: string;
+  garbage_startDate: string;
 };
 
 export type UserIdProps = {
-  user_ID: Scalars['Int']['input'];
-  user_inputToken: Scalars['String']['input'];
+  user_ID: number;
+  user_inputToken: string;
 };
 
 export type UserInfoContactsMutationProps = {
-  users_login: Scalars['String']['input'];
-  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
-};
-
-export type UserInfoMutation = {
-  __typename?: 'UserInfoMutation';
-  contacts: MutationResponseType;
-  password: MutationResponseType;
-  pin: MutationResponseType;
-  profile: MutationResponseType;
-};
-
-
-export type UserInfoMutationContactsArgs = {
-  props: UserInfoContactsMutationProps;
-};
-
-
-export type UserInfoMutationPasswordArgs = {
-  props: UserInfoPasswordMutationProps;
-};
-
-
-export type UserInfoMutationPinArgs = {
-  props: UserInfoPinMutationProps;
-};
-
-
-export type UserInfoMutationProfileArgs = {
-  props: UserInfoProfileMutationProps;
+  users_login: string;
+  users_phoneNumber?: string | null | undefined;
 };
 
 export type UserInfoPinMutationProps = {
-  new: Scalars['String']['input'];
+  new: string;
 };
 
 export type UserInfoPasswordMutationProps = {
-  new: Scalars['String']['input'];
-  old: Scalars['String']['input'];
+  new: string;
+  old: string;
 };
 
 export type UserInfoProfileMutationProps = {
-  name: Scalars['String']['input'];
-  user_ID: Scalars['Int']['input'];
-};
-
-export type UserInfoQuery = {
-  __typename?: 'UserInfoQuery';
-  get?: Maybe<OfficialSelectedUserDataType>;
-  verification?: Maybe<Scalars['Int']['output']>;
-};
-
-export type UserInfoType = {
-  __typename?: 'UserInfoType';
-  addresses: Array<UsersAddressType>;
-  users_ID: Scalars['Int']['output'];
-  /** PESEL/NIP */
-  users_identificationNumber: Scalars['String']['output'];
-  /** login/email */
-  users_login: Scalars['String']['output'];
-  users_name: Scalars['String']['output'];
-  users_phoneNumber?: Maybe<Scalars['String']['output']>;
-  /** ID statusu usera */
-  users_statusID: Scalars['Int']['output'];
-  /** typ (np. urzędnik) */
-  users_typeID: Scalars['Int']['output'];
-};
-
-export type UserMutation = {
-  __typename?: 'UserMutation';
-  addressInfo?: Maybe<UserAddressInfoMutation>;
-  applications?: Maybe<UserApplicationsMutation>;
-  cards?: Maybe<UserCardsMutation>;
-  dumpsters?: Maybe<UserDumpstersMutation>;
-  info?: Maybe<UserInfoMutation>;
-  passwordRecovery?: Maybe<UserRecoveryMutation>;
-};
-
-export type UserQuery = {
-  __typename?: 'UserQuery';
-  addressInfo?: Maybe<UserAddressInfoQuery>;
-  applications?: Maybe<UserApplicationsQuery>;
-  card?: Maybe<UserCardQuery>;
-  contract?: Maybe<UserContractQuery>;
-  dumpster?: Maybe<UserDumpsterQuery>;
-  garbage?: Maybe<UserGarbageQuery>;
-  info?: Maybe<UserInfoQuery>;
-  passwordRecovery?: Maybe<UserRecoveryQuery>;
-};
-
-export type UserReceiverType = {
-  __typename?: 'UserReceiverType';
-  userReceiver_ID: Scalars['Int']['output'];
-  /** ID usera, którego dotyczą zmiany */
-  userReceiver_userID: Scalars['Int']['output'];
-  usersLogs?: Maybe<Array<UsersLogsType>>;
-};
-
-export type UserRecoveryMutation = {
-  __typename?: 'UserRecoveryMutation';
-  get?: Maybe<Scalars['Int']['output']>;
-  resetPassword: MutationResponseType;
-};
-
-
-export type UserRecoveryMutationGetArgs = {
-  props?: InputMaybe<IsUserExistProps>;
-};
-
-
-export type UserRecoveryMutationResetPasswordArgs = {
-  props: ChangePasswordMutationProps;
-};
-
-export type UserRecoveryQuery = {
-  __typename?: 'UserRecoveryQuery';
-  compare?: Maybe<Scalars['Boolean']['output']>;
-};
-
-
-export type UserRecoveryQueryCompareArgs = {
-  props: UserIdProps;
-};
-
-export type UsersAddressType = {
-  __typename?: 'UsersAddressType';
-  usersAddress_ID: Scalars['Int']['output'];
-  usersAddress_apartamentNumber?: Maybe<Scalars['String']['output']>;
-  usersAddress_city: Scalars['String']['output'];
-  /** id gminy */
-  usersAddress_communityID: Scalars['Int']['output'];
-  usersAddress_houseNumber: Scalars['String']['output'];
-  usersAddress_postCode: Scalars['String']['output'];
-  usersAddress_statusID: Scalars['Int']['output'];
-  usersAddress_street: Scalars['String']['output'];
-  /** id typu adesu (korespondecyjny, zamieszkania, zameldowania) */
-  usersAddress_typeID: Scalars['Int']['output'];
-  /** id usera */
-  usersAddress_userID: Scalars['Int']['output'];
-};
-
-export type UsersCardsType = {
-  __typename?: 'UsersCardsType';
-  usersCards_ID: Scalars['Int']['output'];
-  usersCards_number: Scalars['String']['output'];
-  usersCards_numberPIN?: Maybe<Scalars['String']['output']>;
-  usersCards_rentedToUserID?: Maybe<Scalars['Int']['output']>;
-  /** id statusu karty */
-  usersCards_statusID: Scalars['Int']['output'];
-  usersCards_userID: Scalars['Int']['output'];
-};
-
-export type UsersLogsType = {
-  __typename?: 'UsersLogsType';
-  usersLogs_ID: Scalars['Int']['output'];
-  usersLogs_changeDate: Scalars['String']['output'];
-  usersLogs_changeSQL: Scalars['String']['output'];
-  /** ID usera dokonujuącego zmiany */
-  usersLogs_userChangeID: Scalars['Int']['output'];
-  /** ID usera, który jest zmieniany */
-  usersLogs_userReceiverID: Scalars['Int']['output'];
-};
-
-export type VerificationInfoType = {
-  __typename?: 'VerificationInfoType';
-  by: Scalars['String']['output'];
-  date: Scalars['String']['output'];
-};
-
-export type VoivodeshipInfoType = {
-  __typename?: 'VoivodeshipInfoType';
-  voivodeship_ID: Scalars['Int']['output'];
-  voivodeship_description?: Maybe<Scalars['String']['output']>;
-  voivodeship_name: Scalars['String']['output'];
+  name: string;
+  user_ID: number;
 };
 
 export type CurrentUserQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CurrentUserQuery = { __typename?: 'Query', user?: { __typename?: 'UserQuery', info?: { __typename?: 'UserInfoQuery', get?: { __typename?: 'OfficialSelectedUserDataType', userType: number, basicInfo: { __typename?: 'OfficialUserSearchType', users_ID: number, users_statusID: number, users_name: string, users_identificationNumber: string, users_login: string, users_phoneNumber?: string | null }, addressInfo: Array<{ __typename?: 'UsersAddressType', usersAddress_communityID: number, usersAddress_typeID: number, usersAddress_ID: number, usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber?: string | null, usersAddress_postCode: string, usersAddress_city: string } | null>, cards: Array<{ __typename?: 'OfficialCardsTypeWDumpstersType', usersCards_ID: number, usersCards_number: string } | null>, dumpsters: Array<{ __typename?: 'DumpsterInfoType', dumpster_ID: number, dumpster_name: string } | null> } | null } | null } | null };
+export type CurrentUserQuery = { user: { info: { get: { userType: number, basicInfo: { users_ID: number, users_statusID: number, users_name: string, users_identificationNumber: string, users_login: string, users_phoneNumber: string | null }, addressInfo: Array<{ usersAddress_communityID: number, usersAddress_typeID: number, usersAddress_ID: number, usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber: string | null, usersAddress_postCode: string, usersAddress_city: string } | null>, cards: Array<{ usersCards_ID: number, usersCards_number: string } | null>, dumpsters: Array<{ dumpster_ID: number, dumpster_name: string } | null> } | null } | null } | null };
 
 export type AdminCardsOrdersGetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AdminCardsOrdersGetQuery = { __typename?: 'Query', admin?: { __typename?: 'AdminQuery', cardsOrders?: { __typename?: 'AdminCardsOrdersQuery', get?: Array<{ __typename?: 'AdminNewOrderType', cardsBulkOrder_ID: number, cardsBulkOrder_statusID: number, cardsBulkOrder_orderDate: string, cardsBulkOrder_numOfCards: number, user: { __typename?: 'AdminUserInfoType', users_name: string } }> | null } | null } | null };
+export type AdminCardsOrdersGetQuery = { admin: { cardsOrders: { get: Array<{ cardsBulkOrder_ID: number, cardsBulkOrder_statusID: number, cardsBulkOrder_orderDate: string, cardsBulkOrder_numOfCards: number, user: { users_name: string } }> | null } | null } | null };
 
 export type AdminCardsOrdersVerifyAddMutationVariables = Exact<{
   props: AdminCardsOrdersVerifyAddMutationProps;
 }>;
 
 
-export type AdminCardsOrdersVerifyAddMutation = { __typename?: 'Mutation', admin?: { __typename?: 'AdminMutation', cardsOrders?: { __typename?: 'AdminCardsOrdersMutation', verifyAdd?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type AdminCardsOrdersVerifyAddMutation = { admin: { cardsOrders: { verifyAdd: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type AdminDumpstersBinEditMutationVariables = Exact<{
   props: AdminDumpstersBinEditMutationProps;
 }>;
 
 
-export type AdminDumpstersBinEditMutation = { __typename?: 'Mutation', admin?: { __typename?: 'AdminMutation', dumpsters?: { __typename?: 'AdminDumpstersMutation', bin?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type AdminDumpstersBinEditMutation = { admin: { dumpsters: { bin: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type AdminDumpstersAddMutationVariables = Exact<{
   props: AdminDumpstersAddMutationProps;
 }>;
 
 
-export type AdminDumpstersAddMutation = { __typename?: 'Mutation', admin?: { __typename?: 'AdminMutation', dumpsters?: { __typename?: 'AdminDumpstersMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type AdminDumpstersAddMutation = { admin: { dumpsters: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type AdminDumpstersDeleteMutationVariables = Exact<{
   props: AdminDumpstersDeleteMutationProps;
 }>;
 
 
-export type AdminDumpstersDeleteMutation = { __typename?: 'Mutation', admin?: { __typename?: 'AdminMutation', dumpsters?: { __typename?: 'AdminDumpstersMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type AdminDumpstersDeleteMutation = { admin: { dumpsters: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type AdminDumpstersEditMutationVariables = Exact<{
   props: AdminDumpstersEditMutationProps;
 }>;
 
 
-export type AdminDumpstersEditMutation = { __typename?: 'Mutation', admin?: { __typename?: 'AdminMutation', dumpsters?: { __typename?: 'AdminDumpstersMutation', edit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type AdminDumpstersEditMutation = { admin: { dumpsters: { edit: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type AdminDumpstersGet2QueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AdminDumpstersGet2Query = { __typename?: 'Query', admin?: { __typename?: 'AdminQuery', dumpsters?: { __typename?: 'AdminDumpstersQuery', get?: Array<{ __typename?: 'AdminDumpstersSearchQueryResult', dumpster_ID: number, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean, dumpster_name: string, dumpster_description?: string | null, bins: Array<{ __typename?: 'DumpsterBinType', dumpsterBin_ID: number, dumpsterBin_typeID: number } | null>, owners: Array<{ __typename?: 'AdminDumpstersOwnerType', users_name: string, users_ID: number } | null> }> | null } | null } | null };
+export type AdminDumpstersGet2Query = { admin: { dumpsters: { get: Array<{ dumpster_ID: number, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean, dumpster_name: string, dumpster_description: string | null, bins: Array<{ dumpsterBin_ID: number, dumpsterBin_typeID: number } | null>, owners: Array<{ users_name: string, users_ID: number } | null> }> | null } | null } | null };
 
 export type AdminOwnersAddMutationVariables = Exact<{
   props: AdminOwnersAddMutationProps;
 }>;
 
 
-export type AdminOwnersAddMutation = { __typename?: 'Mutation', admin?: { __typename?: 'AdminMutation', owners?: { __typename?: 'AdminOwnersMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type AdminOwnersAddMutation = { admin: { owners: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type AdminOfficialsAddMutationVariables = Exact<{
   props: AdminNewOfficialAddMutationProps;
 }>;
 
 
-export type AdminOfficialsAddMutation = { __typename?: 'Mutation', admin?: { __typename?: 'AdminMutation', officials?: { __typename?: 'AdminOfficialsMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum, description?: string | null } } | null } | null } | null };
+export type AdminOfficialsAddMutation = { admin: { officials: { add: { status: { message: StatusEnum, description: string | null } } | null } | null } | null };
 
 export type AdminOwnersDeleteMutationVariables = Exact<{
   props: AdminOwnersDeleteMutationProps;
 }>;
 
 
-export type AdminOwnersDeleteMutation = { __typename?: 'Mutation', admin?: { __typename?: 'AdminMutation', owners?: { __typename?: 'AdminOwnersMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type AdminOwnersDeleteMutation = { admin: { owners: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type AdminChangePasswordMutationVariables = Exact<{
   props: AdminChangeOfficialAndSuperOfficialChangePasswordProps;
 }>;
 
 
-export type AdminChangePasswordMutation = { __typename?: 'Mutation', admin?: { __typename?: 'AdminMutation', officials?: { __typename?: 'AdminOfficialsMutation', changePassword?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type AdminChangePasswordMutation = { admin: { officials: { changePassword: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type AdminOfficialsDeleteMutationVariables = Exact<{
   props: AdminOfficialsDeleteMutationProps;
 }>;
 
 
-export type AdminOfficialsDeleteMutation = { __typename?: 'Mutation', admin?: { __typename?: 'AdminMutation', officials?: { __typename?: 'AdminOfficialsMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type AdminOfficialsDeleteMutation = { admin: { officials: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type AdminOfficialsGetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AdminOfficialsGetQuery = { __typename?: 'Query', admin?: { __typename?: 'AdminQuery', officials?: { __typename?: 'AdminOfficialsQuery', get?: Array<{ __typename?: 'AdminUserInfoType', users_ID: number, users_identificationNumber: string, users_phoneNumber?: string | null, users_typeID: number, users_statusID: number, users_name: string, users_login: string, addresses: Array<{ __typename?: 'AdminUserAddressType', usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_city: string }> }> | null } | null } | null };
+export type AdminOfficialsGetQuery = { admin: { officials: { get: Array<{ users_ID: number, users_identificationNumber: string, users_phoneNumber: string | null, users_typeID: number, users_statusID: number, users_name: string, users_login: string, addresses: Array<{ usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_city: string }> }> | null } | null } | null };
 
 export type UserGarbageGetQueryVariables = Exact<{
   props: UserGarbageGetQueryProps;
 }>;
 
 
-export type UserGarbageGetQuery = { __typename?: 'Query', user?: { __typename?: 'UserQuery', garbage?: { __typename?: 'UserGarbageQuery', get?: { __typename?: 'UserGarbageGetQueryResult', result: { __typename?: 'UserGarbageSummaryQuery', pieChart: { __typename?: 'GarbagePieChartType', total: number, garbageTypes: Array<{ __typename?: 'GarbageSummaryByTypesType', color: string, mass: number, type: string, typeID?: number | null }> }, lineChart: Array<{ __typename?: 'GarbageLineChartType', garbage_sum: number, garbage_typeID: number, month: string, monthIndex: number, waste_name: string, garbage_fullDate: string }> } } | null } | null } | null };
+export type UserGarbageGetQuery = { user: { garbage: { get: { result: { pieChart: { total: number, garbageTypes: Array<{ color: string, mass: number, type: string, typeID: number | null }> }, lineChart: Array<{ garbage_sum: number, garbage_typeID: number, month: string, monthIndex: number, waste_name: string, garbage_fullDate: string }> } } | null } | null } | null };
 
 export type TerritorialDivisonMunicipalitiesQueryVariables = Exact<{
   props: TerritorialMunicipalitiesGetQueryProps;
 }>;
 
 
-export type TerritorialDivisonMunicipalitiesQuery = { __typename?: 'Query', territorialDivision?: { __typename?: 'TerritorialDivisionQuery', municipalities?: { __typename?: 'TerritorialMunicipalitiesQuery', get?: Array<{ __typename?: 'MunicipalityInfoType', municipality_ID: number, municipality_name: string, municipality_description: string, municipality_voivodeshipID: number }> | null } | null } | null };
+export type TerritorialDivisonMunicipalitiesQuery = { territorialDivision: { municipalities: { get: Array<{ municipality_ID: number, municipality_name: string, municipality_description: string, municipality_voivodeshipID: number }> | null } | null } | null };
 
 export type TerritorialDivisonCommunitiesQueryVariables = Exact<{
   props: TerritorialCommunitiesGetQueryProps;
 }>;
 
 
-export type TerritorialDivisonCommunitiesQuery = { __typename?: 'Query', territorialDivision?: { __typename?: 'TerritorialDivisionQuery', communities?: { __typename?: 'TerritorialCommunitiesQuery', get?: Array<{ __typename?: 'CommunityInfoType', community_ID: number, community_name: string, community_description: string, community_municipalityID: number, community_voivodeshipID: number }> | null } | null } | null };
+export type TerritorialDivisonCommunitiesQuery = { territorialDivision: { communities: { get: Array<{ community_ID: number, community_name: string, community_description: string, community_municipalityID: number, community_voivodeshipID: number }> | null } | null } | null };
 
 export type CompanyCardsAddMutationVariables = Exact<{
   props: CompanyCardsAddMutationProps;
 }>;
 
 
-export type CompanyCardsAddMutation = { __typename?: 'Mutation', company?: { __typename?: 'CompanyMutation', cards?: { __typename?: 'CompanyCardsMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type CompanyCardsAddMutation = { company: { cards: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type CompanyCardsGetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CompanyCardsGetQuery = { __typename?: 'Query', company?: { __typename?: 'CompanyQuery', cards?: { __typename?: 'CompanyCardsQuery', get?: Array<{ __typename?: 'CardsBulkOrderType', cardsBulkOrder_ID: number, cardsBulkOrder_userID: number, cardsBulkOrder_numOfCards: number, cardsBulkOrder_statusID: number, cardsBulkOrder_orderDate: string }> | null } | null } | null };
+export type CompanyCardsGetQuery = { company: { cards: { get: Array<{ cardsBulkOrder_ID: number, cardsBulkOrder_userID: number, cardsBulkOrder_numOfCards: number, cardsBulkOrder_statusID: number, cardsBulkOrder_orderDate: string }> | null } | null } | null };
 
 export type CompanyOccupantsGetsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CompanyOccupantsGetsQuery = { __typename?: 'Query', company?: { __typename?: 'CompanyQuery', occupants?: { __typename?: 'CompanyOccupantsQuery', get?: Array<{ __typename?: 'CompanyUserType', users_ID: number, users_login: string, users_name: string, users_identificationNumber: string, users_phoneNumber?: string | null, users_statusID: number, connection_ID?: number | null, addresses?: Array<{ __typename?: 'UsersAddressType', usersAddress_ID: number, usersAddress_userID: number, usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber?: string | null, usersAddress_postCode: string, usersAddress_city: string, usersAddress_typeID: number, usersAddress_communityID: number, usersAddress_statusID: number } | null> | null }> | null } | null } | null };
+export type CompanyOccupantsGetsQuery = { company: { occupants: { get: Array<{ users_ID: number, users_login: string, users_name: string, users_identificationNumber: string, users_phoneNumber: string | null, users_statusID: number, connection_ID: number | null, addresses: Array<{ usersAddress_ID: number, usersAddress_userID: number, usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber: string | null, usersAddress_postCode: string, usersAddress_city: string, usersAddress_typeID: number, usersAddress_communityID: number, usersAddress_statusID: number } | null> | null }> | null } | null } | null };
 
 export type CompanyCardsRentAddMutationVariables = Exact<{
   props: CompanyCardsRentAddMutationProps;
 }>;
 
 
-export type CompanyCardsRentAddMutation = { __typename?: 'Mutation', company?: { __typename?: 'CompanyMutation', cardsRent?: { __typename?: 'CompanyCardsRentMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type CompanyCardsRentAddMutation = { company: { cardsRent: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type CompanyCardsRentDeleteMutationVariables = Exact<{
   props: CompanyCardsRentDeleteMutationProps;
 }>;
 
 
-export type CompanyCardsRentDeleteMutation = { __typename?: 'Mutation', company?: { __typename?: 'CompanyMutation', cardsRent?: { __typename?: 'CompanyCardsRentMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type CompanyCardsRentDeleteMutation = { company: { cardsRent: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type CommonUserGetQueryVariables = Exact<{
   props: CommonUserDataGetQueryProps;
 }>;
 
 
-export type CommonUserGetQuery = { __typename?: 'Query', common?: { __typename?: 'CommonQuery', user?: { __typename?: 'CommonUserQuery', get: { __typename?: 'CommonUserDataGetQueryType', basicInfo: { __typename?: 'BasicInfoType', users_ID: number, users_login: string, users_name: string, users_identificationNumber: string, users_phoneNumber?: string | null, users_statusID: number } } } | null } | null };
+export type CommonUserGetQuery = { common: { user: { get: { basicInfo: { users_ID: number, users_login: string, users_name: string, users_identificationNumber: string, users_phoneNumber: string | null, users_statusID: number } } } | null } | null };
 
 export type OfficialContractsAddMutationVariables = Exact<{
   props: OfficialContractsAddMutationProps;
 }>;
 
 
-export type OfficialContractsAddMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', contracts?: { __typename?: 'OfficialContractsMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialContractsAddMutation = { official: { contracts: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialContractsArchivizeMutationVariables = Exact<{
   props: OfficialContractsArchivizeMutationProps;
 }>;
 
 
-export type OfficialContractsArchivizeMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', contracts?: { __typename?: 'OfficialContractsMutation', archivize?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialContractsArchivizeMutation = { official: { contracts: { archivize: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialContractsEditMutationVariables = Exact<{
   props: OfficialContractsEditMutationProps;
 }>;
 
 
-export type OfficialContractsEditMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', contracts?: { __typename?: 'OfficialContractsMutation', edit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialContractsEditMutation = { official: { contracts: { edit: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialRatesAddMutationVariables = Exact<{
   props: OfficialRatesAddMutationProps;
 }>;
 
 
-export type OfficialRatesAddMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', rates?: { __typename?: 'OfficialRatesMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialRatesAddMutation = { official: { rates: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialRatesDeleteMutationVariables = Exact<{
   props: OfficialRatesDeleteMutationProps;
 }>;
 
 
-export type OfficialRatesDeleteMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', rates?: { __typename?: 'OfficialRatesMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialRatesDeleteMutation = { official: { rates: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialRatesEditMutationVariables = Exact<{
   props: OfficialRatesEditMutationProps;
 }>;
 
 
-export type OfficialRatesEditMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', rates?: { __typename?: 'OfficialRatesMutation', edit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialRatesEditMutation = { official: { rates: { edit: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type CompanyOccupantsDeleteMutationVariables = Exact<{
   props: CompanyOccupantsDeleteMutationProps;
 }>;
 
 
-export type CompanyOccupantsDeleteMutation = { __typename?: 'Mutation', company?: { __typename?: 'CompanyMutation', occupants?: { __typename?: 'CompanyOccupantsMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type CompanyOccupantsDeleteMutation = { company: { occupants: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialUserGetsQueryVariables = Exact<{
   props: OfficialUserInfoGetQueryProps;
 }>;
 
 
-export type OfficialUserGetsQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', users?: { __typename?: 'OfficialUserInfoQuery', get?: { __typename?: 'OfficialUserInfoGetQueryResult', result?: Array<{ __typename?: 'OfficialUserSearchType', users_ID: number, users_login: string, users_name: string, users_identificationNumber: string, users_phoneNumber?: string | null, users_statusID: number }> | null } | null } | null } | null };
+export type OfficialUserGetsQuery = { official: { users: { get: { result: Array<{ users_ID: number, users_login: string, users_name: string, users_identificationNumber: string, users_phoneNumber: string | null, users_statusID: number }> | null } | null } | null } | null };
 
 export type CompanyOccupantsAddMutationVariables = Exact<{
   props: CompanyOccupantsAddMutationProps;
 }>;
 
 
-export type CompanyOccupantsAddMutation = { __typename?: 'Mutation', company?: { __typename?: 'CompanyMutation', occupants?: { __typename?: 'CompanyOccupantsMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type CompanyOccupantsAddMutation = { company: { occupants: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type CompanyAddressAddMutationVariables = Exact<{
   props: CompanyAddressAddMutationProps;
 }>;
 
 
-export type CompanyAddressAddMutation = { __typename?: 'Mutation', company?: { __typename?: 'CompanyMutation', addresses?: { __typename?: 'CompanyAddressMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type CompanyAddressAddMutation = { company: { addresses: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type CompanyAddressDeleteMutationVariables = Exact<{
   props: CompanyAddressDeleteMutationProps;
 }>;
 
 
-export type CompanyAddressDeleteMutation = { __typename?: 'Mutation', company?: { __typename?: 'CompanyMutation', addresses?: { __typename?: 'CompanyAddressMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type CompanyAddressDeleteMutation = { company: { addresses: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type CompanyAddressEditMutationVariables = Exact<{
   props: CompanyAddressEditMutationProps;
 }>;
 
 
-export type CompanyAddressEditMutation = { __typename?: 'Mutation', company?: { __typename?: 'CompanyMutation', addresses?: { __typename?: 'CompanyAddressMutation', edit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type CompanyAddressEditMutation = { company: { addresses: { edit: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type TerritorialDivisonFullData2QueryVariables = Exact<{
   props: TerritorialFullDataGetQueryProps;
 }>;
 
 
-export type TerritorialDivisonFullData2Query = { __typename?: 'Query', territorialDivision?: { __typename?: 'TerritorialDivisionQuery', fullData?: { __typename?: 'TerritorialFullDataQuery', get: { __typename?: 'TerritorialDivisionFullDataType', community: { __typename?: 'CommunityInfoType', community_ID: number, community_name: string }, voivodeship: { __typename?: 'VoivodeshipInfoType', voivodeship_ID: number, voivodeship_name: string }, municipality: { __typename?: 'MunicipalityInfoType', municipality_ID: number, municipality_name: string } } } | null } | null };
+export type TerritorialDivisonFullData2Query = { territorialDivision: { fullData: { get: { community: { community_ID: number, community_name: string }, voivodeship: { voivodeship_ID: number, voivodeship_name: string }, municipality: { municipality_ID: number, municipality_name: string } } } | null } | null };
 
 export type CompanyOccupantsGetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CompanyOccupantsGetQuery = { __typename?: 'Query', company?: { __typename?: 'CompanyQuery', addresses?: { __typename?: 'CompanyAddressQuery', get?: Array<{ __typename?: 'UsersAddressType', usersAddress_ID: number, usersAddress_userID: number, usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber?: string | null, usersAddress_postCode: string, usersAddress_city: string, usersAddress_typeID: number, usersAddress_communityID: number, usersAddress_statusID: number }> | null } | null } | null };
+export type CompanyOccupantsGetQuery = { company: { addresses: { get: Array<{ usersAddress_ID: number, usersAddress_userID: number, usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber: string | null, usersAddress_postCode: string, usersAddress_city: string, usersAddress_typeID: number, usersAddress_communityID: number, usersAddress_statusID: number }> | null } | null } | null };
 
 export type CompanyProfileUpdateMutationVariables = Exact<{
   props: CompanyInfoProfileMutationProps;
 }>;
 
 
-export type CompanyProfileUpdateMutation = { __typename?: 'Mutation', company?: { __typename?: 'CompanyMutation', info?: { __typename?: 'CompanyInfoMutation', profile: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } } | null } | null };
+export type CompanyProfileUpdateMutation = { company: { info: { profile: { status: { message: StatusEnum } } } | null } | null };
 
 export type CompanyGarbageGetQueryVariables = Exact<{
   props: CompanyGarbageGetQueryProps;
 }>;
 
 
-export type CompanyGarbageGetQuery = { __typename?: 'Query', company?: { __typename?: 'CompanyQuery', garbage?: { __typename?: 'CompanyGarbageQuery', get?: Array<{ __typename?: 'CompanyGarbageType', dumpsterID: number, garbage: { __typename?: 'RateType', paper?: number | null, glass?: number | null, bio?: number | null, plastic?: number | null, mixed?: number | null } }> | null } | null } | null };
+export type CompanyGarbageGetQuery = { company: { garbage: { get: Array<{ dumpsterID: number, garbage: { paper: number | null, glass: number | null, bio: number | null, plastic: number | null, mixed: number | null } }> | null } | null } | null };
 
 export type CompanyDumpstersGetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CompanyDumpstersGetQuery = { __typename?: 'Query', company?: { __typename?: 'CompanyQuery', dumpsters?: { __typename?: 'CompanyDumpstersQuery', get?: Array<{ __typename?: 'DumpsterInfoType', dumpster_ID: number, dumpster_name: string, dumpster_description?: string | null, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean, contracts: Array<{ __typename?: 'ContractType', dumpsterContract_ID: number, dumpsterContract_number: string, dumpsterContract_dumpsterID: number, dumpsterContract_dateFrom: string, dumpsterContract_dateTo: string, dumpsterContract_statusID: number, dumpsterContract_communityID: number, rates?: Array<{ __typename?: 'RateInfoType', rate_ID: number, rate_value: number, rate_dumpsterContractID?: number | null, rate_typeID: number, rate_statusID: number, rate_userContractID?: number | null } | null> | null } | null>, bins: Array<{ __typename?: 'DumpsterBinType', dumpsterBin_ID: number, dumpsterBin_dumpsterID: number, dumpsterBin_isFull: boolean, dumpsterBin_typeID: number } | null> }> | null } | null } | null };
+export type CompanyDumpstersGetQuery = { company: { dumpsters: { get: Array<{ dumpster_ID: number, dumpster_name: string, dumpster_description: string | null, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean, contracts: Array<{ dumpsterContract_ID: number, dumpsterContract_number: string, dumpsterContract_dumpsterID: number, dumpsterContract_dateFrom: string, dumpsterContract_dateTo: string, dumpsterContract_statusID: number, dumpsterContract_communityID: number, rates: Array<{ rate_ID: number, rate_value: number, rate_dumpsterContractID: number | null, rate_typeID: number, rate_statusID: number, rate_userContractID: number | null } | null> | null } | null>, bins: Array<{ dumpsterBin_ID: number, dumpsterBin_dumpsterID: number, dumpsterBin_isFull: boolean, dumpsterBin_typeID: number } | null> }> | null } | null } | null };
 
 export type OfficialBinGetQueryVariables = Exact<{
   props: OfficialBinGetQueryProps;
 }>;
 
 
-export type OfficialBinGetQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', bins?: { __typename?: 'OfficialBinsQuery', get?: { __typename?: 'DumpsterBinType', dumpsterBin_ID: number, dumpsterBin_dumpsterID: number, dumpsterBin_isFull: boolean, dumpsterBin_typeID: number } | null } | null } | null };
+export type OfficialBinGetQuery = { official: { bins: { get: { dumpsterBin_ID: number, dumpsterBin_dumpsterID: number, dumpsterBin_isFull: boolean, dumpsterBin_typeID: number } | null } | null } | null };
 
 export type LoginMutationVariables = Exact<{
   props: AuthLoginMutationProps;
 }>;
 
 
-export type LoginMutation = { __typename?: 'Mutation', auth?: { __typename?: 'AuthMutation', login: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } } | null };
+export type LoginMutation = { auth: { login: { status: { message: StatusEnum } } } | null };
 
 export type ChangePasswordMutationMutationVariables = Exact<{
   props: ChangePasswordMutationProps;
 }>;
 
 
-export type ChangePasswordMutationMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', passwordRecovery?: { __typename?: 'UserRecoveryMutation', resetPassword: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } } | null } | null };
+export type ChangePasswordMutationMutation = { user: { passwordRecovery: { resetPassword: { status: { message: StatusEnum } } } | null } | null };
 
 export type UserRecoveryTokenQueryQueryVariables = Exact<{
   props: UserIdProps;
 }>;
 
 
-export type UserRecoveryTokenQueryQuery = { __typename?: 'Query', user?: { __typename?: 'UserQuery', passwordRecovery?: { __typename?: 'UserRecoveryQuery', compare?: boolean | null } | null } | null };
+export type UserRecoveryTokenQueryQuery = { user: { passwordRecovery: { compare: boolean | null } | null } | null };
 
 export type IsUserExistMutationVariables = Exact<{
   props: IsUserExistProps;
 }>;
 
 
-export type IsUserExistMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', passwordRecovery?: { __typename?: 'UserRecoveryMutation', get?: number | null } | null } | null };
+export type IsUserExistMutation = { user: { passwordRecovery: { get: number | null } | null } | null };
 
 export type CreateUserMutationVariables = Exact<{
   props: AuthRegisterMutationProps;
 }>;
 
 
-export type CreateUserMutation = { __typename?: 'Mutation', auth?: { __typename?: 'AuthMutation', register: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } } | null };
+export type CreateUserMutation = { auth: { register: { status: { message: StatusEnum } } } | null };
 
 export type OfficialCreateUserAddMutationVariables = Exact<{
   props: OfficialCreateUserAddMutationProps;
 }>;
 
 
-export type OfficialCreateUserAddMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', createUser?: { __typename?: 'OfficialCreateUserMutation', add: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } } | null } | null };
+export type OfficialCreateUserAddMutation = { official: { createUser: { add: { status: { message: StatusEnum } } } | null } | null };
 
 export type OfficialCardsApplicationsVerifyMutationVariables = Exact<{
   props: OfficialCardsApplicationsVerifyMutationProps;
 }>;
 
 
-export type OfficialCardsApplicationsVerifyMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', applications?: { __typename?: 'OfficialApplicationsMutation', cards?: { __typename?: 'OfficialCardsApplicationsMutation', verify?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null } | null };
+export type OfficialCardsApplicationsVerifyMutation = { official: { applications: { cards: { verify: { status: { message: StatusEnum } } | null } | null } | null } | null };
 
 export type OfficialAddressInfoApplicationsVerifyDeleteMutationVariables = Exact<{
   props: OfficialDeleteAddressInfoApplicationsVerifyMutationProps;
 }>;
 
 
-export type OfficialAddressInfoApplicationsVerifyDeleteMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', applications?: { __typename?: 'OfficialApplicationsMutation', addressInfo?: { __typename?: 'OfficialAddressInfoApplicationsMutation', verifyDelete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null } | null };
+export type OfficialAddressInfoApplicationsVerifyDeleteMutation = { official: { applications: { addressInfo: { verifyDelete: { status: { message: StatusEnum } } | null } | null } | null } | null };
 
 export type OfficialDumpstersApplicationsVerifyAddMutationVariables = Exact<{
   props: OfficialAddDumpstersApplicationsVerifyMutationProps;
 }>;
 
 
-export type OfficialDumpstersApplicationsVerifyAddMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', applications?: { __typename?: 'OfficialApplicationsMutation', dumpsters?: { __typename?: 'OfficialDumpstersApplicationsMutation', verifyAdd?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null } | null };
+export type OfficialDumpstersApplicationsVerifyAddMutation = { official: { applications: { dumpsters: { verifyAdd: { status: { message: StatusEnum } } | null } | null } | null } | null };
 
 export type OfficialAddressInfoApplicationsVerifyEditMutationVariables = Exact<{
   props: OfficialEditAddressInfoApplicationsVerifyMutationProps;
 }>;
 
 
-export type OfficialAddressInfoApplicationsVerifyEditMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', applications?: { __typename?: 'OfficialApplicationsMutation', addressInfo?: { __typename?: 'OfficialAddressInfoApplicationsMutation', verifyEdit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null } | null };
+export type OfficialAddressInfoApplicationsVerifyEditMutation = { official: { applications: { addressInfo: { verifyEdit: { status: { message: StatusEnum } } | null } | null } | null } | null };
 
 export type OfficialUserInfoApplicationsVerifyEditMutationVariables = Exact<{
   props: OfficialEditUserInfoApplicationsVerifyMutationProps;
 }>;
 
 
-export type OfficialUserInfoApplicationsVerifyEditMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', applications?: { __typename?: 'OfficialApplicationsMutation', userInfo?: { __typename?: 'OfficialUserInfoApplicationsMutation', verifyEdit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null } | null };
+export type OfficialUserInfoApplicationsVerifyEditMutation = { official: { applications: { userInfo: { verifyEdit: { status: { message: StatusEnum } } | null } | null } | null } | null };
 
 export type OfficialAddressInfoApplicationsVerifyAddMutationVariables = Exact<{
   props: OfficialAddAddressInfoApplicationsVerifyMutationProps;
 }>;
 
 
-export type OfficialAddressInfoApplicationsVerifyAddMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', applications?: { __typename?: 'OfficialApplicationsMutation', addressInfo?: { __typename?: 'OfficialAddressInfoApplicationsMutation', verifyAdd?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null } | null };
+export type OfficialAddressInfoApplicationsVerifyAddMutation = { official: { applications: { addressInfo: { verifyAdd: { status: { message: StatusEnum } } | null } | null } | null } | null };
 
 export type OfficialNewUserApplicationVerifyMutationVariables = Exact<{
   props: OfficialNewUserApplicationVerifyMutationProps;
 }>;
 
 
-export type OfficialNewUserApplicationVerifyMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', applications?: { __typename?: 'OfficialApplicationsMutation', newUser?: { __typename?: 'OfficialNewUserApplicationMutation', verify?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null } | null };
+export type OfficialNewUserApplicationVerifyMutation = { official: { applications: { newUser: { verify: { status: { message: StatusEnum } } | null } | null } | null } | null };
 
 export type OfficialDumpstersGetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OfficialDumpstersGetQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', dumpsters?: { __typename?: 'OfficialDumpstersQuery', get?: Array<{ __typename?: 'DumpsterInfoType', dumpster_ID: number, dumpster_name: string, dumpster_description?: string | null, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean, bins: Array<{ __typename?: 'DumpsterBinType', dumpsterBin_typeID: number, dumpsterBin_isFull: boolean } | null>, contracts: Array<{ __typename?: 'ContractType', dumpsterContract_dateTo: string, dumpsterContract_ID: number, dumpsterContract_number: string, dumpsterContract_dateFrom: string, dumpsterContract_statusID: number, dumpsterContract_dumpsterID: number, rates?: Array<{ __typename?: 'RateInfoType', rate_ID: number, rate_typeID: number, rate_value: number, rate_statusID: number } | null> | null } | null> }> | null } | null } | null };
+export type OfficialDumpstersGetQuery = { official: { dumpsters: { get: Array<{ dumpster_ID: number, dumpster_name: string, dumpster_description: string | null, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean, bins: Array<{ dumpsterBin_typeID: number, dumpsterBin_isFull: boolean } | null>, contracts: Array<{ dumpsterContract_dateTo: string, dumpsterContract_ID: number, dumpsterContract_number: string, dumpsterContract_dateFrom: string, dumpsterContract_statusID: number, dumpsterContract_dumpsterID: number, rates: Array<{ rate_ID: number, rate_typeID: number, rate_value: number, rate_statusID: number } | null> | null } | null> }> | null } | null } | null };
 
 export type OfficialUserInfoEditMutationVariables = Exact<{
   props: OfficialUserInfoEditMutationProps;
 }>;
 
 
-export type OfficialUserInfoEditMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', info?: { __typename?: 'OfficialUserInfoMutation', edit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialUserInfoEditMutation = { official: { info: { edit: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialAddressInfoAddMutationVariables = Exact<{
   props: OfficialAddressInfoAddMutationProps;
 }>;
 
 
-export type OfficialAddressInfoAddMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', address?: { __typename?: 'OfficialAddressInfoMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialAddressInfoAddMutation = { official: { address: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialCardsAddMutationVariables = Exact<{
   props: OfficialCardsAddMutationProps;
 }>;
 
 
-export type OfficialCardsAddMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', cards?: { __typename?: 'OfficialCardsMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialCardsAddMutation = { official: { cards: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialUserContractsAddMutationVariables = Exact<{
   props: OfficialUserContractsAddMutationProps;
 }>;
 
 
-export type OfficialUserContractsAddMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', userContracts?: { __typename?: 'OfficialUserContractsMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialUserContractsAddMutation = { official: { userContracts: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialUsersDeleteMutationVariables = Exact<{
   props: OfficialDeleteUserMutationProps;
 }>;
 
 
-export type OfficialUsersDeleteMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', users?: { __typename?: 'OfficialDeleteUserMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialUsersDeleteMutation = { official: { users: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialAddressInfoDeleteMutationVariables = Exact<{
   props: OfficialAddressInfoDeleteMutationProps;
 }>;
 
 
-export type OfficialAddressInfoDeleteMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', address?: { __typename?: 'OfficialAddressInfoMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum, description?: string | null } } | null } | null } | null };
+export type OfficialAddressInfoDeleteMutation = { official: { address: { delete: { status: { message: StatusEnum, description: string | null } } | null } | null } | null };
 
 export type OfficialAddressInfoEditMutationVariables = Exact<{
   props: OfficialAddressInfoEditMutationProps;
 }>;
 
 
-export type OfficialAddressInfoEditMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', address?: { __typename?: 'OfficialAddressInfoMutation', edit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialAddressInfoEditMutation = { official: { address: { edit: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialDumpstersAddMutationVariables = Exact<{
   props: OfficialDumpstersAddMutationProps;
 }>;
 
 
-export type OfficialDumpstersAddMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', dumpsters?: { __typename?: 'OfficialDumpstersMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialDumpstersAddMutation = { official: { dumpsters: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type CommonDumpstersGet1QueryVariables = Exact<{
   props: CommonDumpstersGetQueryProps;
 }>;
 
 
-export type CommonDumpstersGet1Query = { __typename?: 'Query', common?: { __typename?: 'CommonQuery', dumpsters?: { __typename?: 'CommonDumpstersQuery', get?: Array<{ __typename?: 'CommonDumpstersInfoType', dumpster_ID: number, dumpster_name: string, dumpster_description?: string | null, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean }> | null } | null } | null };
+export type CommonDumpstersGet1Query = { common: { dumpsters: { get: Array<{ dumpster_ID: number, dumpster_name: string, dumpster_description: string | null, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean }> | null } | null } | null };
 
 export type OfficialDumpstersDeleteMutationVariables = Exact<{
   props: OfficialDumpstersDeleteMutationProps;
 }>;
 
 
-export type OfficialDumpstersDeleteMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', dumpsters?: { __typename?: 'OfficialDumpstersMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialDumpstersDeleteMutation = { official: { dumpsters: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialCardsEditMutationVariables = Exact<{
   props: OfficialCardsEditMutationProps;
 }>;
 
 
-export type OfficialCardsEditMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', cards?: { __typename?: 'OfficialCardsMutation', edit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialCardsEditMutation = { official: { cards: { edit: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialUserContractsArchivizeMutationVariables = Exact<{
   props: OfficialUserContractsArchivizeMutationProps;
 }>;
 
 
-export type OfficialUserContractsArchivizeMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', userContracts?: { __typename?: 'OfficialUserContractsMutation', archivize?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialUserContractsArchivizeMutation = { official: { userContracts: { archivize: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialUserContractsEditMutationVariables = Exact<{
   props: OfficialUserContractsEditMutationProps;
 }>;
 
 
-export type OfficialUserContractsEditMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', userContracts?: { __typename?: 'OfficialUserContractsMutation', edit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type OfficialUserContractsEditMutation = { official: { userContracts: { edit: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type SuperOfficialOfficialAddMutationVariables = Exact<{
   props: SuperOfficialNewOfficialAddMutationProps;
 }>;
 
 
-export type SuperOfficialOfficialAddMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', officials?: { __typename?: 'SuperOfficialOfficialsMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum, description?: string | null } } | null } | null } | null };
+export type SuperOfficialOfficialAddMutation = { official: { officials: { add: { status: { message: StatusEnum, description: string | null } } | null } | null } | null };
 
 export type SuperOfficialOfficialDeleteMutationVariables = Exact<{
   props: SuperOfficialOfficialDeleteMutationProps;
 }>;
 
 
-export type SuperOfficialOfficialDeleteMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', officials?: { __typename?: 'SuperOfficialOfficialsMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type SuperOfficialOfficialDeleteMutation = { official: { officials: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type SuperOfficialOfficialEditMutationVariables = Exact<{
   props: SuperOfficialOfficialEditMutationProps;
 }>;
 
 
-export type SuperOfficialOfficialEditMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', officials?: { __typename?: 'SuperOfficialOfficialsMutation', edit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type SuperOfficialOfficialEditMutation = { official: { officials: { edit: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type SuperOfficialOfficialsGetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type SuperOfficialOfficialsGetQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', officials?: { __typename?: 'SuperOfficialOfficialsQuery', get?: Array<{ __typename?: 'UserInfoType', users_ID: number, users_login: string, users_name: string, users_identificationNumber: string, users_phoneNumber?: string | null, users_typeID: number, users_statusID: number, addresses: Array<{ __typename?: 'UsersAddressType', usersAddress_ID: number, usersAddress_userID: number, usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber?: string | null, usersAddress_postCode: string, usersAddress_city: string, usersAddress_typeID: number, usersAddress_communityID: number, usersAddress_statusID: number }> } | null> | null } | null } | null };
+export type SuperOfficialOfficialsGetQuery = { official: { officials: { get: Array<{ users_ID: number, users_login: string, users_name: string, users_identificationNumber: string, users_phoneNumber: string | null, users_typeID: number, users_statusID: number, addresses: Array<{ usersAddress_ID: number, usersAddress_userID: number, usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber: string | null, usersAddress_postCode: string, usersAddress_city: string, usersAddress_typeID: number, usersAddress_communityID: number, usersAddress_statusID: number }> } | null> | null } | null } | null };
 
 export type SuperOfficialOfficialRestoreMutationVariables = Exact<{
   props: SuperOfficialOfficialRestoreMutationProps;
 }>;
 
 
-export type SuperOfficialOfficialRestoreMutation = { __typename?: 'Mutation', official?: { __typename?: 'OfficialMutation', officials?: { __typename?: 'SuperOfficialOfficialsMutation', restore?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type SuperOfficialOfficialRestoreMutation = { official: { officials: { restore: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type OfficialApplicationsArchiveGetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type OfficialApplicationsArchiveGetQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', applications?: { __typename?: 'OfficialApplicationsQuery', archive?: { __typename?: 'OfficialApplicationsArchiveQuery', get: { __typename?: 'ApplicationArchiveType', addressApplications: Array<{ __typename?: 'AddressApplicationArchiveType', addressApplications_ID: number, addressApplications_typeID: number, addressApplications_addressTypeID: number, addressApplications_userName: string, addressApplications_statusID: number, addressApplications_dateAdded: string, addressApplications_userLogin: string, addressApplications_userIdentificationNumber: string, addressApplications_street: string, addressApplications_houseNumber: string, addressApplications_apartamentNumber?: string | null, addressApplications_postCode: string, addressApplications_city: string, addressApplications_dateReviewed?: string | null } | null>, dumpstersApplications: Array<{ __typename?: 'DumpsterApplicationArchiveType', dumpstersApplications_ID: number, dumpstersApplications_typeID: number, dumpstersApplications_userName: string, dumpstersApplications_statusID: number, dumpstersApplications_dateAdded: string, dumpstersApplications_userLogin: string, dumpstersApplications_userIdentificationNumber: string, dumpstersApplications_cardNumber: string, dumpstersApplications_dumpsterNumber: string, dumpstersApplications_dateReviewed?: string | null } | null>, cardsApplications: Array<{ __typename?: 'CardApplicationArchiveType', cardsApplications_ID: number, cardsApplications_typeID: number, cardsApplications_userName: string, cardsApplications_statusID: number, cardsApplications_dateAdded: string, cardsApplications_userLogin: string, cardsApplications_userIdentificationNumber: string, cardsApplications_dateReviewed?: string | null } | null>, personalDataApplications: Array<{ __typename?: 'PersonalDataApplicationArchiveType', personalDataApplications_ID: number, personalDataApplications_userName: string, personalDataApplications_statusID: number, personalDataApplications_dateAdded: string, personalDataApplications_userLogin: string, personalDataApplications_userIdentificationNumber: string, personalDataApplications_name: string, personalDataApplications_dateReviewed?: string | null } | null> } } | null } | null } | null };
+export type OfficialApplicationsArchiveGetQuery = { official: { applications: { archive: { get: { addressApplications: Array<{ addressApplications_ID: number, addressApplications_typeID: number, addressApplications_addressTypeID: number, addressApplications_userName: string, addressApplications_statusID: number, addressApplications_dateAdded: string, addressApplications_userLogin: string, addressApplications_userIdentificationNumber: string, addressApplications_street: string, addressApplications_houseNumber: string, addressApplications_apartamentNumber: string | null, addressApplications_postCode: string, addressApplications_city: string, addressApplications_dateReviewed: string | null } | null>, dumpstersApplications: Array<{ dumpstersApplications_ID: number, dumpstersApplications_typeID: number, dumpstersApplications_userName: string, dumpstersApplications_statusID: number, dumpstersApplications_dateAdded: string, dumpstersApplications_userLogin: string, dumpstersApplications_userIdentificationNumber: string, dumpstersApplications_cardNumber: string, dumpstersApplications_dumpsterNumber: string, dumpstersApplications_dateReviewed: string | null } | null>, cardsApplications: Array<{ cardsApplications_ID: number, cardsApplications_typeID: number, cardsApplications_userName: string, cardsApplications_statusID: number, cardsApplications_dateAdded: string, cardsApplications_userLogin: string, cardsApplications_userIdentificationNumber: string, cardsApplications_dateReviewed: string | null } | null>, personalDataApplications: Array<{ personalDataApplications_ID: number, personalDataApplications_userName: string, personalDataApplications_statusID: number, personalDataApplications_dateAdded: string, personalDataApplications_userLogin: string, personalDataApplications_userIdentificationNumber: string, personalDataApplications_name: string, personalDataApplications_dateReviewed: string | null } | null> } } | null } | null } | null };
 
 export type OfficialUserGetQueryVariables = Exact<{
   props: OfficialSelectedUserDataGetQueryProps;
 }>;
 
 
-export type OfficialUserGetQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', user?: { __typename?: 'OfficialSelectedUserDataQuery', get?: { __typename?: 'OfficialSelectedUserDataGetQueryResult', result: { __typename?: 'OfficialSelectedUserDataType', userType: number, basicInfo: { __typename?: 'OfficialUserSearchType', users_name: string, users_identificationNumber: string, users_login: string, users_phoneNumber?: string | null, users_ID: number, users_statusID: number }, cards: Array<{ __typename?: 'OfficialCardsTypeWDumpstersType', usersCards_statusID: number, usersCards_ID: number, usersCards_number: string, usersCards_numberPIN?: string | null, dumpsters: Array<{ __typename?: 'DumpsterInfoType', dumpster_name: string, dumpster_city: string, dumpster_street: string, dumpster_houseNumbers: string, dumpster_ID: number } | null> } | null>, addressInfo: Array<{ __typename?: 'UsersAddressType', usersAddress_typeID: number, usersAddress_ID: number, usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber?: string | null, usersAddress_postCode: string, usersAddress_city: string, usersAddress_communityID: number } | null>, contracts?: { __typename?: 'UserContractType', userContracts?: Array<{ __typename?: 'UserContractMainType', usersContract_ID: number, usersContract_userID: number, usersContract_number: string, usersContract_dateFrom: string, usersContract_dateTo: string, usersContract_statusID: number, usersContract_communityID: number, rates?: { __typename?: 'RateType', paper?: number | null, plastic?: number | null, glass?: number | null, bio?: number | null, mixed?: number | null } | null }> | null, housingAssociationContracts?: Array<{ __typename?: 'UserContractDumpsterType', dumpsterContract_ID: number, dumpsterContract_number: string, dumpsterContract_dumpsterID: number, dumpsterContract_dateFrom: string, dumpsterContract_dateTo: string, dumpsterContract_statusID: number, dumpsterContract_communityID: number, rates?: { __typename?: 'RateType', paper?: number | null, plastic?: number | null, glass?: number | null, bio?: number | null, mixed?: number | null } | null }> | null } | null } } | null } | null } | null };
+export type OfficialUserGetQuery = { official: { user: { get: { result: { userType: number, basicInfo: { users_name: string, users_identificationNumber: string, users_login: string, users_phoneNumber: string | null, users_ID: number, users_statusID: number }, cards: Array<{ usersCards_statusID: number, usersCards_ID: number, usersCards_number: string, usersCards_numberPIN: string | null, dumpsters: Array<{ dumpster_name: string, dumpster_city: string, dumpster_street: string, dumpster_houseNumbers: string, dumpster_ID: number } | null> } | null>, addressInfo: Array<{ usersAddress_typeID: number, usersAddress_ID: number, usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber: string | null, usersAddress_postCode: string, usersAddress_city: string, usersAddress_communityID: number } | null>, contracts: { userContracts: Array<{ usersContract_ID: number, usersContract_userID: number, usersContract_number: string, usersContract_dateFrom: string, usersContract_dateTo: string, usersContract_statusID: number, usersContract_communityID: number, rates: { paper: number | null, plastic: number | null, glass: number | null, bio: number | null, mixed: number | null } | null }> | null, housingAssociationContracts: Array<{ dumpsterContract_ID: number, dumpsterContract_number: string, dumpsterContract_dumpsterID: number, dumpsterContract_dateFrom: string, dumpsterContract_dateTo: string, dumpsterContract_statusID: number, dumpsterContract_communityID: number, rates: { paper: number | null, plastic: number | null, glass: number | null, bio: number | null, mixed: number | null } | null }> | null } | null } } | null } | null } | null };
 
 export type OfficialNewUsersApplicationGetQueryVariables = Exact<{
   props: OfficialApplicationsNewUsersQueryProps;
 }>;
 
 
-export type OfficialNewUsersApplicationGetQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', applications?: { __typename?: 'OfficialApplicationsQuery', newUser?: { __typename?: 'OfficialApplicationsNewUsersQuery', get?: Array<{ __typename?: 'UserInfoType', users_ID: number, users_login: string, users_name: string, users_identificationNumber: string, users_phoneNumber?: string | null, users_statusID: number, addresses: Array<{ __typename?: 'UsersAddressType', usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber?: string | null, usersAddress_postCode: string, usersAddress_city: string }> }> | null } | null } | null } | null };
+export type OfficialNewUsersApplicationGetQuery = { official: { applications: { newUser: { get: Array<{ users_ID: number, users_login: string, users_name: string, users_identificationNumber: string, users_phoneNumber: string | null, users_statusID: number, addresses: Array<{ usersAddress_street: string, usersAddress_houseNumber: string, usersAddress_apartamentNumber: string | null, usersAddress_postCode: string, usersAddress_city: string }> }> | null } | null } | null } | null };
 
 export type OfficialUserInfoApplicationGetQueryVariables = Exact<{
   props: OfficialApplicationsUserInfoQueryProps;
 }>;
 
 
-export type OfficialUserInfoApplicationGetQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', applications?: { __typename?: 'OfficialApplicationsQuery', userInfo?: { __typename?: 'OfficialApplicationsUserInfoQuery', get?: Array<{ __typename?: 'PersonalDataApplicationsType', personalDataApplications_ID: number, personalDataApplications_dateAdded: string, personalDataApplications_dateReviewed?: string | null, personalDataApplications_typeID: number, personalDataApplications_reviewedBy?: number | null, personalDataApplications_userID: number, personalDataApplications_statusID: number, personalDataApplications_name: string, personalDataApplications_oldName: string }> | null } | null } | null } | null };
+export type OfficialUserInfoApplicationGetQuery = { official: { applications: { userInfo: { get: Array<{ personalDataApplications_ID: number, personalDataApplications_dateAdded: string, personalDataApplications_dateReviewed: string | null, personalDataApplications_typeID: number, personalDataApplications_reviewedBy: number | null, personalDataApplications_userID: number, personalDataApplications_statusID: number, personalDataApplications_name: string, personalDataApplications_oldName: string }> | null } | null } | null } | null };
 
 export type OfficialCardsApplicationGetQueryVariables = Exact<{
   props: OfficialApplicationsCardsQueryProps;
 }>;
 
 
-export type OfficialCardsApplicationGetQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', applications?: { __typename?: 'OfficialApplicationsQuery', cards?: { __typename?: 'OfficialApplicationsCardsQuery', get?: Array<{ __typename?: 'NewCardType', cardsApplications_ID: number, cardsApplications_dateAdded: string, cardsApplications_dateReviewed?: string | null, cardsApplications_typeID: number, cardsApplications_reviewedBy?: number | null, cardsApplications_userID: number, cardsApplications_statusID: number, user: { __typename?: 'UserInfoType', users_name: string, users_ID: number }, dumpsters: Array<{ __typename?: 'DumpsterDataType', dumpster_ID: number, dumpster_name: string } | null> }> | null } | null } | null } | null };
+export type OfficialCardsApplicationGetQuery = { official: { applications: { cards: { get: Array<{ cardsApplications_ID: number, cardsApplications_dateAdded: string, cardsApplications_dateReviewed: string | null, cardsApplications_typeID: number, cardsApplications_reviewedBy: number | null, cardsApplications_userID: number, cardsApplications_statusID: number, user: { users_name: string, users_ID: number }, dumpsters: Array<{ dumpster_ID: number, dumpster_name: string } | null> }> | null } | null } | null } | null };
 
 export type OfficialDumpstersApplicationGetQueryVariables = Exact<{
   props: OfficialApplicationsDumpstersQueryProps;
 }>;
 
 
-export type OfficialDumpstersApplicationGetQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', applications?: { __typename?: 'OfficialApplicationsQuery', dumpsters?: { __typename?: 'OfficialApplicationsDumpstersQuery', get?: Array<{ __typename?: 'NewDumpsterApplicationType', dumpstersApplications_ID: number, dumpstersApplications_dateAdded: string, dumpstersApplications_dateReviewed?: string | null, dumpstersApplications_typeID: number, dumpstersApplications_reviewedBy?: number | null, dumpstersApplications_userID: number, dumpstersApplications_dumpsterID: number, dumpstersApplications_statusID: number, dumpstersApplications_cardID: number, dumpstersApplications_dumpsterName: string, dumpstersApplications_userName: string, dumpstersApplications_cardNumber: string }> | null } | null } | null } | null };
+export type OfficialDumpstersApplicationGetQuery = { official: { applications: { dumpsters: { get: Array<{ dumpstersApplications_ID: number, dumpstersApplications_dateAdded: string, dumpstersApplications_dateReviewed: string | null, dumpstersApplications_typeID: number, dumpstersApplications_reviewedBy: number | null, dumpstersApplications_userID: number, dumpstersApplications_dumpsterID: number, dumpstersApplications_statusID: number, dumpstersApplications_cardID: number, dumpstersApplications_dumpsterName: string, dumpstersApplications_userName: string, dumpstersApplications_cardNumber: string }> | null } | null } | null } | null };
 
 export type OfficialAddressInfoApplicationGetQueryVariables = Exact<{
   props: OfficialApplicationsAddressInfoQueryProps;
 }>;
 
 
-export type OfficialAddressInfoApplicationGetQuery = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', applications?: { __typename?: 'OfficialApplicationsQuery', addressInfo?: { __typename?: 'OfficialApplicationsAddressInfoQuery', get?: Array<{ __typename?: 'NewAddressType', addressApplications_ID: number, addressApplications_dateAdded: string, addressApplications_dateReviewed?: string | null, addressApplications_typeID: number, addressApplications_reviewedBy?: number | null, addressApplications_userID: number, addressApplications_statusID: number, addressApplications_street: string, addressApplications_houseNumber: string, addressApplications_apartamentNumber?: string | null, addressApplications_postCode: string, addressApplications_city: string, addressApplications_addressTypeID: number, addressApplications_communityID: number, addressApplications_addressID?: number | null, user: { __typename?: 'OfficialApplicationsUserInfoType', users_ID: number, users_name: string } }> | null } | null } | null } | null };
+export type OfficialAddressInfoApplicationGetQuery = { official: { applications: { addressInfo: { get: Array<{ addressApplications_ID: number, addressApplications_dateAdded: string, addressApplications_dateReviewed: string | null, addressApplications_typeID: number, addressApplications_reviewedBy: number | null, addressApplications_userID: number, addressApplications_statusID: number, addressApplications_street: string, addressApplications_houseNumber: string, addressApplications_apartamentNumber: string | null, addressApplications_postCode: string, addressApplications_city: string, addressApplications_addressTypeID: number, addressApplications_communityID: number, addressApplications_addressID: number | null, user: { users_ID: number, users_name: string } }> | null } | null } | null } | null };
 
 export type OfficialAddressInfoApplicationGet3QueryVariables = Exact<{
   props: OfficialApplicationsAddressInfoQueryProps;
 }>;
 
 
-export type OfficialAddressInfoApplicationGet3Query = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', applications?: { __typename?: 'OfficialApplicationsQuery', addressInfo?: { __typename?: 'OfficialApplicationsAddressInfoQuery', get?: Array<{ __typename?: 'NewAddressType', addressApplications_ID: number, addressApplications_dateAdded: string, addressApplications_dateReviewed?: string | null, addressApplications_typeID: number, addressApplications_reviewedBy?: number | null, addressApplications_userID: number, addressApplications_statusID: number, addressApplications_street: string, addressApplications_houseNumber: string, addressApplications_apartamentNumber?: string | null, addressApplications_postCode: string, addressApplications_city: string, addressApplications_addressTypeID: number, addressApplications_communityID: number, addressApplications_addressID?: number | null, user: { __typename?: 'OfficialApplicationsUserInfoType', users_ID: number, users_name: string } }> | null } | null } | null } | null };
+export type OfficialAddressInfoApplicationGet3Query = { official: { applications: { addressInfo: { get: Array<{ addressApplications_ID: number, addressApplications_dateAdded: string, addressApplications_dateReviewed: string | null, addressApplications_typeID: number, addressApplications_reviewedBy: number | null, addressApplications_userID: number, addressApplications_statusID: number, addressApplications_street: string, addressApplications_houseNumber: string, addressApplications_apartamentNumber: string | null, addressApplications_postCode: string, addressApplications_city: string, addressApplications_addressTypeID: number, addressApplications_communityID: number, addressApplications_addressID: number | null, user: { users_ID: number, users_name: string } }> | null } | null } | null } | null };
 
 export type OfficialAddressInfoApplicationGet2QueryVariables = Exact<{
   props: OfficialApplicationsAddressInfoQueryProps;
 }>;
 
 
-export type OfficialAddressInfoApplicationGet2Query = { __typename?: 'Query', official?: { __typename?: 'OfficialQuery', applications?: { __typename?: 'OfficialApplicationsQuery', addressInfo?: { __typename?: 'OfficialApplicationsAddressInfoQuery', get?: Array<{ __typename?: 'NewAddressType', addressApplications_ID: number, addressApplications_dateAdded: string, addressApplications_dateReviewed?: string | null, addressApplications_typeID: number, addressApplications_reviewedBy?: number | null, addressApplications_userID: number, addressApplications_statusID: number, addressApplications_street: string, addressApplications_houseNumber: string, addressApplications_apartamentNumber?: string | null, addressApplications_postCode: string, addressApplications_city: string, addressApplications_addressTypeID: number, addressApplications_communityID: number, addressApplications_addressID?: number | null, user: { __typename?: 'OfficialApplicationsUserInfoType', users_ID: number, users_name: string } }> | null } | null } | null } | null };
+export type OfficialAddressInfoApplicationGet2Query = { official: { applications: { addressInfo: { get: Array<{ addressApplications_ID: number, addressApplications_dateAdded: string, addressApplications_dateReviewed: string | null, addressApplications_typeID: number, addressApplications_reviewedBy: number | null, addressApplications_userID: number, addressApplications_statusID: number, addressApplications_street: string, addressApplications_houseNumber: string, addressApplications_apartamentNumber: string | null, addressApplications_postCode: string, addressApplications_city: string, addressApplications_addressTypeID: number, addressApplications_communityID: number, addressApplications_addressID: number | null, user: { users_ID: number, users_name: string } }> | null } | null } | null } | null };
 
 export type UserApplicationCancelMutationVariables = Exact<{
   props: UserApplicationCancelMutationProps;
 }>;
 
 
-export type UserApplicationCancelMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', applications?: { __typename?: 'UserApplicationsMutation', cancel?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type UserApplicationCancelMutation = { user: { applications: { cancel: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type UserApplicationsGetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type UserApplicationsGetQuery = { __typename?: 'Query', user?: { __typename?: 'UserQuery', applications?: { __typename?: 'UserApplicationsQuery', get?: { __typename?: 'UserApplicationsType', cards: Array<{ __typename?: 'UserApplicationCardType', cardsApplications_ID: number, cardsApplications_userID: number, cardsApplications_statusID: number, cardsApplications_typeID: number, cardsApplications_dateAdded: string, cardsApplications_dateReviewed?: string | null }>, dumpsters: Array<{ __typename?: 'NewDumpsterApplicationType', dumpstersApplications_statusID: number, dumpstersApplications_typeID: number, dumpstersApplications_ID: number, dumpstersApplications_dateAdded: string, dumpstersApplications_cardID: number, dumpstersApplications_dumpsterID: number, dumpstersApplications_dateReviewed?: string | null }>, address: Array<{ __typename?: 'ApplicationAddressType', addressApplications_statusID: number, addressApplications_ID: number, addressApplications_typeID: number, addressApplications_addressTypeID: number, addressApplications_dateAdded: string, addressApplications_street: string, addressApplications_houseNumber: string, addressApplications_apartamentNumber?: string | null, addressApplications_postCode: string, addressApplications_city: string, addressApplications_dateReviewed?: string | null }>, personalData: Array<{ __typename?: 'NewUserInfoType', personalDataApplications_statusID: number, personalDataApplications_ID: number, personalDataApplications_dateAdded: string, personalDataApplications_name: string, personalDataApplications_dateReviewed?: string | null }> } | null } | null } | null };
+export type UserApplicationsGetQuery = { user: { applications: { get: { cards: Array<{ cardsApplications_ID: number, cardsApplications_userID: number, cardsApplications_statusID: number, cardsApplications_typeID: number, cardsApplications_dateAdded: string, cardsApplications_dateReviewed: string | null }>, dumpsters: Array<{ dumpstersApplications_statusID: number, dumpstersApplications_typeID: number, dumpstersApplications_ID: number, dumpstersApplications_dateAdded: string, dumpstersApplications_cardID: number, dumpstersApplications_dumpsterID: number, dumpstersApplications_dateReviewed: string | null }>, address: Array<{ addressApplications_statusID: number, addressApplications_ID: number, addressApplications_typeID: number, addressApplications_addressTypeID: number, addressApplications_dateAdded: string, addressApplications_street: string, addressApplications_houseNumber: string, addressApplications_apartamentNumber: string | null, addressApplications_postCode: string, addressApplications_city: string, addressApplications_dateReviewed: string | null }>, personalData: Array<{ personalDataApplications_statusID: number, personalDataApplications_ID: number, personalDataApplications_dateAdded: string, personalDataApplications_name: string, personalDataApplications_dateReviewed: string | null }> } | null } | null } | null };
 
 export type CommonDumpstersGetQueryVariables = Exact<{
   props: CommonDumpstersGetQueryProps;
 }>;
 
 
-export type CommonDumpstersGetQuery = { __typename?: 'Query', common?: { __typename?: 'CommonQuery', dumpsters?: { __typename?: 'CommonDumpstersQuery', get?: Array<{ __typename?: 'CommonDumpstersInfoType', dumpster_ID: number, dumpster_name: string, dumpster_description?: string | null, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean }> | null } | null } | null };
+export type CommonDumpstersGetQuery = { common: { dumpsters: { get: Array<{ dumpster_ID: number, dumpster_name: string, dumpster_description: string | null, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean }> | null } | null } | null };
 
 export type UserDumpstersAddMutationVariables = Exact<{
   props: UserDumpstersAddMutationProps;
 }>;
 
 
-export type UserDumpstersAddMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', dumpsters?: { __typename?: 'UserDumpstersMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum, description?: string | null } } | null } | null } | null };
+export type UserDumpstersAddMutation = { user: { dumpsters: { add: { status: { message: StatusEnum, description: string | null } } | null } | null } | null };
 
 export type CompanyDumpstersAddMutationVariables = Exact<{
   props: CompanyDumpstersAddMutationProps;
 }>;
 
 
-export type CompanyDumpstersAddMutation = { __typename?: 'Mutation', company?: { __typename?: 'CompanyMutation', dumpsters?: { __typename?: 'CompanyDumpstersMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum, description?: string | null } } | null } | null } | null };
+export type CompanyDumpstersAddMutation = { company: { dumpsters: { add: { status: { message: StatusEnum, description: string | null } } | null } | null } | null };
 
 export type CommonDumpstersGet5QueryVariables = Exact<{
   props: CommonDumpstersGetQueryProps;
 }>;
 
 
-export type CommonDumpstersGet5Query = { __typename?: 'Query', common?: { __typename?: 'CommonQuery', dumpsters?: { __typename?: 'CommonDumpstersQuery', get?: Array<{ __typename?: 'CommonDumpstersInfoType', dumpster_ID: number, dumpster_name: string, dumpster_description?: string | null, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean }> | null } | null } | null };
+export type CommonDumpstersGet5Query = { common: { dumpsters: { get: Array<{ dumpster_ID: number, dumpster_name: string, dumpster_description: string | null, dumpster_street: string, dumpster_city: string, dumpster_postCode: string, dumpster_communityID: number, dumpster_houseNumbers: string, dumpster_hasError: boolean }> | null } | null } | null };
 
 export type UserCardsAddMutationVariables = Exact<{
   props: UserCardsAddMutationProps;
 }>;
 
 
-export type UserCardsAddMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', cards?: { __typename?: 'UserCardsMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type UserCardsAddMutation = { user: { cards: { add: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type UserCardsDeleteMutationVariables = Exact<{
   props: UserCardsDeleteMutationProps;
 }>;
 
 
-export type UserCardsDeleteMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', cards?: { __typename?: 'UserCardsMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type UserCardsDeleteMutation = { user: { cards: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type UserDumpstersDeleteMutationVariables = Exact<{
   props: UserDumpstersDeleteMutationProps;
 }>;
 
 
-export type UserDumpstersDeleteMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', dumpsters?: { __typename?: 'UserDumpstersMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
-
-export type UserGarbagesQueryVariables = Exact<{
-  props: UserGarbageGetQueryProps;
-}>;
-
-
-export type UserGarbagesQuery = { __typename?: 'Query', user?: { __typename?: 'UserQuery', garbage?: { __typename?: 'UserGarbageQuery', get?: { __typename?: 'UserGarbageGetQueryResult', result: { __typename?: 'UserGarbageSummaryQuery', pieChart: { __typename?: 'GarbagePieChartType', total: number, garbageTypes: Array<{ __typename?: 'GarbageSummaryByTypesType', color: string, mass: number, type: string, typeID?: number | null }> }, lineChart: Array<{ __typename?: 'GarbageLineChartType', garbage_sum: number, garbage_typeID: number, month: string, monthIndex: number, waste_name: string, garbage_fullDate: string }> } } | null } | null } | null };
+export type UserDumpstersDeleteMutation = { user: { dumpsters: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type BaseDataUpdateMutationVariables = Exact<{
   props: UserInfoProfileMutationProps;
 }>;
 
 
-export type BaseDataUpdateMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', info?: { __typename?: 'UserInfoMutation', profile: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } } | null } | null };
+export type BaseDataUpdateMutation = { user: { info: { profile: { status: { message: StatusEnum } } } | null } | null };
 
 export type ContactUpdateMutationVariables = Exact<{
   props: UserInfoContactsMutationProps;
 }>;
 
 
-export type ContactUpdateMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', info?: { __typename?: 'UserInfoMutation', contacts: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } } | null } | null };
+export type ContactUpdateMutation = { user: { info: { contacts: { status: { message: StatusEnum } } } | null } | null };
 
 export type PinUpdateMutationVariables = Exact<{
   props: UserInfoPinMutationProps;
 }>;
 
 
-export type PinUpdateMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', info?: { __typename?: 'UserInfoMutation', pin: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } } | null } | null };
+export type PinUpdateMutation = { user: { info: { pin: { status: { message: StatusEnum } } } | null } | null };
 
 export type PasswordUpdateMutationVariables = Exact<{
   props: UserInfoPasswordMutationProps;
 }>;
 
 
-export type PasswordUpdateMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', info?: { __typename?: 'UserInfoMutation', password: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } } | null } | null };
+export type PasswordUpdateMutation = { user: { info: { password: { status: { message: StatusEnum } } } | null } | null };
 
 export type UserAddressInfoAddMutationVariables = Exact<{
   props: UserAddressInfoAddMutationProps;
 }>;
 
 
-export type UserAddressInfoAddMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', addressInfo?: { __typename?: 'UserAddressInfoMutation', add?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum, description?: string | null } } | null } | null } | null };
+export type UserAddressInfoAddMutation = { user: { addressInfo: { add: { status: { message: StatusEnum, description: string | null } } | null } | null } | null };
 
 export type TerritorialDivisonFullData1QueryVariables = Exact<{
   props: TerritorialFullDataGetQueryProps;
 }>;
 
 
-export type TerritorialDivisonFullData1Query = { __typename?: 'Query', territorialDivision?: { __typename?: 'TerritorialDivisionQuery', fullData?: { __typename?: 'TerritorialFullDataQuery', get: { __typename?: 'TerritorialDivisionFullDataType', voivodeship: { __typename?: 'VoivodeshipInfoType', voivodeship_ID: number, voivodeship_name: string, voivodeship_description?: string | null }, municipality: { __typename?: 'MunicipalityInfoType', municipality_ID: number, municipality_name: string, municipality_description: string, municipality_voivodeshipID: number }, community: { __typename?: 'CommunityInfoType', community_ID: number, community_name: string, community_description: string, community_voivodeshipID: number, community_municipalityID: number } } } | null } | null };
+export type TerritorialDivisonFullData1Query = { territorialDivision: { fullData: { get: { voivodeship: { voivodeship_ID: number, voivodeship_name: string, voivodeship_description: string | null }, municipality: { municipality_ID: number, municipality_name: string, municipality_description: string, municipality_voivodeshipID: number }, community: { community_ID: number, community_name: string, community_description: string, community_voivodeshipID: number, community_municipalityID: number } } } | null } | null };
 
 export type UserAddressInfoDeleteMutationVariables = Exact<{
   props: UserAddressInfoDeleteMutationProps;
 }>;
 
 
-export type UserAddressInfoDeleteMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', addressInfo?: { __typename?: 'UserAddressInfoMutation', delete?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type UserAddressInfoDeleteMutation = { user: { addressInfo: { delete: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type UserAddressInfoEditMutationVariables = Exact<{
   props: UserAddressInfoEditMutationProps;
 }>;
 
 
-export type UserAddressInfoEditMutation = { __typename?: 'Mutation', user?: { __typename?: 'UserMutation', addressInfo?: { __typename?: 'UserAddressInfoMutation', edit?: { __typename?: 'MutationResponseType', status: { __typename?: 'MutationResponseStatusType', message: StatusEnum } } | null } | null } | null };
+export type UserAddressInfoEditMutation = { user: { addressInfo: { edit: { status: { message: StatusEnum } } | null } | null } | null };
 
 export type CurrentUser1QueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type CurrentUser1Query = { __typename?: 'Query', user?: { __typename?: 'UserQuery', info?: { __typename?: 'UserInfoQuery', get?: { __typename?: 'OfficialSelectedUserDataType', userType: number, basicInfo: { __typename?: 'OfficialUserSearchType', users_ID: number }, cards: Array<{ __typename?: 'OfficialCardsTypeWDumpstersType', usersCards_ID: number, usersCards_statusID: number, usersCards_number: string, usersCards_rentedToUserID?: number | null, dumpsters: Array<{ __typename?: 'DumpsterInfoType', dumpster_ID: number, dumpster_name: string, dumpster_city: string, dumpster_street: string, dumpster_houseNumbers: string } | null> } | null> } | null } | null } | null };
+export type CurrentUser1Query = { user: { info: { get: { userType: number, basicInfo: { users_ID: number }, cards: Array<{ usersCards_ID: number, usersCards_statusID: number, usersCards_number: string, usersCards_rentedToUserID: number | null, dumpsters: Array<{ dumpster_ID: number, dumpster_name: string, dumpster_city: string, dumpster_street: string, dumpster_houseNumbers: string } | null> } | null> } | null } | null } | null };
 
 export type UserCardsInfoQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type UserCardsInfoQuery = { __typename?: 'Query', user?: { __typename?: 'UserQuery', card?: { __typename?: 'UserCardQuery', cardsAndDumpsters?: Array<{ __typename?: 'CardsWithMatchingDumpstersType', usersCards_ID: number, usersCards_number: string, dumpsters: Array<{ __typename?: 'DumpsterMathingCardInfoType', dumpster_city: string, dumpster_houseNumbers: string, dumpster_name: string, dumpster_street: string }> }> | null } | null } | null };
+export type UserCardsInfoQuery = { user: { card: { cardsAndDumpsters: Array<{ usersCards_ID: number, usersCards_number: string, dumpsters: Array<{ dumpster_city: string, dumpster_houseNumbers: string, dumpster_name: string, dumpster_street: string }> }> | null } | null } | null };
 
 export type UserContractGetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type UserContractGetQuery = { __typename?: 'Query', user?: { __typename?: 'UserQuery', contract?: { __typename?: 'UserContractQuery', get: { __typename?: 'UserContractType', userContracts?: Array<{ __typename?: 'UserContractMainType', usersContract_ID: number, usersContract_userID: number, usersContract_number: string, usersContract_dateFrom: string, usersContract_dateTo: string, usersContract_statusID: number, usersContract_communityID: number, rates?: { __typename?: 'RateType', paper?: number | null, plastic?: number | null, glass?: number | null, bio?: number | null, mixed?: number | null } | null }> | null, housingAssociationContracts?: Array<{ __typename?: 'UserContractDumpsterType', dumpsterContract_ID: number, dumpsterContract_number: string, dumpsterContract_dumpsterID: number, dumpsterContract_dateFrom: string, dumpsterContract_dateTo: string, dumpsterContract_statusID: number, dumpsterContract_communityID: number, rates?: { __typename?: 'RateType', paper?: number | null, plastic?: number | null, glass?: number | null, bio?: number | null, mixed?: number | null } | null }> | null } } | null } | null };
+export type UserContractGetQuery = { user: { contract: { get: { userContracts: Array<{ usersContract_ID: number, usersContract_userID: number, usersContract_number: string, usersContract_dateFrom: string, usersContract_dateTo: string, usersContract_statusID: number, usersContract_communityID: number, rates: { paper: number | null, plastic: number | null, glass: number | null, bio: number | null, mixed: number | null } | null }> | null, housingAssociationContracts: Array<{ dumpsterContract_ID: number, dumpsterContract_number: string, dumpsterContract_dumpsterID: number, dumpsterContract_dateFrom: string, dumpsterContract_dateTo: string, dumpsterContract_statusID: number, dumpsterContract_communityID: number, rates: { paper: number | null, plastic: number | null, glass: number | null, bio: number | null, mixed: number | null } | null }> | null } } | null } | null };
 
 
 export const CurrentUserDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"CurrentUser"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"info"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"get"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"userType"}},{"kind":"Field","name":{"kind":"Name","value":"basicInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"users_ID"}},{"kind":"Field","name":{"kind":"Name","value":"users_statusID"}},{"kind":"Field","name":{"kind":"Name","value":"users_name"}},{"kind":"Field","name":{"kind":"Name","value":"users_identificationNumber"}},{"kind":"Field","name":{"kind":"Name","value":"users_login"}},{"kind":"Field","name":{"kind":"Name","value":"users_phoneNumber"}}]}},{"kind":"Field","name":{"kind":"Name","value":"addressInfo"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"usersAddress_communityID"}},{"kind":"Field","name":{"kind":"Name","value":"usersAddress_typeID"}},{"kind":"Field","name":{"kind":"Name","value":"usersAddress_ID"}},{"kind":"Field","name":{"kind":"Name","value":"usersAddress_street"}},{"kind":"Field","name":{"kind":"Name","value":"usersAddress_houseNumber"}},{"kind":"Field","name":{"kind":"Name","value":"usersAddress_apartamentNumber"}},{"kind":"Field","name":{"kind":"Name","value":"usersAddress_postCode"}},{"kind":"Field","name":{"kind":"Name","value":"usersAddress_city"}}]}},{"kind":"Field","name":{"kind":"Name","value":"cards"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"usersCards_ID"}},{"kind":"Field","name":{"kind":"Name","value":"usersCards_number"}}]}},{"kind":"Field","name":{"kind":"Name","value":"dumpsters"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dumpster_ID"}},{"kind":"Field","name":{"kind":"Name","value":"dumpster_name"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<CurrentUserQuery, CurrentUserQueryVariables>;
@@ -3022,7 +1324,6 @@ export const CommonDumpstersGet5Document = {"kind":"Document","definitions":[{"k
 export const UserCardsAddDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UserCardsAdd"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"props"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserCardsAddMutationProps"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"cards"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"add"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"props"},"value":{"kind":"Variable","name":{"kind":"Name","value":"props"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"status"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<UserCardsAddMutation, UserCardsAddMutationVariables>;
 export const UserCardsDeleteDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UserCardsDelete"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"props"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserCardsDeleteMutationProps"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"cards"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"props"},"value":{"kind":"Variable","name":{"kind":"Name","value":"props"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"status"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<UserCardsDeleteMutation, UserCardsDeleteMutationVariables>;
 export const UserDumpstersDeleteDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"UserDumpstersDelete"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"props"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserDumpstersDeleteMutationProps"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"dumpsters"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"delete"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"props"},"value":{"kind":"Variable","name":{"kind":"Name","value":"props"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"status"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<UserDumpstersDeleteMutation, UserDumpstersDeleteMutationVariables>;
-export const UserGarbagesDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"UserGarbages"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"props"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserGarbageGetQueryProps"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"garbage"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"get"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"result"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"props"},"value":{"kind":"Variable","name":{"kind":"Name","value":"props"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"pieChart"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"total"}},{"kind":"Field","name":{"kind":"Name","value":"garbageTypes"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"color"}},{"kind":"Field","name":{"kind":"Name","value":"mass"}},{"kind":"Field","name":{"kind":"Name","value":"type"}},{"kind":"Field","name":{"kind":"Name","value":"typeID"}}]}}]}},{"kind":"Field","name":{"kind":"Name","value":"lineChart"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"garbage_sum"}},{"kind":"Field","name":{"kind":"Name","value":"garbage_typeID"}},{"kind":"Field","name":{"kind":"Name","value":"month"}},{"kind":"Field","name":{"kind":"Name","value":"monthIndex"}},{"kind":"Field","name":{"kind":"Name","value":"waste_name"}},{"kind":"Field","name":{"kind":"Name","value":"garbage_fullDate"}}]}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<UserGarbagesQuery, UserGarbagesQueryVariables>;
 export const BaseDataUpdateDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"BaseDataUpdate"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"props"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserInfoProfileMutationProps"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"info"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"profile"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"props"},"value":{"kind":"Variable","name":{"kind":"Name","value":"props"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"status"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<BaseDataUpdateMutation, BaseDataUpdateMutationVariables>;
 export const ContactUpdateDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"ContactUpdate"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"props"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserInfoContactsMutationProps"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"info"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"contacts"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"props"},"value":{"kind":"Variable","name":{"kind":"Name","value":"props"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"status"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<ContactUpdateMutation, ContactUpdateMutationVariables>;
 export const PinUpdateDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"mutation","name":{"kind":"Name","value":"PINUpdate"},"variableDefinitions":[{"kind":"VariableDefinition","variable":{"kind":"Variable","name":{"kind":"Name","value":"props"}},"type":{"kind":"NonNullType","type":{"kind":"NamedType","name":{"kind":"Name","value":"UserInfoPINMutationProps"}}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"user"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"info"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"pin"},"arguments":[{"kind":"Argument","name":{"kind":"Name","value":"props"},"value":{"kind":"Variable","name":{"kind":"Name","value":"props"}}}],"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"status"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"message"}}]}}]}}]}}]}}]}}]} as unknown as DocumentNode<PinUpdateMutation, PinUpdateMutationVariables>;

@@ -38,3 +38,7 @@ React Router is upgraded to 7, and GraphQL and several server libraries are upda
 ## Stage 3 follow-up
 
 See [STAGE3.md](STAGE3.md) for the next implementation and its verification. Stage 2 audit counts above remain historical.
+
+## Stage 4 follow-up
+
+See [STAGE4.md](STAGE4.md) for the architecture refactoring, code splitting, GraphQL migration, report service and residual technical debt.

@@ -1,8 +1,9 @@
+import { lazy } from 'react'
 import { useAuth } from '@/auth/authProvider'
-import { UserView } from '@/components/domains/user/views/UserMainView'
-import { OfficialView } from '@/components/domains/official/view/OfficialMainView'
-import { AdminView } from '@/components/domains/admin/AdminView'
-import { CompanyView } from '@/components/domains/company/views/CompanyMainView/CompanyMainView'
+const UserView = lazy(() => import('@/components/domains/user/views/UserMainView').then(module => ({ default: module.UserView })))
+const OfficialView = lazy(() => import('@/components/domains/official/view/OfficialMainView').then(module => ({ default: module.OfficialView })))
+const AdminView = lazy(() => import('@/components/domains/admin/AdminView').then(module => ({ default: module.AdminView })))
+const CompanyView = lazy(() => import('@/components/domains/company/views/CompanyMainView/CompanyMainView').then(module => ({ default: module.CompanyView })))
 import { UserType } from '@/types/UserType'
 import { Status } from '@/types/Status'
 

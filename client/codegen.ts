@@ -6,6 +6,6 @@ const config: CodegenConfig = {
   generates: {
     './src/gql/': { preset: 'client' },
   },
-  ignoreNoDocuments: true,
+  ignoreNoDocuments: false,
 }
 export default config

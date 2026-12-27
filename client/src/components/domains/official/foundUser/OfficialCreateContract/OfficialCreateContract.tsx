@@ -12,7 +12,7 @@ import { graphql } from '@/gql'
 import { Input } from '@/components/domains/common/Input'
 import { FormModal } from '@/components/domains/common/FormModal'
 import { useAuth } from '@/auth/authProvider'
-import { type UserContractRatesType } from '@/gql/commonTypes'
+type UserContractRatesType = { paper: number; plastic: number; glass: number; bio: number; mixed: number }
 
 const officialCreateContractMutation = graphql(`
   mutation OfficialUserContractsAdd(
