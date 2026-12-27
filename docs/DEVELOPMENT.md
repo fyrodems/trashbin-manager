@@ -108,3 +108,9 @@ Set `SMOKE_URL` if the isolated application uses a different origin, and
 `CHROMIUM_PATH` to an existing compatible Chromium executable if needed.
 The default target is `http://127.0.0.1:4000`. These regression checks do not
 certify production write workflows or replace a full authorization audit.
+
+## Stage 3 local runtime
+
+Use Node 22.22+ and npm. For a disposable demo create and seed with an owner connection, then provision `trashbin_demo_reader` using [the deployment guide](DEPLOYMENT.md). Set DATABASE_URL to the reader URL before starting the server or invoking `node scripts/smoke-db.cjs`. Startup rejects writable credentials. Do not use any hosted database for DB regression tests.
+
+After server schema generation, run `npm run codegen --prefix client` and commit the regenerated GraphQL artifacts. CI checks the artifacts against regeneration. Run `node --test scripts/test-demo-traffic.cjs` after the server build.

@@ -41,6 +41,26 @@ async function main() {
         await page.waitForURL('**/home')
         await visibleText(new RegExp('Demo – ' + scenario.role))
         await visibleText(scenario.dashboard)
+        if (scenario.role === 'Mieszkaniec') {
+          await page.getByLabel('Udział poszczególnych rodzajów odpadów').waitFor({ state: 'visible' })
+          await page.getByLabel('Masa odpadów w ostatnich 30 dniach').waitFor({ state: 'visible' })
+          await page.goto(base + '/statistics')
+          await page.getByLabel('Roczna masa odpadów według rodzaju').waitFor({ state: 'visible' })
+          await page.goto(base + '/home')
+        }
+        if (['Firma', 'Spółdzielnia'].includes(scenario.role)) {
+          await page.getByLabel('Masa odpadów według rodzaju').waitFor({ state: 'visible' })
+        }
+        if (['Urzędnik', 'Superurzędnik'].includes(scenario.role)) {
+          await page.goto(base + '/users')
+          await visibleText('Strona 1')
+          await page.getByRole('link', { name: /Mieszkaniec Demo/ }).waitFor({ state: 'visible' })
+          assert.equal(await page.getByRole('button', { name: 'Poprzednia' }).isDisabled(), true)
+          assert.equal(await page.getByRole('button', { name: 'Następna' }).isDisabled(), true)
+          await page.getByLabel('Wyszukaj mieszkańca').fill('NIEISTNIEJACY')
+          await visibleText('Brak użytkowników spełniających kryteria wyszukiwania')
+          await page.goto(base + '/home')
+        }
 
         // Click a role-specific navigation item and prove real fixture data is displayed.
         if (scenario.link) {

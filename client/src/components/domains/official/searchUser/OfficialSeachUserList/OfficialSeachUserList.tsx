@@ -85,7 +85,7 @@ export const OfficialSearchUserList: React.FC<FoundUsersListProps> = ({
         <Divider />
 
         <Table
-          pagination={{ pageSize: 5, position: ['bottomCenter'] }}
+          pagination={false}
           columns={columns}
           dataSource={tableData}
         />

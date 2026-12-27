@@ -130,11 +130,11 @@ export const AdminOfficialsList: React.FC = () => {
       dataIndex: 'users_statusID',
       render: (text: string) => (
         <>
-          {(Number(text) === 1 ? (
+          {!text ? 'Brak danych' : Number(text) === 1 ? (
             <span className={styles.statusInfoActive}>Aktywny</span>
           ) : (
             <span className={styles.statusInfoBlocked}>Zablokowany</span>
-          )) || 'Brak danych'}
+          )}
         </>
       ),
     },

@@ -1,7 +1,7 @@
 import 'dotenv/config'
 import express from 'express'
 import cookieParser from 'cookie-parser'
-import { expressMiddleware } from '@apollo/server/express4'
+import { expressMiddleware } from '@as-integrations/express4'
 import { resolve } from 'node:path'
 import { existsSync } from 'node:fs'
 import { server } from './server'
@@ -11,6 +11,8 @@ import prisma from '../db'
 import { createAccessToken } from '../auth/helpers/accessToken'
 import { clearCookies } from '../auth/helpers/cookies'
 import { demoGraphQLGuard } from './demoGraphQL'
+import { demoTrafficLimit, demoRequestLog } from './demoTraffic'
+import { assertReadOnlyDatabase } from './demoDatabase'
 
 const demo = process.env.DEMO_MODE === 'true'
 const roles = new Set([4, 5, 6, 7, 9, 10])
@@ -20,6 +22,7 @@ async function start() {
     throw new Error('Public deployment is supported only in isolated DEMO_MODE pending a full authorization audit.')
   }
   if (demo) {
+    await assertReadOnlyDatabase()
     const users = await prisma.users.findMany({ select: { users_login: true, users_typeID: true } })
     if (users.length !== roles.size || users.some(user => !roles.has(user.users_typeID) || user.users_login !== `role-${user.users_typeID}@demo.invalid`)) {
       throw new Error('Demo requires a dedicated, seeded database with exactly six synthetic users')
@@ -35,6 +38,13 @@ async function start() {
     res.set('Content-Security-Policy', "frame-ancestors 'none'")
     next()
   })
+  // Render has one trusted reverse proxy; never trust arbitrary forwarded chains.
+  if (process.env.RENDER === 'true') app.set('trust proxy', 1)
+  if (demo) {
+    app.use(['/api', '/graphql'], demoRequestLog)
+    app.use('/api/demo/login', demoTrafficLimit(Date.now, 30, 180, 8))
+    app.use('/graphql', demoTrafficLimit())
+  }
   app.use(cookieParser())
   app.use(express.json({ limit: '100kb' }))
   app.use(['/api', '/graphql'], (_req, res, next) => {
@@ -82,4 +92,4 @@ async function start() {
   }
   app.listen(Number(process.env.PORT || 4000), demo ? '0.0.0.0' : '127.0.0.1', () => console.log('Trashbin Manager listening'))
 }
-start().catch(error => { console.error(error); process.exit(1) })
+start().catch(() => { console.error('Trashbin Manager startup failed; check demo database permissions, fixtures and configuration.'); process.exit(1) })

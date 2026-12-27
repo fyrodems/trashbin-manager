@@ -1,4 +1,4 @@
-# Security — stage 2
+# Security — stages 2 and 3
 
 ## Supported deployment boundary
 
@@ -36,3 +36,10 @@ The regression suite (`scripts/smoke-demo.mjs`, `scripts/smoke-ui.cjs`) and CI u
 ## Reporting issues
 
 Report suspected security issues privately to the repository maintainers, without including credentials, personal information or exploit details in public issues. Test only locally or against an environment explicitly authorized for testing.
+
+## Stage 3 controls
+
+- Database-level read-only login: a startup probe rejects elevated privileges, schema CREATE, table ownership/membership and write grants (including column grants) in the configured schema. CI independently attempts a harmless no-match write through an unguarded Prisma client and requires a permission denial. This is a defense-in-depth check, not an audit of every database object or permission outside the demo schema.
+- The runtime only receives the reader URL; the migration/seed role is used separately. See [DEPLOYMENT.md](DEPLOYMENT.md).
+- Bounded resident-search pages, fail-closed top-level list limits, local request budgets and minimal structured request telemetry. These do not replace distributed throttling, DB statement timeouts or production monitoring.
+- See [STAGE3.md](STAGE3.md) for precise limits, dependency changes and outstanding work.

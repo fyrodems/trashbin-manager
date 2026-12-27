@@ -35,6 +35,9 @@ jobs:
       - run: npm run build --prefix server
         env:
           NODE_ENV: production
+      - run: node --test scripts/test-demo-traffic.cjs
+      - run: npm run codegen --prefix client
+      - run: git diff --exit-code -- client/src/gql
       - run: npm run typecheck --prefix client
       - run: npm run build --prefix client
       - name: Install pinned browser smoke tools
@@ -47,6 +50,11 @@ jobs:
           npm run db:deploy
           npm run demo:seed
           npm run demo:seed
+      - name: Provision isolated read-only runtime role
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE trashbin_demo_reader LOGIN PASSWORD 'ci-reader-only'"
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f server/prisma/postgresql/demo-runtime.sql
+          echo 'DATABASE_URL=postgresql://trashbin_demo_reader:ci-reader-only@localhost:5432/trashbin_demo' >> "$GITHUB_ENV"
       - run: node scripts/smoke-db.cjs
       - name: API and browser regression tests
         env:

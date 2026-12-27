@@ -142,6 +142,14 @@ for (const role of roles) {
   }
 
   if ([5, 6].includes(role)) {
+    const page = props => `{ official { users { get { result(props: { ${props} }) { users_ID } } } } }`
+    const firstPage = await read(page('limit: 1, offset: 0'), cookie)
+    assert.deepEqual(firstPage.official.users.get.result, [{ users_ID: 4 }])
+    const nextPage = await read(page('limit: 1, offset: 1'), cookie)
+    assert.deepEqual(nextPage.official.users.get.result, [])
+    await denied(page('limit: 101'), cookie, 'excessive page size')
+    await denied(page('offset: -1'), cookie, 'negative page offset')
+    await denied(page('offset: 10001'), cookie, 'excessive page offset')
     const dumpsters = (await read('{ official { dumpsters { get { dumpster_ID } } } }', cookie)).official.dumpsters.get
     assert.deepEqual(dumpsters.map(d => d.dumpster_ID), [3], 'only municipal demo shelter')
     const bin = id => `{ official { bins { get(props: { dumpsterBin_ID: ${id} }) { dumpsterBin_ID dumpsterBin_dumpsterID } } } }`
@@ -191,6 +199,16 @@ for (const role of roles) {
     }
   }
 
+  // Representative valid write workflows, including foreign resource IDs.
+  // The HTTP demo gate must block every role before any resolver runs.
+  for (const query of [
+    'mutation { user { cards { delete(props: { usersCards_ID: 9 }) { description } } } }',
+    'mutation { official { users { delete(props: { user_ID: 9 }) { description } } } }',
+    'mutation { admin { dumpsters { delete(props: { dumpster_ID: 1 }) { description } } } }',
+    'mutation { company { occupants { add(props: { company_ID: 9, occupant_ID: 4 }) { description } } } }',
+  ]) {
+    assert.equal((await request('/graphql', { query }, cookie)).status, 403)
+  }
   // Reject all writes before forwarding to GraphQL resolvers.
   assert.equal((await request('/graphql', { query: 'mutation { __typename }' }, cookie)).status, 403)
   const logout = await request('/api/auth/logout', {}, cookie)

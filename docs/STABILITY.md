@@ -34,3 +34,7 @@ React Router is upgraded to 7, and GraphQL and several server libraries are upda
 - Representative route and API smoke tests do not certify every business workflow or real-data isolation. No real data, live database configuration or live service is modified by this branch.
 - Keep the existing deployment until the stage 2 PR passes CI and is reviewed. See [SECURITY.md](SECURITY.md) for the residual risks and real-data prerequisites.
 - Next stage: modernize the critical development toolchain, chart and server dependency stacks, implement a least-privilege demo DB credential, add bounded pagination, rate limiting, monitoring and scoped write-workflow tests before considering production use.
+
+## Stage 3 follow-up
+
+See [STAGE3.md](STAGE3.md) for the next implementation and its verification. Stage 2 audit counts above remain historical.

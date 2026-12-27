@@ -1,39 +1,41 @@
 /* eslint-disable */
 import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 export type Maybe<T> = T | null;
-export type InputMaybe<T> = Maybe<T>;
+export type InputMaybe<T> = T | null | undefined;
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
 export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
+export type MakeEmpty<T extends { [key: string]: unknown }, K extends keyof T> = { [_ in K]?: never };
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: string;
-  String: string;
-  Boolean: boolean;
-  Int: number;
-  Float: number;
+  ID: { input: string; output: string; }
+  String: { input: string; output: string; }
+  Boolean: { input: boolean; output: boolean; }
+  Int: { input: number; output: number; }
+  Float: { input: number; output: number; }
 };
 
 export type AddressApplicationArchiveType = {
   __typename?: 'AddressApplicationArchiveType';
-  addressApplications_ID: Scalars['Int'];
-  addressApplications_addressID?: Maybe<Scalars['Int']>;
-  addressApplications_addressTypeID: Scalars['Int'];
-  addressApplications_apartamentNumber?: Maybe<Scalars['String']>;
-  addressApplications_city: Scalars['String'];
-  addressApplications_communityID: Scalars['Int'];
-  addressApplications_dateAdded: Scalars['String'];
-  addressApplications_dateReviewed?: Maybe<Scalars['String']>;
-  addressApplications_houseNumber: Scalars['String'];
-  addressApplications_postCode: Scalars['String'];
-  addressApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  addressApplications_statusID: Scalars['Int'];
-  addressApplications_street: Scalars['String'];
-  addressApplications_typeID: Scalars['Int'];
-  addressApplications_userID: Scalars['Int'];
-  addressApplications_userIdentificationNumber: Scalars['String'];
-  addressApplications_userLogin: Scalars['String'];
-  addressApplications_userName: Scalars['String'];
+  addressApplications_ID: Scalars['Int']['output'];
+  addressApplications_addressID?: Maybe<Scalars['Int']['output']>;
+  addressApplications_addressTypeID: Scalars['Int']['output'];
+  addressApplications_apartamentNumber?: Maybe<Scalars['String']['output']>;
+  addressApplications_city: Scalars['String']['output'];
+  addressApplications_communityID: Scalars['Int']['output'];
+  addressApplications_dateAdded: Scalars['String']['output'];
+  addressApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  addressApplications_houseNumber: Scalars['String']['output'];
+  addressApplications_postCode: Scalars['String']['output'];
+  addressApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  addressApplications_statusID: Scalars['Int']['output'];
+  addressApplications_street: Scalars['String']['output'];
+  addressApplications_typeID: Scalars['Int']['output'];
+  addressApplications_userID: Scalars['Int']['output'];
+  addressApplications_userIdentificationNumber: Scalars['String']['output'];
+  addressApplications_userLogin: Scalars['String']['output'];
+  addressApplications_userName: Scalars['String']['output'];
 };
 
 export type AdminCardsOrdersMutation = {
@@ -52,51 +54,51 @@ export type AdminCardsOrdersQuery = {
 };
 
 export type AdminCardsOrdersVerifyAddMutationProps = {
-  cardsBulkOrder_ID: Scalars['Int'];
-  cardsNumbers: Array<Scalars['String']>;
-  isVerified: Scalars['Boolean'];
+  cardsBulkOrder_ID: Scalars['Int']['input'];
+  cardsNumbers: Array<Scalars['String']['input']>;
+  isVerified: Scalars['Boolean']['input'];
 };
 
 export type AdminChangeOfficialAndSuperOfficialChangePasswordProps = {
-  user_ID: Scalars['Int'];
-  user_confirmNewPassword: Scalars['String'];
-  user_newPassword: Scalars['String'];
+  user_ID: Scalars['Int']['input'];
+  user_confirmNewPassword: Scalars['String']['input'];
+  user_newPassword: Scalars['String']['input'];
 };
 
 export type AdminDumpstersAddMutationProps = {
-  bio_binsNumber: Scalars['Int'];
-  dumpster_city: Scalars['String'];
-  dumpster_communityID: Scalars['Int'];
-  dumpster_description?: InputMaybe<Scalars['String']>;
-  dumpster_houseNumbers: Scalars['String'];
-  dumpster_name: Scalars['String'];
-  dumpster_postCode: Scalars['String'];
-  dumpster_street: Scalars['String'];
-  glass_binsNumber: Scalars['Int'];
-  mixed_binsNumber: Scalars['Int'];
-  paper_binsNumber: Scalars['Int'];
-  plastic_binsNumber: Scalars['Int'];
+  bio_binsNumber: Scalars['Int']['input'];
+  dumpster_city: Scalars['String']['input'];
+  dumpster_communityID: Scalars['Int']['input'];
+  dumpster_description?: InputMaybe<Scalars['String']['input']>;
+  dumpster_houseNumbers: Scalars['String']['input'];
+  dumpster_name: Scalars['String']['input'];
+  dumpster_postCode: Scalars['String']['input'];
+  dumpster_street: Scalars['String']['input'];
+  glass_binsNumber: Scalars['Int']['input'];
+  mixed_binsNumber: Scalars['Int']['input'];
+  paper_binsNumber: Scalars['Int']['input'];
+  plastic_binsNumber: Scalars['Int']['input'];
 };
 
 export type AdminDumpstersBinEditMutationProps = {
-  dumpsterBin_ID: Scalars['Int'];
-  dumpsterBin_typeID: Scalars['Int'];
+  dumpsterBin_ID: Scalars['Int']['input'];
+  dumpsterBin_typeID: Scalars['Int']['input'];
 };
 
 export type AdminDumpstersDeleteMutationProps = {
-  dumpster_ID: Scalars['Int'];
+  dumpster_ID: Scalars['Int']['input'];
 };
 
 export type AdminDumpstersEditMutationProps = {
-  dumpster_ID: Scalars['Int'];
-  dumpster_city: Scalars['String'];
-  dumpster_communityID: Scalars['Int'];
-  dumpster_description?: InputMaybe<Scalars['String']>;
-  dumpster_hasError: Scalars['Boolean'];
-  dumpster_houseNumbers: Scalars['String'];
-  dumpster_name: Scalars['String'];
-  dumpster_postCode: Scalars['String'];
-  dumpster_street: Scalars['String'];
+  dumpster_ID: Scalars['Int']['input'];
+  dumpster_city: Scalars['String']['input'];
+  dumpster_communityID: Scalars['Int']['input'];
+  dumpster_description?: InputMaybe<Scalars['String']['input']>;
+  dumpster_hasError: Scalars['Boolean']['input'];
+  dumpster_houseNumbers: Scalars['String']['input'];
+  dumpster_name: Scalars['String']['input'];
+  dumpster_postCode: Scalars['String']['input'];
+  dumpster_street: Scalars['String']['input'];
 };
 
 export type AdminDumpstersMutation = {
@@ -129,12 +131,12 @@ export type AdminDumpstersMutationEditArgs = {
 
 export type AdminDumpstersOwnerType = {
   __typename?: 'AdminDumpstersOwnerType';
-  users_ID: Scalars['Int'];
-  users_identificationNumber: Scalars['String'];
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_phoneNumber?: Maybe<Scalars['String']>;
-  users_statusID: Scalars['Int'];
+  users_ID: Scalars['Int']['output'];
+  users_identificationNumber: Scalars['String']['output'];
+  users_login: Scalars['String']['output'];
+  users_name: Scalars['String']['output'];
+  users_phoneNumber?: Maybe<Scalars['String']['output']>;
+  users_statusID: Scalars['Int']['output'];
 };
 
 export type AdminDumpstersQuery = {
@@ -145,16 +147,16 @@ export type AdminDumpstersQuery = {
 export type AdminDumpstersSearchQueryResult = {
   __typename?: 'AdminDumpstersSearchQueryResult';
   bins: Array<Maybe<DumpsterBinType>>;
-  dumpster_ID: Scalars['Int'];
-  dumpster_city: Scalars['String'];
-  dumpster_communityID: Scalars['Int'];
-  dumpster_description?: Maybe<Scalars['String']>;
-  dumpster_hasError: Scalars['Boolean'];
-  dumpster_houseNumbers: Scalars['String'];
-  dumpster_name: Scalars['String'];
-  dumpster_postCode: Scalars['String'];
-  dumpster_statusID: Scalars['Int'];
-  dumpster_street: Scalars['String'];
+  dumpster_ID: Scalars['Int']['output'];
+  dumpster_city: Scalars['String']['output'];
+  dumpster_communityID: Scalars['Int']['output'];
+  dumpster_description?: Maybe<Scalars['String']['output']>;
+  dumpster_hasError: Scalars['Boolean']['output'];
+  dumpster_houseNumbers: Scalars['String']['output'];
+  dumpster_name: Scalars['String']['output'];
+  dumpster_postCode: Scalars['String']['output'];
+  dumpster_statusID: Scalars['Int']['output'];
+  dumpster_street: Scalars['String']['output'];
   owners: Array<Maybe<AdminDumpstersOwnerType>>;
 };
 
@@ -167,32 +169,32 @@ export type AdminMutation = {
 };
 
 export type AdminNewOfficialAddMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_street: Scalars['String'];
-  users_identificationNumber: Scalars['String'];
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_password: Scalars['String'];
-  users_phoneNumber: Scalars['String'];
-  users_typeID?: InputMaybe<Scalars['Int']>;
+  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
+  usersAddress_city: Scalars['String']['input'];
+  usersAddress_communityID: Scalars['Int']['input'];
+  usersAddress_houseNumber: Scalars['String']['input'];
+  usersAddress_postCode: Scalars['String']['input'];
+  usersAddress_street: Scalars['String']['input'];
+  users_identificationNumber: Scalars['String']['input'];
+  users_login: Scalars['String']['input'];
+  users_name: Scalars['String']['input'];
+  users_password: Scalars['String']['input'];
+  users_phoneNumber: Scalars['String']['input'];
+  users_typeID?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type AdminNewOrderType = {
   __typename?: 'AdminNewOrderType';
-  cardsBulkOrder_ID: Scalars['Int'];
-  cardsBulkOrder_numOfCards: Scalars['Int'];
-  cardsBulkOrder_orderDate: Scalars['String'];
-  cardsBulkOrder_statusID: Scalars['Int'];
-  cardsBulkOrder_userID: Scalars['Int'];
+  cardsBulkOrder_ID: Scalars['Int']['output'];
+  cardsBulkOrder_numOfCards: Scalars['Int']['output'];
+  cardsBulkOrder_orderDate: Scalars['String']['output'];
+  cardsBulkOrder_statusID: Scalars['Int']['output'];
+  cardsBulkOrder_userID: Scalars['Int']['output'];
   user: AdminUserInfoType;
 };
 
 export type AdminOfficialsDeleteMutationProps = {
-  user_ID: Scalars['Int'];
+  user_ID: Scalars['Int']['input'];
 };
 
 export type AdminOfficialsMutation = {
@@ -223,13 +225,13 @@ export type AdminOfficialsQuery = {
 };
 
 export type AdminOwnersAddMutationProps = {
-  dumpster_ID: Scalars['Int'];
-  user_ID: Scalars['Int'];
+  dumpster_ID: Scalars['Int']['input'];
+  user_ID: Scalars['Int']['input'];
 };
 
 export type AdminOwnersDeleteMutationProps = {
-  dumpster_ID: Scalars['Int'];
-  user_ID: Scalars['Int'];
+  dumpster_ID: Scalars['Int']['input'];
+  user_ID: Scalars['Int']['input'];
 };
 
 export type AdminOwnersMutation = {
@@ -257,47 +259,47 @@ export type AdminQuery = {
 
 export type AdminUserAddressType = {
   __typename?: 'AdminUserAddressType';
-  usersAddress_ID: Scalars['Int'];
-  usersAddress_apartamentNumber?: Maybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_statusID: Scalars['Int'];
-  usersAddress_street: Scalars['String'];
-  usersAddress_typeID: Scalars['Int'];
-  usersAddress_userID: Scalars['Int'];
+  usersAddress_ID: Scalars['Int']['output'];
+  usersAddress_apartamentNumber?: Maybe<Scalars['String']['output']>;
+  usersAddress_city: Scalars['String']['output'];
+  usersAddress_communityID: Scalars['Int']['output'];
+  usersAddress_houseNumber: Scalars['String']['output'];
+  usersAddress_postCode: Scalars['String']['output'];
+  usersAddress_statusID: Scalars['Int']['output'];
+  usersAddress_street: Scalars['String']['output'];
+  usersAddress_typeID: Scalars['Int']['output'];
+  usersAddress_userID: Scalars['Int']['output'];
 };
 
 export type AdminUserInfoType = {
   __typename?: 'AdminUserInfoType';
   addresses: Array<AdminUserAddressType>;
-  users_ID: Scalars['Int'];
-  users_identificationNumber: Scalars['String'];
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_phoneNumber?: Maybe<Scalars['String']>;
-  users_statusID: Scalars['Int'];
-  users_typeID: Scalars['Int'];
+  users_ID: Scalars['Int']['output'];
+  users_identificationNumber: Scalars['String']['output'];
+  users_login: Scalars['String']['output'];
+  users_name: Scalars['String']['output'];
+  users_phoneNumber?: Maybe<Scalars['String']['output']>;
+  users_statusID: Scalars['Int']['output'];
+  users_typeID: Scalars['Int']['output'];
 };
 
 export type ApplicationAddressType = {
   __typename?: 'ApplicationAddressType';
-  addressApplications_ID: Scalars['Int'];
-  addressApplications_addressID?: Maybe<Scalars['Int']>;
-  addressApplications_addressTypeID: Scalars['Int'];
-  addressApplications_apartamentNumber?: Maybe<Scalars['String']>;
-  addressApplications_city: Scalars['String'];
-  addressApplications_communityID: Scalars['Int'];
-  addressApplications_dateAdded: Scalars['String'];
-  addressApplications_dateReviewed?: Maybe<Scalars['String']>;
-  addressApplications_houseNumber: Scalars['String'];
-  addressApplications_postCode: Scalars['String'];
-  addressApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  addressApplications_statusID: Scalars['Int'];
-  addressApplications_street: Scalars['String'];
-  addressApplications_typeID: Scalars['Int'];
-  addressApplications_userID: Scalars['Int'];
+  addressApplications_ID: Scalars['Int']['output'];
+  addressApplications_addressID?: Maybe<Scalars['Int']['output']>;
+  addressApplications_addressTypeID: Scalars['Int']['output'];
+  addressApplications_apartamentNumber?: Maybe<Scalars['String']['output']>;
+  addressApplications_city: Scalars['String']['output'];
+  addressApplications_communityID: Scalars['Int']['output'];
+  addressApplications_dateAdded: Scalars['String']['output'];
+  addressApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  addressApplications_houseNumber: Scalars['String']['output'];
+  addressApplications_postCode: Scalars['String']['output'];
+  addressApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  addressApplications_statusID: Scalars['Int']['output'];
+  addressApplications_street: Scalars['String']['output'];
+  addressApplications_typeID: Scalars['Int']['output'];
+  addressApplications_userID: Scalars['Int']['output'];
 };
 
 export type ApplicationArchiveType = {
@@ -310,18 +312,18 @@ export type ApplicationArchiveType = {
 
 export type ApplicationCardType = {
   __typename?: 'ApplicationCardType';
-  cardsApplications_ID: Scalars['Int'];
-  cardsApplications_dateAdded: Scalars['String'];
-  cardsApplications_dateReviewed?: Maybe<Scalars['String']>;
-  cardsApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  cardsApplications_statusID: Scalars['Int'];
-  cardsApplications_typeID: Scalars['Int'];
-  cardsApplications_userID: Scalars['Int'];
+  cardsApplications_ID: Scalars['Int']['output'];
+  cardsApplications_dateAdded: Scalars['String']['output'];
+  cardsApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  cardsApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  cardsApplications_statusID: Scalars['Int']['output'];
+  cardsApplications_typeID: Scalars['Int']['output'];
+  cardsApplications_userID: Scalars['Int']['output'];
 };
 
 export type AuthLoginMutationProps = {
-  users_login: Scalars['String'];
-  users_password: Scalars['String'];
+  users_login: Scalars['String']['input'];
+  users_password: Scalars['String']['input'];
 };
 
 export type AuthMutation = {
@@ -341,84 +343,84 @@ export type AuthMutationRegisterArgs = {
 };
 
 export type AuthRegisterMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_street: Scalars['String'];
-  users_identificationNumber: Scalars['String'];
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_password: Scalars['String'];
-  users_phoneNumber?: InputMaybe<Scalars['String']>;
+  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
+  usersAddress_city: Scalars['String']['input'];
+  usersAddress_communityID: Scalars['Int']['input'];
+  usersAddress_houseNumber: Scalars['String']['input'];
+  usersAddress_postCode: Scalars['String']['input'];
+  usersAddress_street: Scalars['String']['input'];
+  users_identificationNumber: Scalars['String']['input'];
+  users_login: Scalars['String']['input'];
+  users_name: Scalars['String']['input'];
+  users_password: Scalars['String']['input'];
+  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type BasicInfoType = {
   __typename?: 'BasicInfoType';
-  users_ID: Scalars['Int'];
+  users_ID: Scalars['Int']['output'];
   /** PESEL/NIP */
-  users_identificationNumber: Scalars['String'];
+  users_identificationNumber: Scalars['String']['output'];
   /** login/email */
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_phoneNumber?: Maybe<Scalars['String']>;
+  users_login: Scalars['String']['output'];
+  users_name: Scalars['String']['output'];
+  users_phoneNumber?: Maybe<Scalars['String']['output']>;
   /** ID statusu usera */
-  users_statusID: Scalars['Int'];
+  users_statusID: Scalars['Int']['output'];
 };
 
 export type CardApplicationArchiveType = {
   __typename?: 'CardApplicationArchiveType';
-  cardsApplications_ID: Scalars['Int'];
-  cardsApplications_dateAdded: Scalars['String'];
-  cardsApplications_dateReviewed?: Maybe<Scalars['String']>;
-  cardsApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  cardsApplications_statusID: Scalars['Int'];
-  cardsApplications_typeID: Scalars['Int'];
-  cardsApplications_userID: Scalars['Int'];
-  cardsApplications_userIdentificationNumber: Scalars['String'];
-  cardsApplications_userLogin: Scalars['String'];
-  cardsApplications_userName: Scalars['String'];
+  cardsApplications_ID: Scalars['Int']['output'];
+  cardsApplications_dateAdded: Scalars['String']['output'];
+  cardsApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  cardsApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  cardsApplications_statusID: Scalars['Int']['output'];
+  cardsApplications_typeID: Scalars['Int']['output'];
+  cardsApplications_userID: Scalars['Int']['output'];
+  cardsApplications_userIdentificationNumber: Scalars['String']['output'];
+  cardsApplications_userLogin: Scalars['String']['output'];
+  cardsApplications_userName: Scalars['String']['output'];
 };
 
 export type CardsBulkOrderType = {
   __typename?: 'CardsBulkOrderType';
-  cardsBulkOrder_ID: Scalars['Int'];
-  cardsBulkOrder_numOfCards: Scalars['Int'];
-  cardsBulkOrder_orderDate: Scalars['String'];
-  cardsBulkOrder_statusID: Scalars['Int'];
-  cardsBulkOrder_userID: Scalars['Int'];
+  cardsBulkOrder_ID: Scalars['Int']['output'];
+  cardsBulkOrder_numOfCards: Scalars['Int']['output'];
+  cardsBulkOrder_orderDate: Scalars['String']['output'];
+  cardsBulkOrder_statusID: Scalars['Int']['output'];
+  cardsBulkOrder_userID: Scalars['Int']['output'];
 };
 
 export type CardsWithMatchingDumpstersType = {
   __typename?: 'CardsWithMatchingDumpstersType';
   dumpsters: Array<DumpsterMathingCardInfoType>;
-  usersCards_ID: Scalars['Int'];
-  usersCards_number: Scalars['String'];
+  usersCards_ID: Scalars['Int']['output'];
+  usersCards_number: Scalars['String']['output'];
 };
 
 export type ChangePasswordMutationProps = {
-  user_ID: Scalars['Int'];
-  user_newPassword: Scalars['String'];
+  user_ID: Scalars['Int']['input'];
+  user_newPassword: Scalars['String']['input'];
 };
 
 export type CommonDumpstersGetQueryProps = {
-  communities: Array<Scalars['Int']>;
-  ownerID?: InputMaybe<Scalars['Int']>;
+  communities: Array<Scalars['Int']['input']>;
+  ownerID?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type CommonDumpstersInfoType = {
   __typename?: 'CommonDumpstersInfoType';
-  dumpster_ID: Scalars['Int'];
-  dumpster_city: Scalars['String'];
-  dumpster_communityID: Scalars['Int'];
-  dumpster_description?: Maybe<Scalars['String']>;
-  dumpster_hasError: Scalars['Boolean'];
+  dumpster_ID: Scalars['Int']['output'];
+  dumpster_city: Scalars['String']['output'];
+  dumpster_communityID: Scalars['Int']['output'];
+  dumpster_description?: Maybe<Scalars['String']['output']>;
+  dumpster_hasError: Scalars['Boolean']['output'];
   /** numery domów do których należy */
-  dumpster_houseNumbers: Scalars['String'];
-  dumpster_name: Scalars['String'];
-  dumpster_postCode: Scalars['String'];
-  dumpster_street: Scalars['String'];
+  dumpster_houseNumbers: Scalars['String']['output'];
+  dumpster_name: Scalars['String']['output'];
+  dumpster_postCode: Scalars['String']['output'];
+  dumpster_street: Scalars['String']['output'];
 };
 
 export type CommonDumpstersQuery = {
@@ -438,7 +440,7 @@ export type CommonQuery = {
 };
 
 export type CommonUserDataGetQueryProps = {
-  users_ID: Scalars['Int'];
+  users_ID: Scalars['Int']['input'];
 };
 
 export type CommonUserDataGetQueryType = {
@@ -458,39 +460,39 @@ export type CommonUserQueryGetArgs = {
 
 export type CommunityInfoType = {
   __typename?: 'CommunityInfoType';
-  community_ID: Scalars['Int'];
-  community_description: Scalars['String'];
-  community_municipalityID: Scalars['Int'];
-  community_name: Scalars['String'];
-  community_voivodeshipID: Scalars['Int'];
+  community_ID: Scalars['Int']['output'];
+  community_description: Scalars['String']['output'];
+  community_municipalityID: Scalars['Int']['output'];
+  community_name: Scalars['String']['output'];
+  community_voivodeshipID: Scalars['Int']['output'];
 };
 
 export type CompanyAddressAddMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_street: Scalars['String'];
-  usersAddress_typeID: Scalars['Int'];
-  usersAddress_userID: Scalars['Int'];
+  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
+  usersAddress_city: Scalars['String']['input'];
+  usersAddress_communityID: Scalars['Int']['input'];
+  usersAddress_houseNumber: Scalars['String']['input'];
+  usersAddress_postCode: Scalars['String']['input'];
+  usersAddress_street: Scalars['String']['input'];
+  usersAddress_typeID: Scalars['Int']['input'];
+  usersAddress_userID: Scalars['Int']['input'];
 };
 
 export type CompanyAddressDeleteMutationProps = {
-  usersAddress_ID: Scalars['Int'];
-  usersAddress_userID: Scalars['Int'];
+  usersAddress_ID: Scalars['Int']['input'];
+  usersAddress_userID: Scalars['Int']['input'];
 };
 
 export type CompanyAddressEditMutationProps = {
-  usersAddress_addressID: Scalars['Int'];
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_street: Scalars['String'];
-  usersAddress_typeID: Scalars['Int'];
-  usersAddress_userID: Scalars['Int'];
+  usersAddress_addressID: Scalars['Int']['input'];
+  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
+  usersAddress_city: Scalars['String']['input'];
+  usersAddress_communityID: Scalars['Int']['input'];
+  usersAddress_houseNumber: Scalars['String']['input'];
+  usersAddress_postCode: Scalars['String']['input'];
+  usersAddress_street: Scalars['String']['input'];
+  usersAddress_typeID: Scalars['Int']['input'];
+  usersAddress_userID: Scalars['Int']['input'];
 };
 
 export type CompanyAddressMutation = {
@@ -521,8 +523,8 @@ export type CompanyAddressQuery = {
 };
 
 export type CompanyCardsAddMutationProps = {
-  numOfCards: Scalars['Int'];
-  userID: Scalars['Int'];
+  numOfCards: Scalars['Int']['input'];
+  userID: Scalars['Int']['input'];
 };
 
 export type CompanyCardsMutation = {
@@ -541,13 +543,13 @@ export type CompanyCardsQuery = {
 };
 
 export type CompanyCardsRentAddMutationProps = {
-  cardID: Scalars['Int'];
-  userID: Scalars['Int'];
+  cardID: Scalars['Int']['input'];
+  userID: Scalars['Int']['input'];
 };
 
 export type CompanyCardsRentDeleteMutationProps = {
-  cardID: Scalars['Int'];
-  userID: Scalars['Int'];
+  cardID: Scalars['Int']['input'];
+  userID: Scalars['Int']['input'];
 };
 
 export type CompanyCardsRentMutation = {
@@ -567,9 +569,9 @@ export type CompanyCardsRentMutationDeleteArgs = {
 };
 
 export type CompanyDumpstersAddMutationProps = {
-  card_ID: Scalars['Int'];
-  dumpster_ID: Scalars['Int'];
-  user_ID: Scalars['Int'];
+  card_ID: Scalars['Int']['input'];
+  dumpster_ID: Scalars['Int']['input'];
+  user_ID: Scalars['Int']['input'];
 };
 
 export type CompanyDumpstersMutation = {
@@ -588,9 +590,9 @@ export type CompanyDumpstersQuery = {
 };
 
 export type CompanyGarbageGetQueryProps = {
-  company_ID: Scalars['Int'];
-  garbage_dateFrom: Scalars['String'];
-  garbage_dateTo: Scalars['String'];
+  company_ID: Scalars['Int']['input'];
+  garbage_dateFrom: Scalars['String']['input'];
+  garbage_dateTo: Scalars['String']['input'];
 };
 
 export type CompanyGarbageQuery = {
@@ -605,7 +607,7 @@ export type CompanyGarbageQueryGetArgs = {
 
 export type CompanyGarbageType = {
   __typename?: 'CompanyGarbageType';
-  dumpsterID: Scalars['Int'];
+  dumpsterID: Scalars['Int']['output'];
   garbage: RateType;
 };
 
@@ -626,9 +628,9 @@ export type CompanyInfoMutationProfileArgs = {
 };
 
 export type CompanyInfoProfileMutationProps = {
-  email?: InputMaybe<Scalars['String']>;
-  name?: InputMaybe<Scalars['String']>;
-  phoneNumber?: InputMaybe<Scalars['String']>;
+  email?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  phoneNumber?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type CompanyMutation = {
@@ -642,16 +644,16 @@ export type CompanyMutation = {
 };
 
 export type CompanyOccupantsAddMutationProps = {
-  company_ID: Scalars['Int'];
-  occupant_ID: Scalars['Int'];
+  company_ID: Scalars['Int']['input'];
+  occupant_ID: Scalars['Int']['input'];
 };
 
 export type CompanyOccupantsDeleteMutationProps = {
-  connection_ID: Scalars['Int'];
+  connection_ID: Scalars['Int']['input'];
 };
 
 export type CompanyOccupantsGetQueryProps = {
-  company_ID: Scalars['Int'];
+  company_ID: Scalars['Int']['input'];
 };
 
 export type CompanyOccupantsMutation = {
@@ -681,7 +683,7 @@ export type CompanyOccupantsQueryGetArgs = {
 };
 
 export type CompanyPiNnumberMutationProps = {
-  newPIN: Scalars['String'];
+  newPIN: Scalars['String']['input'];
 };
 
 export type CompanyQuery = {
@@ -696,120 +698,120 @@ export type CompanyQuery = {
 export type CompanyUserType = {
   __typename?: 'CompanyUserType';
   addresses?: Maybe<Array<Maybe<UsersAddressType>>>;
-  connection_ID?: Maybe<Scalars['Int']>;
-  users_ID: Scalars['Int'];
+  connection_ID?: Maybe<Scalars['Int']['output']>;
+  users_ID: Scalars['Int']['output'];
   /** PESEL/NIP */
-  users_identificationNumber: Scalars['String'];
+  users_identificationNumber: Scalars['String']['output'];
   /** login/email */
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_phoneNumber?: Maybe<Scalars['String']>;
+  users_login: Scalars['String']['output'];
+  users_name: Scalars['String']['output'];
+  users_phoneNumber?: Maybe<Scalars['String']['output']>;
   /** ID statusu usera */
-  users_statusID: Scalars['Int'];
+  users_statusID: Scalars['Int']['output'];
 };
 
 export type ContractType = {
   __typename?: 'ContractType';
   /** ID of the contract */
-  dumpsterContract_ID: Scalars['Int'];
-  dumpsterContract_communityID: Scalars['Int'];
-  dumpsterContract_dateFrom: Scalars['String'];
-  dumpsterContract_dateTo: Scalars['String'];
-  dumpsterContract_dumpsterID: Scalars['Int'];
+  dumpsterContract_ID: Scalars['Int']['output'];
+  dumpsterContract_communityID: Scalars['Int']['output'];
+  dumpsterContract_dateFrom: Scalars['String']['output'];
+  dumpsterContract_dateTo: Scalars['String']['output'];
+  dumpsterContract_dumpsterID: Scalars['Int']['output'];
   /** Contract number */
-  dumpsterContract_number: Scalars['String'];
-  dumpsterContract_statusID: Scalars['Int'];
+  dumpsterContract_number: Scalars['String']['output'];
+  dumpsterContract_statusID: Scalars['Int']['output'];
   rates?: Maybe<Array<Maybe<RateInfoType>>>;
 };
 
 export type DumpsterApplicationArchiveType = {
   __typename?: 'DumpsterApplicationArchiveType';
-  dumpstersApplications_ID: Scalars['Int'];
-  dumpstersApplications_cardID: Scalars['Int'];
-  dumpstersApplications_cardNumber: Scalars['String'];
-  dumpstersApplications_dateAdded: Scalars['String'];
-  dumpstersApplications_dateReviewed?: Maybe<Scalars['String']>;
-  dumpstersApplications_dumpsterID: Scalars['Int'];
-  dumpstersApplications_dumpsterNumber: Scalars['String'];
-  dumpstersApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  dumpstersApplications_statusID: Scalars['Int'];
-  dumpstersApplications_typeID: Scalars['Int'];
-  dumpstersApplications_userID: Scalars['Int'];
-  dumpstersApplications_userIdentificationNumber: Scalars['String'];
-  dumpstersApplications_userLogin: Scalars['String'];
-  dumpstersApplications_userName: Scalars['String'];
+  dumpstersApplications_ID: Scalars['Int']['output'];
+  dumpstersApplications_cardID: Scalars['Int']['output'];
+  dumpstersApplications_cardNumber: Scalars['String']['output'];
+  dumpstersApplications_dateAdded: Scalars['String']['output'];
+  dumpstersApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  dumpstersApplications_dumpsterID: Scalars['Int']['output'];
+  dumpstersApplications_dumpsterNumber: Scalars['String']['output'];
+  dumpstersApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  dumpstersApplications_statusID: Scalars['Int']['output'];
+  dumpstersApplications_typeID: Scalars['Int']['output'];
+  dumpstersApplications_userID: Scalars['Int']['output'];
+  dumpstersApplications_userIdentificationNumber: Scalars['String']['output'];
+  dumpstersApplications_userLogin: Scalars['String']['output'];
+  dumpstersApplications_userName: Scalars['String']['output'];
 };
 
 export type DumpsterBinType = {
   __typename?: 'DumpsterBinType';
-  dumpsterBin_ID: Scalars['Int'];
-  dumpsterBin_dumpsterID: Scalars['Int'];
-  dumpsterBin_isFull: Scalars['Boolean'];
-  dumpsterBin_typeID: Scalars['Int'];
+  dumpsterBin_ID: Scalars['Int']['output'];
+  dumpsterBin_dumpsterID: Scalars['Int']['output'];
+  dumpsterBin_isFull: Scalars['Boolean']['output'];
+  dumpsterBin_typeID: Scalars['Int']['output'];
 };
 
 export type DumpsterDataType = {
   __typename?: 'DumpsterDataType';
-  dumpster_ID: Scalars['Int'];
-  dumpster_city: Scalars['String'];
-  dumpster_communityID: Scalars['Int'];
-  dumpster_description?: Maybe<Scalars['String']>;
-  dumpster_hasError: Scalars['Boolean'];
-  dumpster_houseNumbers: Scalars['String'];
-  dumpster_name: Scalars['String'];
-  dumpster_postCode: Scalars['String'];
-  dumpster_street: Scalars['String'];
+  dumpster_ID: Scalars['Int']['output'];
+  dumpster_city: Scalars['String']['output'];
+  dumpster_communityID: Scalars['Int']['output'];
+  dumpster_description?: Maybe<Scalars['String']['output']>;
+  dumpster_hasError: Scalars['Boolean']['output'];
+  dumpster_houseNumbers: Scalars['String']['output'];
+  dumpster_name: Scalars['String']['output'];
+  dumpster_postCode: Scalars['String']['output'];
+  dumpster_street: Scalars['String']['output'];
 };
 
 export type DumpsterInfoType = {
   __typename?: 'DumpsterInfoType';
   bins: Array<Maybe<DumpsterBinType>>;
   contracts: Array<Maybe<ContractType>>;
-  dumpster_ID: Scalars['Int'];
-  dumpster_city: Scalars['String'];
+  dumpster_ID: Scalars['Int']['output'];
+  dumpster_city: Scalars['String']['output'];
   /** id gminy */
-  dumpster_communityID: Scalars['Int'];
-  dumpster_description?: Maybe<Scalars['String']>;
-  dumpster_hasError: Scalars['Boolean'];
+  dumpster_communityID: Scalars['Int']['output'];
+  dumpster_description?: Maybe<Scalars['String']['output']>;
+  dumpster_hasError: Scalars['Boolean']['output'];
   /** numery domów do których należy */
-  dumpster_houseNumbers: Scalars['String'];
-  dumpster_name: Scalars['String'];
-  dumpster_postCode: Scalars['String'];
-  dumpster_statusID: Scalars['Int'];
-  dumpster_street: Scalars['String'];
+  dumpster_houseNumbers: Scalars['String']['output'];
+  dumpster_name: Scalars['String']['output'];
+  dumpster_postCode: Scalars['String']['output'];
+  dumpster_statusID: Scalars['Int']['output'];
+  dumpster_street: Scalars['String']['output'];
 };
 
 export type DumpsterMathingCardInfoType = {
   __typename?: 'DumpsterMathingCardInfoType';
-  dumpster_city: Scalars['String'];
+  dumpster_city: Scalars['String']['output'];
   /** numery domów do których należy */
-  dumpster_houseNumbers: Scalars['String'];
-  dumpster_name: Scalars['String'];
-  dumpster_street: Scalars['String'];
+  dumpster_houseNumbers: Scalars['String']['output'];
+  dumpster_name: Scalars['String']['output'];
+  dumpster_street: Scalars['String']['output'];
 };
 
 export type GarbageLineChartType = {
   __typename?: 'GarbageLineChartType';
-  garbage_fullDate: Scalars['String'];
-  garbage_sum: Scalars['Int'];
-  garbage_typeID: Scalars['Int'];
-  month: Scalars['String'];
-  monthIndex: Scalars['Int'];
-  waste_name: Scalars['String'];
+  garbage_fullDate: Scalars['String']['output'];
+  garbage_sum: Scalars['Float']['output'];
+  garbage_typeID: Scalars['Int']['output'];
+  month: Scalars['String']['output'];
+  monthIndex: Scalars['Int']['output'];
+  waste_name: Scalars['String']['output'];
 };
 
 export type GarbagePieChartType = {
   __typename?: 'GarbagePieChartType';
   garbageTypes: Array<GarbageSummaryByTypesType>;
-  total: Scalars['Int'];
+  total: Scalars['Float']['output'];
 };
 
 export type GarbageSummaryByTypesType = {
   __typename?: 'GarbageSummaryByTypesType';
-  color: Scalars['String'];
-  mass: Scalars['Int'];
-  type: Scalars['String'];
-  typeID?: Maybe<Scalars['Int']>;
+  color: Scalars['String']['output'];
+  mass: Scalars['Float']['output'];
+  type: Scalars['String']['output'];
+  typeID?: Maybe<Scalars['Int']['output']>;
 };
 
 export type GenericStatusesType = {
@@ -817,10 +819,10 @@ export type GenericStatusesType = {
   Users: Array<UserInfoType>;
   UsersCards: Array<UsersCardsType>;
   UsersContract: Array<ContractType>;
-  status_ID: Scalars['Int'];
-  status_description?: Maybe<Scalars['String']>;
-  status_name: Scalars['String'];
-  status_type: Scalars['String'];
+  status_ID: Scalars['Int']['output'];
+  status_description?: Maybe<Scalars['String']['output']>;
+  status_name: Scalars['String']['output'];
+  status_type: Scalars['String']['output'];
 };
 
 export type GenericTypesType = {
@@ -829,43 +831,43 @@ export type GenericTypesType = {
   Rate: Array<RateInfoType>;
   Users: Array<UserInfoType>;
   UsersAddress: Array<UsersAddressType>;
-  type_ID: Scalars['Int'];
-  type_description?: Maybe<Scalars['String']>;
-  type_name: Scalars['String'];
-  type_type: Scalars['String'];
+  type_ID: Scalars['Int']['output'];
+  type_description?: Maybe<Scalars['String']['output']>;
+  type_name: Scalars['String']['output'];
+  type_type: Scalars['String']['output'];
 };
 
 export type HousingAssociationContractsType = {
   __typename?: 'HousingAssociationContractsType';
-  dumpsterContract_ID: Scalars['Int'];
-  dumpsterContract_communityID: Scalars['Int'];
-  dumpsterContract_dateFrom: Scalars['String'];
-  dumpsterContract_dateTo: Scalars['String'];
-  dumpsterContract_dumpsterID: Scalars['Int'];
-  dumpsterContract_number: Scalars['String'];
-  dumpsterContract_statusID: Scalars['Int'];
+  dumpsterContract_ID: Scalars['Int']['output'];
+  dumpsterContract_communityID: Scalars['Int']['output'];
+  dumpsterContract_dateFrom: Scalars['String']['output'];
+  dumpsterContract_dateTo: Scalars['String']['output'];
+  dumpsterContract_dumpsterID: Scalars['Int']['output'];
+  dumpsterContract_number: Scalars['String']['output'];
+  dumpsterContract_statusID: Scalars['Int']['output'];
   rates?: Maybe<HousingAssociationRatesType>;
 };
 
 export type HousingAssociationRatesType = {
   __typename?: 'HousingAssociationRatesType';
-  bio?: Maybe<Scalars['Int']>;
-  glass?: Maybe<Scalars['Int']>;
-  mixed?: Maybe<Scalars['Int']>;
-  paper?: Maybe<Scalars['Int']>;
-  plastic?: Maybe<Scalars['Int']>;
+  bio?: Maybe<Scalars['Int']['output']>;
+  glass?: Maybe<Scalars['Int']['output']>;
+  mixed?: Maybe<Scalars['Int']['output']>;
+  paper?: Maybe<Scalars['Int']['output']>;
+  plastic?: Maybe<Scalars['Int']['output']>;
 };
 
 export type IsUserExistProps = {
-  users_login: Scalars['String'];
+  users_login: Scalars['String']['input'];
 };
 
 export type MunicipalityInfoType = {
   __typename?: 'MunicipalityInfoType';
-  municipality_ID: Scalars['Int'];
-  municipality_description: Scalars['String'];
-  municipality_name: Scalars['String'];
-  municipality_voivodeshipID: Scalars['Int'];
+  municipality_ID: Scalars['Int']['output'];
+  municipality_description: Scalars['String']['output'];
+  municipality_name: Scalars['String']['output'];
+  municipality_voivodeshipID: Scalars['Int']['output'];
 };
 
 export type Mutation = {
@@ -879,111 +881,111 @@ export type Mutation = {
 
 export type MutationResponseStatusType = {
   __typename?: 'MutationResponseStatusType';
-  description?: Maybe<Scalars['String']>;
+  description?: Maybe<Scalars['String']['output']>;
   message: StatusEnum;
 };
 
 export type MutationResponseType = {
   __typename?: 'MutationResponseType';
-  description?: Maybe<Scalars['String']>;
+  description?: Maybe<Scalars['String']['output']>;
   status: MutationResponseStatusType;
 };
 
 export type NewAddressType = {
   __typename?: 'NewAddressType';
-  addressApplications_ID: Scalars['Int'];
-  addressApplications_addressID?: Maybe<Scalars['Int']>;
-  addressApplications_addressTypeID: Scalars['Int'];
-  addressApplications_apartamentNumber?: Maybe<Scalars['String']>;
-  addressApplications_city: Scalars['String'];
-  addressApplications_communityID: Scalars['Int'];
-  addressApplications_dateAdded: Scalars['String'];
-  addressApplications_dateReviewed?: Maybe<Scalars['String']>;
-  addressApplications_houseNumber: Scalars['String'];
-  addressApplications_postCode: Scalars['String'];
-  addressApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  addressApplications_statusID: Scalars['Int'];
-  addressApplications_street: Scalars['String'];
-  addressApplications_typeID: Scalars['Int'];
-  addressApplications_userID: Scalars['Int'];
+  addressApplications_ID: Scalars['Int']['output'];
+  addressApplications_addressID?: Maybe<Scalars['Int']['output']>;
+  addressApplications_addressTypeID: Scalars['Int']['output'];
+  addressApplications_apartamentNumber?: Maybe<Scalars['String']['output']>;
+  addressApplications_city: Scalars['String']['output'];
+  addressApplications_communityID: Scalars['Int']['output'];
+  addressApplications_dateAdded: Scalars['String']['output'];
+  addressApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  addressApplications_houseNumber: Scalars['String']['output'];
+  addressApplications_postCode: Scalars['String']['output'];
+  addressApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  addressApplications_statusID: Scalars['Int']['output'];
+  addressApplications_street: Scalars['String']['output'];
+  addressApplications_typeID: Scalars['Int']['output'];
+  addressApplications_userID: Scalars['Int']['output'];
   user: OfficialApplicationsUserInfoType;
 };
 
 export type NewCardType = {
   __typename?: 'NewCardType';
-  cardsApplications_ID: Scalars['Int'];
-  cardsApplications_dateAdded: Scalars['String'];
-  cardsApplications_dateReviewed?: Maybe<Scalars['String']>;
-  cardsApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  cardsApplications_statusID: Scalars['Int'];
-  cardsApplications_typeID: Scalars['Int'];
-  cardsApplications_userID: Scalars['Int'];
+  cardsApplications_ID: Scalars['Int']['output'];
+  cardsApplications_dateAdded: Scalars['String']['output'];
+  cardsApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  cardsApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  cardsApplications_statusID: Scalars['Int']['output'];
+  cardsApplications_typeID: Scalars['Int']['output'];
+  cardsApplications_userID: Scalars['Int']['output'];
   dumpsters: Array<Maybe<DumpsterDataType>>;
   user: UserInfoType;
 };
 
 export type NewDumpsterApplicationType = {
   __typename?: 'NewDumpsterApplicationType';
-  dumpstersApplications_ID: Scalars['Int'];
-  dumpstersApplications_cardID: Scalars['Int'];
-  dumpstersApplications_cardNumber: Scalars['String'];
-  dumpstersApplications_dateAdded: Scalars['String'];
-  dumpstersApplications_dateReviewed?: Maybe<Scalars['String']>;
-  dumpstersApplications_dumpsterID: Scalars['Int'];
-  dumpstersApplications_dumpsterName: Scalars['String'];
-  dumpstersApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  dumpstersApplications_statusID: Scalars['Int'];
-  dumpstersApplications_typeID: Scalars['Int'];
-  dumpstersApplications_userID: Scalars['Int'];
-  dumpstersApplications_userName: Scalars['String'];
+  dumpstersApplications_ID: Scalars['Int']['output'];
+  dumpstersApplications_cardID: Scalars['Int']['output'];
+  dumpstersApplications_cardNumber: Scalars['String']['output'];
+  dumpstersApplications_dateAdded: Scalars['String']['output'];
+  dumpstersApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  dumpstersApplications_dumpsterID: Scalars['Int']['output'];
+  dumpstersApplications_dumpsterName: Scalars['String']['output'];
+  dumpstersApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  dumpstersApplications_statusID: Scalars['Int']['output'];
+  dumpstersApplications_typeID: Scalars['Int']['output'];
+  dumpstersApplications_userID: Scalars['Int']['output'];
+  dumpstersApplications_userName: Scalars['String']['output'];
 };
 
 export type NewOrderType = {
   __typename?: 'NewOrderType';
-  cardsBulkOrder_ID: Scalars['Int'];
-  cardsBulkOrder_numOfCards: Scalars['Int'];
-  cardsBulkOrder_orderDate: Scalars['String'];
-  cardsBulkOrder_statusID: Scalars['Int'];
-  cardsBulkOrder_userID: Scalars['Int'];
+  cardsBulkOrder_ID: Scalars['Int']['output'];
+  cardsBulkOrder_numOfCards: Scalars['Int']['output'];
+  cardsBulkOrder_orderDate: Scalars['String']['output'];
+  cardsBulkOrder_statusID: Scalars['Int']['output'];
+  cardsBulkOrder_userID: Scalars['Int']['output'];
   user: UserInfoType;
 };
 
 export type NewUserInfoType = {
   __typename?: 'NewUserInfoType';
-  personalDataApplications_ID: Scalars['Int'];
-  personalDataApplications_dateAdded: Scalars['String'];
-  personalDataApplications_dateReviewed?: Maybe<Scalars['String']>;
-  personalDataApplications_name: Scalars['String'];
-  personalDataApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  personalDataApplications_statusID: Scalars['Int'];
-  personalDataApplications_typeID: Scalars['Int'];
-  personalDataApplications_userID: Scalars['Int'];
+  personalDataApplications_ID: Scalars['Int']['output'];
+  personalDataApplications_dateAdded: Scalars['String']['output'];
+  personalDataApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  personalDataApplications_name: Scalars['String']['output'];
+  personalDataApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  personalDataApplications_statusID: Scalars['Int']['output'];
+  personalDataApplications_typeID: Scalars['Int']['output'];
+  personalDataApplications_userID: Scalars['Int']['output'];
 };
 
 export type OfficialAddAddressInfoApplicationsVerifyMutationProps = {
-  addressApplications_ID: Scalars['Int'];
-  isVerified: Scalars['Boolean'];
-  reviewer: Scalars['Int'];
-  user_ID: Scalars['Int'];
+  addressApplications_ID: Scalars['Int']['input'];
+  isVerified: Scalars['Boolean']['input'];
+  reviewer: Scalars['Int']['input'];
+  user_ID: Scalars['Int']['input'];
 };
 
 export type OfficialAddDumpstersApplicationsVerifyMutationProps = {
-  card_ID: Scalars['Int'];
-  dumpster_ID: Scalars['Int'];
-  dumpstersApplications_ID: Scalars['Int'];
-  isVerified: Scalars['Boolean'];
-  reviewer: Scalars['Int'];
+  card_ID: Scalars['Int']['input'];
+  dumpster_ID: Scalars['Int']['input'];
+  dumpstersApplications_ID: Scalars['Int']['input'];
+  isVerified: Scalars['Boolean']['input'];
+  reviewer: Scalars['Int']['input'];
 };
 
 export type OfficialAddressInfoAddMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_street: Scalars['String'];
-  usersAddress_typeID: Scalars['Int'];
-  usersAddress_userID: Scalars['Int'];
+  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
+  usersAddress_city: Scalars['String']['input'];
+  usersAddress_communityID: Scalars['Int']['input'];
+  usersAddress_houseNumber: Scalars['String']['input'];
+  usersAddress_postCode: Scalars['String']['input'];
+  usersAddress_street: Scalars['String']['input'];
+  usersAddress_typeID: Scalars['Int']['input'];
+  usersAddress_userID: Scalars['Int']['input'];
 };
 
 export type OfficialAddressInfoApplicationsMutation = {
@@ -1009,19 +1011,19 @@ export type OfficialAddressInfoApplicationsMutationVerifyEditArgs = {
 };
 
 export type OfficialAddressInfoDeleteMutationProps = {
-  usersAddress_ID: Scalars['Int'];
-  usersAddress_userID: Scalars['Int'];
+  usersAddress_ID: Scalars['Int']['input'];
+  usersAddress_userID: Scalars['Int']['input'];
 };
 
 export type OfficialAddressInfoEditMutationProps = {
-  usersAddress_ID: Scalars['Int'];
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_street: Scalars['String'];
-  usersAddress_typeID: Scalars['Int'];
+  usersAddress_ID: Scalars['Int']['input'];
+  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
+  usersAddress_city: Scalars['String']['input'];
+  usersAddress_communityID: Scalars['Int']['input'];
+  usersAddress_houseNumber: Scalars['String']['input'];
+  usersAddress_postCode: Scalars['String']['input'];
+  usersAddress_street: Scalars['String']['input'];
+  usersAddress_typeID: Scalars['Int']['input'];
 };
 
 export type OfficialAddressInfoMutation = {
@@ -1057,7 +1059,7 @@ export type OfficialApplicationsAddressInfoQueryGetArgs = {
 };
 
 export type OfficialApplicationsAddressInfoQueryProps = {
-  users_data?: InputMaybe<Scalars['String']>;
+  users_data?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type OfficialApplicationsArchiveQuery = {
@@ -1076,7 +1078,7 @@ export type OfficialApplicationsCardsQueryGetArgs = {
 };
 
 export type OfficialApplicationsCardsQueryProps = {
-  users_data?: InputMaybe<Scalars['String']>;
+  users_data?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type OfficialApplicationsDumpstersQuery = {
@@ -1090,7 +1092,7 @@ export type OfficialApplicationsDumpstersQueryGetArgs = {
 };
 
 export type OfficialApplicationsDumpstersQueryProps = {
-  users_data?: InputMaybe<Scalars['String']>;
+  users_data?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type OfficialApplicationsMutation = {
@@ -1113,7 +1115,7 @@ export type OfficialApplicationsNewUsersQueryGetArgs = {
 };
 
 export type OfficialApplicationsNewUsersQueryProps = {
-  users_data?: InputMaybe<Scalars['String']>;
+  users_data?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type OfficialApplicationsQuery = {
@@ -1137,25 +1139,25 @@ export type OfficialApplicationsUserInfoQueryGetArgs = {
 };
 
 export type OfficialApplicationsUserInfoQueryProps = {
-  users_data?: InputMaybe<Scalars['String']>;
+  users_data?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type OfficialApplicationsUserInfoType = {
   __typename?: 'OfficialApplicationsUserInfoType';
   addresses?: Maybe<Array<Maybe<UsersAddressType>>>;
-  users_ID: Scalars['Int'];
+  users_ID: Scalars['Int']['output'];
   /** PESEL/NIP */
-  users_identificationNumber: Scalars['String'];
+  users_identificationNumber: Scalars['String']['output'];
   /** login/email */
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_phoneNumber?: Maybe<Scalars['String']>;
+  users_login: Scalars['String']['output'];
+  users_name: Scalars['String']['output'];
+  users_phoneNumber?: Maybe<Scalars['String']['output']>;
   /** ID statusu usera */
-  users_statusID: Scalars['Int'];
+  users_statusID: Scalars['Int']['output'];
 };
 
 export type OfficialBinGetQueryProps = {
-  dumpsterBin_ID: Scalars['Int'];
+  dumpsterBin_ID: Scalars['Int']['input'];
 };
 
 export type OfficialBinsQuery = {
@@ -1169,11 +1171,11 @@ export type OfficialBinsQueryGetArgs = {
 };
 
 export type OfficialCardsAddMutationProps = {
-  usersCards_number: Scalars['String'];
-  usersCards_numberPIN?: InputMaybe<Scalars['String']>;
+  usersCards_number: Scalars['String']['input'];
+  usersCards_numberPIN?: InputMaybe<Scalars['String']['input']>;
   /** id statusu karty */
-  usersCards_statusID: Scalars['Int'];
-  usersCards_userID: Scalars['Int'];
+  usersCards_statusID: Scalars['Int']['input'];
+  usersCards_userID: Scalars['Int']['input'];
 };
 
 export type OfficialCardsApplicationsMutation = {
@@ -1187,23 +1189,23 @@ export type OfficialCardsApplicationsMutationVerifyArgs = {
 };
 
 export type OfficialCardsApplicationsVerifyMutationProps = {
-  card_number?: InputMaybe<Scalars['String']>;
-  cardsApplications_ID: Scalars['Int'];
-  isVerified: Scalars['Boolean'];
-  reviewer: Scalars['Int'];
-  user_ID?: InputMaybe<Scalars['Int']>;
+  card_number?: InputMaybe<Scalars['String']['input']>;
+  cardsApplications_ID: Scalars['Int']['input'];
+  isVerified: Scalars['Boolean']['input'];
+  reviewer: Scalars['Int']['input'];
+  user_ID?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type OfficialCardsDeleteMutationProps = {
-  usersCards_ID: Scalars['Int'];
+  usersCards_ID: Scalars['Int']['input'];
 };
 
 export type OfficialCardsEditMutationProps = {
-  usersCards_ID: Scalars['Int'];
-  usersCards_number: Scalars['String'];
-  usersCards_numberPIN?: InputMaybe<Scalars['String']>;
+  usersCards_ID: Scalars['Int']['input'];
+  usersCards_number: Scalars['String']['input'];
+  usersCards_numberPIN?: InputMaybe<Scalars['String']['input']>;
   /** id statusu karty */
-  usersCards_statusID: Scalars['Int'];
+  usersCards_statusID: Scalars['Int']['input'];
 };
 
 export type OfficialCardsMutation = {
@@ -1231,38 +1233,38 @@ export type OfficialCardsMutationEditArgs = {
 export type OfficialCardsTypeWDumpstersType = {
   __typename?: 'OfficialCardsTypeWDumpstersType';
   dumpsters: Array<Maybe<DumpsterInfoType>>;
-  usersCards_ID: Scalars['Int'];
-  usersCards_number: Scalars['String'];
-  usersCards_numberPIN?: Maybe<Scalars['String']>;
-  usersCards_rentedToUserID?: Maybe<Scalars['Int']>;
+  usersCards_ID: Scalars['Int']['output'];
+  usersCards_number: Scalars['String']['output'];
+  usersCards_numberPIN?: Maybe<Scalars['String']['output']>;
+  usersCards_rentedToUserID?: Maybe<Scalars['Int']['output']>;
   /** id statusu karty */
-  usersCards_statusID: Scalars['Int'];
-  usersCards_userID: Scalars['Int'];
+  usersCards_statusID: Scalars['Int']['output'];
+  usersCards_userID: Scalars['Int']['output'];
 };
 
 export type OfficialContractsAddMutationProps = {
-  dumpsterContract_communityID: Scalars['Int'];
-  dumpsterContract_dateFrom: Scalars['String'];
-  dumpsterContract_dateTo: Scalars['String'];
-  dumpsterContract_dumpsterID: Scalars['Int'];
-  dumpsterContract_number: Scalars['String'];
-  dumpsterContract_statusID: Scalars['Int'];
+  dumpsterContract_communityID: Scalars['Int']['input'];
+  dumpsterContract_dateFrom: Scalars['String']['input'];
+  dumpsterContract_dateTo: Scalars['String']['input'];
+  dumpsterContract_dumpsterID: Scalars['Int']['input'];
+  dumpsterContract_number: Scalars['String']['input'];
+  dumpsterContract_statusID: Scalars['Int']['input'];
 };
 
 export type OfficialContractsArchivizeMutationProps = {
-  dumpsterContract_ID: Scalars['Int'];
+  dumpsterContract_ID: Scalars['Int']['input'];
 };
 
 export type OfficialContractsDeleteMutationProps = {
-  dumpsterContract_ID: Scalars['Int'];
+  dumpsterContract_ID: Scalars['Int']['input'];
 };
 
 export type OfficialContractsEditMutationProps = {
-  dumpsterContract_ID: Scalars['Int'];
-  dumpsterContract_dateFrom: Scalars['String'];
-  dumpsterContract_dateTo: Scalars['String'];
-  dumpsterContract_dumpsterID: Scalars['Int'];
-  dumpsterContract_statusID: Scalars['Int'];
+  dumpsterContract_ID: Scalars['Int']['input'];
+  dumpsterContract_dateFrom: Scalars['String']['input'];
+  dumpsterContract_dateTo: Scalars['String']['input'];
+  dumpsterContract_dumpsterID: Scalars['Int']['input'];
+  dumpsterContract_statusID: Scalars['Int']['input'];
 };
 
 export type OfficialContractsMutation = {
@@ -1294,17 +1296,17 @@ export type OfficialContractsMutationEditArgs = {
 };
 
 export type OfficialCreateUserAddMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_street: Scalars['String'];
-  users_identificationNumber: Scalars['String'];
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_password: Scalars['String'];
-  users_phoneNumber?: InputMaybe<Scalars['String']>;
+  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
+  usersAddress_city: Scalars['String']['input'];
+  usersAddress_communityID: Scalars['Int']['input'];
+  usersAddress_houseNumber: Scalars['String']['input'];
+  usersAddress_postCode: Scalars['String']['input'];
+  usersAddress_street: Scalars['String']['input'];
+  users_identificationNumber: Scalars['String']['input'];
+  users_login: Scalars['String']['input'];
+  users_name: Scalars['String']['input'];
+  users_password: Scalars['String']['input'];
+  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type OfficialCreateUserMutation = {
@@ -1318,10 +1320,10 @@ export type OfficialCreateUserMutationAddArgs = {
 };
 
 export type OfficialDeleteAddressInfoApplicationsVerifyMutationProps = {
-  addressApplications_ID: Scalars['Int'];
-  isVerified: Scalars['Boolean'];
-  reviewer: Scalars['Int'];
-  userAddress_ID: Scalars['Int'];
+  addressApplications_ID: Scalars['Int']['input'];
+  isVerified: Scalars['Boolean']['input'];
+  reviewer: Scalars['Int']['input'];
+  userAddress_ID: Scalars['Int']['input'];
 };
 
 export type OfficialDeleteUserMutation = {
@@ -1335,12 +1337,12 @@ export type OfficialDeleteUserMutationDeleteArgs = {
 };
 
 export type OfficialDeleteUserMutationProps = {
-  user_ID: Scalars['Int'];
+  user_ID: Scalars['Int']['input'];
 };
 
 export type OfficialDumpstersAddMutationProps = {
-  card_ID: Scalars['Int'];
-  dumpster_ID: Scalars['Int'];
+  card_ID: Scalars['Int']['input'];
+  dumpster_ID: Scalars['Int']['input'];
 };
 
 export type OfficialDumpstersApplicationsMutation = {
@@ -1354,8 +1356,8 @@ export type OfficialDumpstersApplicationsMutationVerifyAddArgs = {
 };
 
 export type OfficialDumpstersDeleteMutationProps = {
-  card_ID: Scalars['Int'];
-  dumpster_ID: Scalars['Int'];
+  card_ID: Scalars['Int']['input'];
+  dumpster_ID: Scalars['Int']['input'];
 };
 
 export type OfficialDumpstersMutation = {
@@ -1380,17 +1382,17 @@ export type OfficialDumpstersQuery = {
 };
 
 export type OfficialEditAddressInfoApplicationsVerifyMutationProps = {
-  addressApplications_ID: Scalars['Int'];
-  isVerified: Scalars['Boolean'];
-  reviewer: Scalars['Int'];
-  userAddress_ID: Scalars['Int'];
+  addressApplications_ID: Scalars['Int']['input'];
+  isVerified: Scalars['Boolean']['input'];
+  reviewer: Scalars['Int']['input'];
+  userAddress_ID: Scalars['Int']['input'];
 };
 
 export type OfficialEditUserInfoApplicationsVerifyMutationProps = {
-  isVerified: Scalars['Boolean'];
-  personalDataApplications_ID: Scalars['Int'];
-  reviewer: Scalars['Int'];
-  user_ID: Scalars['Int'];
+  isVerified: Scalars['Boolean']['input'];
+  personalDataApplications_ID: Scalars['Int']['input'];
+  reviewer: Scalars['Int']['input'];
+  user_ID: Scalars['Int']['input'];
 };
 
 export type OfficialMutation = {
@@ -1419,8 +1421,8 @@ export type OfficialNewUserApplicationMutationVerifyArgs = {
 };
 
 export type OfficialNewUserApplicationVerifyMutationProps = {
-  isVerified: Scalars['Boolean'];
-  userID: Scalars['Int'];
+  isVerified: Scalars['Boolean']['input'];
+  userID: Scalars['Int']['input'];
 };
 
 export type OfficialQuery = {
@@ -1434,19 +1436,19 @@ export type OfficialQuery = {
 };
 
 export type OfficialRatesAddMutationProps = {
-  rate_dumpsterContractID: Scalars['Int'];
-  rate_typeID: Scalars['Int'];
-  rate_value: Scalars['Float'];
+  rate_dumpsterContractID: Scalars['Int']['input'];
+  rate_typeID: Scalars['Int']['input'];
+  rate_value: Scalars['Float']['input'];
 };
 
 export type OfficialRatesDeleteMutationProps = {
-  rate_ID: Scalars['Int'];
+  rate_ID: Scalars['Int']['input'];
 };
 
 export type OfficialRatesEditMutationProps = {
-  rate_ID: Scalars['Int'];
-  rate_typeID: Scalars['Int'];
-  rate_value: Scalars['Float'];
+  rate_ID: Scalars['Int']['input'];
+  rate_typeID: Scalars['Int']['input'];
+  rate_value: Scalars['Float']['input'];
 };
 
 export type OfficialRatesMutation = {
@@ -1472,7 +1474,7 @@ export type OfficialRatesMutationEditArgs = {
 };
 
 export type OfficialSelectedUserDataGetQueryProps = {
-  users_ID: Scalars['Int'];
+  users_ID: Scalars['Int']['input'];
 };
 
 export type OfficialSelectedUserDataGetQueryResult = {
@@ -1502,38 +1504,38 @@ export type OfficialSelectedUserDataType = {
   cards: Array<Maybe<OfficialCardsTypeWDumpstersType>>;
   contracts?: Maybe<UserContractType>;
   dumpsters: Array<Maybe<DumpsterInfoType>>;
-  userType: Scalars['Int'];
+  userType: Scalars['Int']['output'];
 };
 
 export type OfficialUserContractsAddMutationProps = {
-  usersContract_communityID: Scalars['Int'];
-  usersContract_dateFrom: Scalars['String'];
-  usersContract_dateTo: Scalars['String'];
-  usersContract_number: Scalars['String'];
-  usersContract_rateBio: Scalars['Float'];
-  usersContract_rateGlass: Scalars['Float'];
-  usersContract_rateMixed: Scalars['Float'];
-  usersContract_ratePaper: Scalars['Float'];
-  usersContract_ratePlastic: Scalars['Float'];
-  usersContract_statusID: Scalars['Int'];
-  usersContract_userID: Scalars['Int'];
+  usersContract_communityID: Scalars['Int']['input'];
+  usersContract_dateFrom: Scalars['String']['input'];
+  usersContract_dateTo: Scalars['String']['input'];
+  usersContract_number: Scalars['String']['input'];
+  usersContract_rateBio: Scalars['Float']['input'];
+  usersContract_rateGlass: Scalars['Float']['input'];
+  usersContract_rateMixed: Scalars['Float']['input'];
+  usersContract_ratePaper: Scalars['Float']['input'];
+  usersContract_ratePlastic: Scalars['Float']['input'];
+  usersContract_statusID: Scalars['Int']['input'];
+  usersContract_userID: Scalars['Int']['input'];
 };
 
 export type OfficialUserContractsArchivizeMutationProps = {
-  usersContract_ID: Scalars['Int'];
+  usersContract_ID: Scalars['Int']['input'];
 };
 
 export type OfficialUserContractsEditMutationProps = {
-  usersContract_ID: Scalars['Int'];
-  usersContract_dateFrom: Scalars['String'];
-  usersContract_dateTo: Scalars['String'];
-  usersContract_number: Scalars['String'];
-  usersContract_rateBio: Scalars['Float'];
-  usersContract_rateGlass: Scalars['Float'];
-  usersContract_rateMixed: Scalars['Float'];
-  usersContract_ratePaper: Scalars['Float'];
-  usersContract_ratePlastic: Scalars['Float'];
-  usersContract_statusID: Scalars['Int'];
+  usersContract_ID: Scalars['Int']['input'];
+  usersContract_dateFrom: Scalars['String']['input'];
+  usersContract_dateTo: Scalars['String']['input'];
+  usersContract_number: Scalars['String']['input'];
+  usersContract_rateBio: Scalars['Float']['input'];
+  usersContract_rateGlass: Scalars['Float']['input'];
+  usersContract_rateMixed: Scalars['Float']['input'];
+  usersContract_ratePaper: Scalars['Float']['input'];
+  usersContract_ratePlastic: Scalars['Float']['input'];
+  usersContract_statusID: Scalars['Int']['input'];
 };
 
 export type OfficialUserContractsMutation = {
@@ -1569,18 +1571,20 @@ export type OfficialUserInfoApplicationsMutationVerifyEditArgs = {
 };
 
 export type OfficialUserInfoEditMutationProps = {
-  newPassword?: InputMaybe<Scalars['String']>;
-  oldPassword?: InputMaybe<Scalars['String']>;
-  users_ID: Scalars['Int'];
-  users_identificationNumber: Scalars['String'];
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_phoneNumber?: InputMaybe<Scalars['String']>;
-  users_statusID: Scalars['Int'];
+  newPassword?: InputMaybe<Scalars['String']['input']>;
+  oldPassword?: InputMaybe<Scalars['String']['input']>;
+  users_ID: Scalars['Int']['input'];
+  users_identificationNumber: Scalars['String']['input'];
+  users_login: Scalars['String']['input'];
+  users_name: Scalars['String']['input'];
+  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
+  users_statusID: Scalars['Int']['input'];
 };
 
 export type OfficialUserInfoGetQueryProps = {
-  users_name?: InputMaybe<Scalars['String']>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  offset?: InputMaybe<Scalars['Int']['input']>;
+  users_name?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type OfficialUserInfoGetQueryResult = {
@@ -1615,41 +1619,41 @@ export type OfficialUserInfoQueryGetArgs = {
 
 export type OfficialUserSearchType = {
   __typename?: 'OfficialUserSearchType';
-  users_ID: Scalars['Int'];
-  users_PINnumber?: Maybe<Scalars['String']>;
-  users_identificationNumber: Scalars['String'];
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_phoneNumber?: Maybe<Scalars['String']>;
-  users_statusID: Scalars['Int'];
+  users_ID: Scalars['Int']['output'];
+  users_PINnumber?: Maybe<Scalars['String']['output']>;
+  users_identificationNumber: Scalars['String']['output'];
+  users_login: Scalars['String']['output'];
+  users_name: Scalars['String']['output'];
+  users_phoneNumber?: Maybe<Scalars['String']['output']>;
+  users_statusID: Scalars['Int']['output'];
 };
 
 export type PersonalDataApplicationArchiveType = {
   __typename?: 'PersonalDataApplicationArchiveType';
-  personalDataApplications_ID: Scalars['Int'];
-  personalDataApplications_dateAdded: Scalars['String'];
-  personalDataApplications_dateReviewed?: Maybe<Scalars['String']>;
-  personalDataApplications_name: Scalars['String'];
-  personalDataApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  personalDataApplications_statusID: Scalars['Int'];
-  personalDataApplications_typeID: Scalars['Int'];
-  personalDataApplications_userID: Scalars['Int'];
-  personalDataApplications_userIdentificationNumber: Scalars['String'];
-  personalDataApplications_userLogin: Scalars['String'];
-  personalDataApplications_userName: Scalars['String'];
+  personalDataApplications_ID: Scalars['Int']['output'];
+  personalDataApplications_dateAdded: Scalars['String']['output'];
+  personalDataApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  personalDataApplications_name: Scalars['String']['output'];
+  personalDataApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  personalDataApplications_statusID: Scalars['Int']['output'];
+  personalDataApplications_typeID: Scalars['Int']['output'];
+  personalDataApplications_userID: Scalars['Int']['output'];
+  personalDataApplications_userIdentificationNumber: Scalars['String']['output'];
+  personalDataApplications_userLogin: Scalars['String']['output'];
+  personalDataApplications_userName: Scalars['String']['output'];
 };
 
 export type PersonalDataApplicationsType = {
   __typename?: 'PersonalDataApplicationsType';
-  personalDataApplications_ID: Scalars['Int'];
-  personalDataApplications_dateAdded: Scalars['String'];
-  personalDataApplications_dateReviewed?: Maybe<Scalars['String']>;
-  personalDataApplications_name: Scalars['String'];
-  personalDataApplications_oldName: Scalars['String'];
-  personalDataApplications_reviewedBy?: Maybe<Scalars['Int']>;
-  personalDataApplications_statusID: Scalars['Int'];
-  personalDataApplications_typeID: Scalars['Int'];
-  personalDataApplications_userID: Scalars['Int'];
+  personalDataApplications_ID: Scalars['Int']['output'];
+  personalDataApplications_dateAdded: Scalars['String']['output'];
+  personalDataApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  personalDataApplications_name: Scalars['String']['output'];
+  personalDataApplications_oldName: Scalars['String']['output'];
+  personalDataApplications_reviewedBy?: Maybe<Scalars['Int']['output']>;
+  personalDataApplications_statusID: Scalars['Int']['output'];
+  personalDataApplications_typeID: Scalars['Int']['output'];
+  personalDataApplications_userID: Scalars['Int']['output'];
 };
 
 export type Query = {
@@ -1664,32 +1668,32 @@ export type Query = {
 
 export type RateInfoType = {
   __typename?: 'RateInfoType';
-  rate_ID: Scalars['Int'];
-  rate_dumpsterContractID?: Maybe<Scalars['Int']>;
-  rate_statusID: Scalars['Int'];
-  rate_typeID: Scalars['Int'];
-  rate_userContractID?: Maybe<Scalars['Int']>;
-  rate_value: Scalars['Float'];
+  rate_ID: Scalars['Int']['output'];
+  rate_dumpsterContractID?: Maybe<Scalars['Int']['output']>;
+  rate_statusID: Scalars['Int']['output'];
+  rate_typeID: Scalars['Int']['output'];
+  rate_userContractID?: Maybe<Scalars['Int']['output']>;
+  rate_value: Scalars['Float']['output'];
 };
 
 export type RateLogsType = {
   __typename?: 'RateLogsType';
-  rateLogs_ID: Scalars['Int'];
-  rateLogs_changeDate: Scalars['String'];
+  rateLogs_ID: Scalars['Int']['output'];
+  rateLogs_changeDate: Scalars['String']['output'];
   /** Identyfikator użytkownika, który zmienia */
-  rateLogs_changeIDUser: Scalars['Int'];
-  rateLogs_changeSQL: Scalars['String'];
+  rateLogs_changeIDUser: Scalars['Int']['output'];
+  rateLogs_changeSQL: Scalars['String']['output'];
   /** Identyfikator stawki, której dane są zmieniane */
-  rateLogs_rateID: Scalars['Int'];
+  rateLogs_rateID: Scalars['Int']['output'];
 };
 
 export type RateType = {
   __typename?: 'RateType';
-  bio?: Maybe<Scalars['Float']>;
-  glass?: Maybe<Scalars['Float']>;
-  mixed?: Maybe<Scalars['Float']>;
-  paper?: Maybe<Scalars['Float']>;
-  plastic?: Maybe<Scalars['Float']>;
+  bio?: Maybe<Scalars['Float']['output']>;
+  glass?: Maybe<Scalars['Float']['output']>;
+  mixed?: Maybe<Scalars['Float']['output']>;
+  paper?: Maybe<Scalars['Float']['output']>;
+  plastic?: Maybe<Scalars['Float']['output']>;
 };
 
 export enum StatusEnum {
@@ -1700,29 +1704,29 @@ export enum StatusEnum {
 }
 
 export type SuperOfficialNewOfficialAddMutationProps = {
-  users_identificationNumber: Scalars['String'];
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_password: Scalars['String'];
-  users_phoneNumber?: InputMaybe<Scalars['String']>;
+  users_identificationNumber: Scalars['String']['input'];
+  users_login: Scalars['String']['input'];
+  users_name: Scalars['String']['input'];
+  users_password: Scalars['String']['input'];
+  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type SuperOfficialOfficialDeleteMutationProps = {
-  users_ID: Scalars['Int'];
+  users_ID: Scalars['Int']['input'];
 };
 
 export type SuperOfficialOfficialEditMutationProps = {
-  users_ID: Scalars['Int'];
-  users_confirmPassword?: InputMaybe<Scalars['String']>;
-  users_identificationNumber: Scalars['String'];
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_password?: InputMaybe<Scalars['String']>;
-  users_phoneNumber?: InputMaybe<Scalars['String']>;
+  users_ID: Scalars['Int']['input'];
+  users_confirmPassword?: InputMaybe<Scalars['String']['input']>;
+  users_identificationNumber: Scalars['String']['input'];
+  users_login: Scalars['String']['input'];
+  users_name: Scalars['String']['input'];
+  users_password?: InputMaybe<Scalars['String']['input']>;
+  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type SuperOfficialOfficialRestoreMutationProps = {
-  users_ID: Scalars['Int'];
+  users_ID: Scalars['Int']['input'];
 };
 
 export type SuperOfficialOfficialsMutation = {
@@ -1759,7 +1763,7 @@ export type SuperOfficialOfficialsQuery = {
 };
 
 export type TerritorialCommunitiesGetQueryProps = {
-  municipality_ID: Scalars['Int'];
+  municipality_ID: Scalars['Int']['input'];
 };
 
 export type TerritorialCommunitiesQuery = {
@@ -1788,7 +1792,7 @@ export type TerritorialDivisionQuery = {
 };
 
 export type TerritorialFullDataGetQueryProps = {
-  community_ID: Scalars['Int'];
+  community_ID: Scalars['Int']['input'];
 };
 
 export type TerritorialFullDataQuery = {
@@ -1802,7 +1806,7 @@ export type TerritorialFullDataQueryGetArgs = {
 };
 
 export type TerritorialMunicipalitiesGetQueryProps = {
-  voivodeship_ID: Scalars['Int'];
+  voivodeship_ID: Scalars['Int']['input'];
 };
 
 export type TerritorialMunicipalitiesQuery = {
@@ -1821,31 +1825,31 @@ export type TerritorialVoivodeshipsQuery = {
 };
 
 export type UserAddressInfoAddMutationProps = {
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_street: Scalars['String'];
-  usersAddress_typeID: Scalars['Int'];
-  usersAddress_userID: Scalars['Int'];
+  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
+  usersAddress_city: Scalars['String']['input'];
+  usersAddress_communityID: Scalars['Int']['input'];
+  usersAddress_houseNumber: Scalars['String']['input'];
+  usersAddress_postCode: Scalars['String']['input'];
+  usersAddress_street: Scalars['String']['input'];
+  usersAddress_typeID: Scalars['Int']['input'];
+  usersAddress_userID: Scalars['Int']['input'];
 };
 
 export type UserAddressInfoDeleteMutationProps = {
-  usersAddress_addressID: Scalars['Int'];
-  usersAddress_userID: Scalars['Int'];
+  usersAddress_addressID: Scalars['Int']['input'];
+  usersAddress_userID: Scalars['Int']['input'];
 };
 
 export type UserAddressInfoEditMutationProps = {
-  usersAddress_addressID?: InputMaybe<Scalars['Int']>;
-  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_street: Scalars['String'];
-  usersAddress_typeID: Scalars['Int'];
-  usersAddress_userID: Scalars['Int'];
+  usersAddress_addressID?: InputMaybe<Scalars['Int']['input']>;
+  usersAddress_apartamentNumber?: InputMaybe<Scalars['String']['input']>;
+  usersAddress_city: Scalars['String']['input'];
+  usersAddress_communityID: Scalars['Int']['input'];
+  usersAddress_houseNumber: Scalars['String']['input'];
+  usersAddress_postCode: Scalars['String']['input'];
+  usersAddress_street: Scalars['String']['input'];
+  usersAddress_typeID: Scalars['Int']['input'];
+  usersAddress_userID: Scalars['Int']['input'];
 };
 
 export type UserAddressInfoMutation = {
@@ -1876,18 +1880,18 @@ export type UserAddressInfoQuery = {
 };
 
 export type UserApplicationCancelMutationProps = {
-  applicationCategory: Scalars['String'];
-  application_ID: Scalars['Int'];
+  applicationCategory: Scalars['String']['input'];
+  application_ID: Scalars['Int']['input'];
 };
 
 export type UserApplicationCardType = {
   __typename?: 'UserApplicationCardType';
-  cardsApplications_ID: Scalars['Int'];
-  cardsApplications_dateAdded: Scalars['String'];
-  cardsApplications_dateReviewed?: Maybe<Scalars['String']>;
-  cardsApplications_statusID: Scalars['Int'];
-  cardsApplications_typeID: Scalars['Int'];
-  cardsApplications_userID: Scalars['Int'];
+  cardsApplications_ID: Scalars['Int']['output'];
+  cardsApplications_dateAdded: Scalars['String']['output'];
+  cardsApplications_dateReviewed?: Maybe<Scalars['String']['output']>;
+  cardsApplications_statusID: Scalars['Int']['output'];
+  cardsApplications_typeID: Scalars['Int']['output'];
+  cardsApplications_userID: Scalars['Int']['output'];
 };
 
 export type UserApplicationsMutation = {
@@ -1920,13 +1924,13 @@ export type UserCardQuery = {
 };
 
 export type UserCardsAddMutationProps = {
-  dumpstersIDs: Array<Scalars['Int']>;
-  usersCards_numberPIN?: InputMaybe<Scalars['Int']>;
-  usersCards_userID: Scalars['Int'];
+  dumpstersIDs: Array<Scalars['Int']['input']>;
+  usersCards_numberPIN?: InputMaybe<Scalars['Int']['input']>;
+  usersCards_userID: Scalars['Int']['input'];
 };
 
 export type UserCardsDeleteMutationProps = {
-  usersCards_ID: Scalars['Int'];
+  usersCards_ID: Scalars['Int']['input'];
 };
 
 export type UserCardsMutation = {
@@ -1947,36 +1951,36 @@ export type UserCardsMutationDeleteArgs = {
 
 export type UserChangerType = {
   __typename?: 'UserChangerType';
-  userChanger_ID: Scalars['Int'];
+  userChanger_ID: Scalars['Int']['output'];
   /** ID usera dokonujuącego zmiany */
-  userChanger_userID: Scalars['Int'];
+  userChanger_userID: Scalars['Int']['output'];
   usersLogs?: Maybe<Array<UsersLogsType>>;
 };
 
 export type UserContractDumpsterType = {
   __typename?: 'UserContractDumpsterType';
   /** ID of the contract */
-  dumpsterContract_ID: Scalars['Int'];
-  dumpsterContract_communityID: Scalars['Int'];
-  dumpsterContract_dateFrom: Scalars['String'];
-  dumpsterContract_dateTo: Scalars['String'];
-  dumpsterContract_dumpsterID: Scalars['Int'];
+  dumpsterContract_ID: Scalars['Int']['output'];
+  dumpsterContract_communityID: Scalars['Int']['output'];
+  dumpsterContract_dateFrom: Scalars['String']['output'];
+  dumpsterContract_dateTo: Scalars['String']['output'];
+  dumpsterContract_dumpsterID: Scalars['Int']['output'];
   /** Contract number */
-  dumpsterContract_number: Scalars['String'];
-  dumpsterContract_statusID: Scalars['Int'];
+  dumpsterContract_number: Scalars['String']['output'];
+  dumpsterContract_statusID: Scalars['Int']['output'];
   rates?: Maybe<RateType>;
 };
 
 export type UserContractMainType = {
   __typename?: 'UserContractMainType';
   rates?: Maybe<RateType>;
-  usersContract_ID: Scalars['Int'];
-  usersContract_communityID: Scalars['Int'];
-  usersContract_dateFrom: Scalars['String'];
-  usersContract_dateTo: Scalars['String'];
-  usersContract_number: Scalars['String'];
-  usersContract_statusID: Scalars['Int'];
-  usersContract_userID: Scalars['Int'];
+  usersContract_ID: Scalars['Int']['output'];
+  usersContract_communityID: Scalars['Int']['output'];
+  usersContract_dateFrom: Scalars['String']['output'];
+  usersContract_dateTo: Scalars['String']['output'];
+  usersContract_number: Scalars['String']['output'];
+  usersContract_statusID: Scalars['Int']['output'];
+  usersContract_userID: Scalars['Int']['output'];
 };
 
 export type UserContractQuery = {
@@ -1996,14 +2000,14 @@ export type UserDumpsterQuery = {
 };
 
 export type UserDumpstersAddMutationProps = {
-  card_ID: Scalars['Int'];
-  dumpster_ID: Scalars['Int'];
-  user_ID: Scalars['Int'];
+  card_ID: Scalars['Int']['input'];
+  dumpster_ID: Scalars['Int']['input'];
+  user_ID: Scalars['Int']['input'];
 };
 
 export type UserDumpstersDeleteMutationProps = {
-  card_ID: Scalars['Int'];
-  dumpster_ID: Scalars['Int'];
+  card_ID: Scalars['Int']['input'];
+  dumpster_ID: Scalars['Int']['input'];
 };
 
 export type UserDumpstersMutation = {
@@ -2023,8 +2027,8 @@ export type UserDumpstersMutationDeleteArgs = {
 };
 
 export type UserGarbageGetQueryProps = {
-  garbage_endDate: Scalars['String'];
-  garbage_startDate: Scalars['String'];
+  garbage_endDate: Scalars['String']['input'];
+  garbage_startDate: Scalars['String']['input'];
 };
 
 export type UserGarbageGetQueryResult = {
@@ -2054,13 +2058,13 @@ export type UserGarbageSummaryQuery = {
 };
 
 export type UserIdProps = {
-  user_ID: Scalars['Int'];
-  user_inputToken: Scalars['String'];
+  user_ID: Scalars['Int']['input'];
+  user_inputToken: Scalars['String']['input'];
 };
 
 export type UserInfoContactsMutationProps = {
-  users_login: Scalars['String'];
-  users_phoneNumber?: InputMaybe<Scalars['String']>;
+  users_login: Scalars['String']['input'];
+  users_phoneNumber?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UserInfoMutation = {
@@ -2092,39 +2096,39 @@ export type UserInfoMutationProfileArgs = {
 };
 
 export type UserInfoPinMutationProps = {
-  new: Scalars['String'];
+  new: Scalars['String']['input'];
 };
 
 export type UserInfoPasswordMutationProps = {
-  new: Scalars['String'];
-  old: Scalars['String'];
+  new: Scalars['String']['input'];
+  old: Scalars['String']['input'];
 };
 
 export type UserInfoProfileMutationProps = {
-  name: Scalars['String'];
-  user_ID: Scalars['Int'];
+  name: Scalars['String']['input'];
+  user_ID: Scalars['Int']['input'];
 };
 
 export type UserInfoQuery = {
   __typename?: 'UserInfoQuery';
   get?: Maybe<OfficialSelectedUserDataType>;
-  verification?: Maybe<Scalars['Int']>;
+  verification?: Maybe<Scalars['Int']['output']>;
 };
 
 export type UserInfoType = {
   __typename?: 'UserInfoType';
   addresses: Array<UsersAddressType>;
-  users_ID: Scalars['Int'];
+  users_ID: Scalars['Int']['output'];
   /** PESEL/NIP */
-  users_identificationNumber: Scalars['String'];
+  users_identificationNumber: Scalars['String']['output'];
   /** login/email */
-  users_login: Scalars['String'];
-  users_name: Scalars['String'];
-  users_phoneNumber?: Maybe<Scalars['String']>;
+  users_login: Scalars['String']['output'];
+  users_name: Scalars['String']['output'];
+  users_phoneNumber?: Maybe<Scalars['String']['output']>;
   /** ID statusu usera */
-  users_statusID: Scalars['Int'];
+  users_statusID: Scalars['Int']['output'];
   /** typ (np. urzędnik) */
-  users_typeID: Scalars['Int'];
+  users_typeID: Scalars['Int']['output'];
 };
 
 export type UserMutation = {
@@ -2151,15 +2155,15 @@ export type UserQuery = {
 
 export type UserReceiverType = {
   __typename?: 'UserReceiverType';
-  userReceiver_ID: Scalars['Int'];
+  userReceiver_ID: Scalars['Int']['output'];
   /** ID usera, którego dotyczą zmiany */
-  userReceiver_userID: Scalars['Int'];
+  userReceiver_userID: Scalars['Int']['output'];
   usersLogs?: Maybe<Array<UsersLogsType>>;
 };
 
 export type UserRecoveryMutation = {
   __typename?: 'UserRecoveryMutation';
-  get?: Maybe<Scalars['Int']>;
+  get?: Maybe<Scalars['Int']['output']>;
   resetPassword: MutationResponseType;
 };
 
@@ -2175,7 +2179,7 @@ export type UserRecoveryMutationResetPasswordArgs = {
 
 export type UserRecoveryQuery = {
   __typename?: 'UserRecoveryQuery';
-  compare?: Maybe<Scalars['Boolean']>;
+  compare?: Maybe<Scalars['Boolean']['output']>;
 };
 
 
@@ -2185,54 +2189,54 @@ export type UserRecoveryQueryCompareArgs = {
 
 export type UsersAddressType = {
   __typename?: 'UsersAddressType';
-  usersAddress_ID: Scalars['Int'];
-  usersAddress_apartamentNumber?: Maybe<Scalars['String']>;
-  usersAddress_city: Scalars['String'];
+  usersAddress_ID: Scalars['Int']['output'];
+  usersAddress_apartamentNumber?: Maybe<Scalars['String']['output']>;
+  usersAddress_city: Scalars['String']['output'];
   /** id gminy */
-  usersAddress_communityID: Scalars['Int'];
-  usersAddress_houseNumber: Scalars['String'];
-  usersAddress_postCode: Scalars['String'];
-  usersAddress_statusID: Scalars['Int'];
-  usersAddress_street: Scalars['String'];
+  usersAddress_communityID: Scalars['Int']['output'];
+  usersAddress_houseNumber: Scalars['String']['output'];
+  usersAddress_postCode: Scalars['String']['output'];
+  usersAddress_statusID: Scalars['Int']['output'];
+  usersAddress_street: Scalars['String']['output'];
   /** id typu adesu (korespondecyjny, zamieszkania, zameldowania) */
-  usersAddress_typeID: Scalars['Int'];
+  usersAddress_typeID: Scalars['Int']['output'];
   /** id usera */
-  usersAddress_userID: Scalars['Int'];
+  usersAddress_userID: Scalars['Int']['output'];
 };
 
 export type UsersCardsType = {
   __typename?: 'UsersCardsType';
-  usersCards_ID: Scalars['Int'];
-  usersCards_number: Scalars['String'];
-  usersCards_numberPIN?: Maybe<Scalars['String']>;
-  usersCards_rentedToUserID?: Maybe<Scalars['Int']>;
+  usersCards_ID: Scalars['Int']['output'];
+  usersCards_number: Scalars['String']['output'];
+  usersCards_numberPIN?: Maybe<Scalars['String']['output']>;
+  usersCards_rentedToUserID?: Maybe<Scalars['Int']['output']>;
   /** id statusu karty */
-  usersCards_statusID: Scalars['Int'];
-  usersCards_userID: Scalars['Int'];
+  usersCards_statusID: Scalars['Int']['output'];
+  usersCards_userID: Scalars['Int']['output'];
 };
 
 export type UsersLogsType = {
   __typename?: 'UsersLogsType';
-  usersLogs_ID: Scalars['Int'];
-  usersLogs_changeDate: Scalars['String'];
-  usersLogs_changeSQL: Scalars['String'];
+  usersLogs_ID: Scalars['Int']['output'];
+  usersLogs_changeDate: Scalars['String']['output'];
+  usersLogs_changeSQL: Scalars['String']['output'];
   /** ID usera dokonujuącego zmiany */
-  usersLogs_userChangeID: Scalars['Int'];
+  usersLogs_userChangeID: Scalars['Int']['output'];
   /** ID usera, który jest zmieniany */
-  usersLogs_userReceiverID: Scalars['Int'];
+  usersLogs_userReceiverID: Scalars['Int']['output'];
 };
 
 export type VerificationInfoType = {
   __typename?: 'VerificationInfoType';
-  by: Scalars['String'];
-  date: Scalars['String'];
+  by: Scalars['String']['output'];
+  date: Scalars['String']['output'];
 };
 
 export type VoivodeshipInfoType = {
   __typename?: 'VoivodeshipInfoType';
-  voivodeship_ID: Scalars['Int'];
-  voivodeship_description?: Maybe<Scalars['String']>;
-  voivodeship_name: Scalars['String'];
+  voivodeship_ID: Scalars['Int']['output'];
+  voivodeship_description?: Maybe<Scalars['String']['output']>;
+  voivodeship_name: Scalars['String']['output'];
 };
 
 export type CurrentUserQueryVariables = Exact<{ [key: string]: never; }>;
