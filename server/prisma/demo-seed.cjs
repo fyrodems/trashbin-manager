@@ -8,8 +8,13 @@ const roles = [[4, 'Demo – Mieszkaniec'], [5, 'Demo – Urzędnik'], [6, 'Demo
 async function main() {
   if (process.env.DEMO_MODE !== 'true') throw new Error('Refusing to seed outside DEMO_MODE')
   await prisma.$transaction(async tx => {
-    const existing = await tx.users.findMany({ select: { users_login: true } })
-    if (existing.some(u => !roles.some(([r]) => u.users_login === `role-${r}@demo.invalid`))) {
+    const existing = await tx.users.findMany({ select: { users_ID: true, users_login: true, users_typeID: true, users_statusID: true, users_identificationNumber: true } })
+    if (existing.some(u => {
+      const id = u.users_ID, role = u.users_typeID
+      const publicIdentity = roles.some(([r]) => id === r && role === r && u.users_login === `role-${r}@demo.invalid` && u.users_identificationNumber === `DEMO-${r}` && u.users_statusID === 1)
+      const reserved = (role === 4 && id >= 10001 && id <= 10125) || (role === 9 && id >= 11001 && id <= 11012) || (role === 10 && id >= 12001 && id <= 12008) || (role === 5 && id >= 12501 && id <= 12505)
+      return !publicIdentity && !(reserved && u.users_login === `fixture-${role}-${id}@demo.invalid` && u.users_identificationNumber === `DEMO-FIXTURE-${id}` && [1,2,3].includes(u.users_statusID))
+    })) {
       throw new Error('Refusing to seed a database containing non-demo users')
     }
     // Group inserts by model to keep foreign-key order and avoid one WAN round trip per row.

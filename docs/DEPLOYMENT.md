@@ -110,3 +110,7 @@ must be confirmed by actual deployment health. Do not proceed if migration
 or verification fails. Follow the Stage 5 runbook for exact-SHA deploy,
 main CI and smoke; rollback app to Stage 5 if necessary. See
 [STAGE6.md](STAGE6.md) for details.
+
+## Optional portfolio enrichment (Stage 6.5)
+
+Follow the ordered and snapshot-protected procedure in [Stage 6.5](STAGE6.5.md). Deploy the compatible build before running the owner-only portfolio seed; never start the old Stage 6 build on an enriched database. The runtime remains strictly read-only.

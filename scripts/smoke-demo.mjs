@@ -84,6 +84,8 @@ for (const token of [undefined, 'access_token=invalid.token.signature']) {
   }
 }
 
+let portfolio = false
+const sorted = rows => [...rows].sort((a,b) => a-b)
 for (const role of roles) {
   const login = await request('/api/demo/login', { role })
   assert.equal(login.status, 200, 'login role ' + role)
@@ -108,24 +110,30 @@ for (const role of roles) {
   assert.equal(currentUser.basicInfo.users_PINnumber, null)
   assert.match(currentUser.basicInfo.users_name, /^Demo – /)
 
+  const accessible = (await read('{ common { dumpsters { get(props: { communities: [1, 2] }) { dumpster_ID dumpster_communityID } } } }', cookie)).common.dumpsters.get
+  if (role === 4) {
+    portfolio = accessible.length > 3
+    if (process.env.SMOKE_EXPECT_PORTFOLIO === '1') assert.ok(portfolio, 'portfolio seed required')
+  }
+  assert.deepEqual(sorted(accessible.map(d => d.dumpster_ID)), portfolio ? [1,2,3,13001,13002,13003,13004,13005,13006,13007,13008] : [1,2,3], 'only shelters in the active community')
+  assert.ok(accessible.every(d => d.dumpster_communityID === 1))
+
   const cards = (await read('{ user { card { get { usersCards_userID usersCards_number usersCards_numberPIN } } } }', cookie)).user.card.get
-  assert.deepEqual(cards.map(card => card.usersCards_userID), [4, 9, 10].includes(role) ? [role] : [])
+  assert.equal(cards.length, [4, 9, 10].includes(role) ? (role === 10 && portfolio ? 6 : role === 4 && portfolio ? 2 : 1) : 0)
+  assert.ok(cards.every(card => card.usersCards_userID === role))
   if (cards.length) {
-    assert.equal(cards[0].usersCards_number, `DEMO-${role}`)
-    assert.equal(cards[0].usersCards_numberPIN, null)
+    assert.ok(cards.some(card => card.usersCards_number === `DEMO-${role}`))
+    assert.ok(cards.every(card => card.usersCards_numberPIN === null))
   }
 
-  const accessible = (await read('{ common { dumpsters { get(props: { communities: [1, 2] }) { dumpster_ID dumpster_communityID } } } }', cookie)).common.dumpsters.get
-  assert.deepEqual(accessible.map(d => d.dumpster_ID).sort((a, b) => a - b), [1, 2, 3], 'only shelters in the active community')
-  assert.ok(accessible.every(d => d.dumpster_communityID === 1))
   const otherOwner = role === 9 ? 10 : 9
   await denied(`{ common { dumpsters { get(props: { communities: [1, 2], ownerID: ${otherOwner} }) { dumpster_ID } } } }`, cookie, 'cannot impersonate another shelter owner')
 
   const contracts = (await read('{ user { contract { get { userContracts { usersContract_userID usersContract_number rates { paper } } housingAssociationContracts { dumpsterContract_dumpsterID dumpsterContract_number rates { paper } } } } } }', cookie)).user.contract.get
   if (role === 4) {
     const linkedCards = (await read('{ user { card { cardsAndDumpsters { usersCards_ID dumpsters { dumpster_name } } } } }', cookie)).user.card.cardsAndDumpsters
-    assert.deepEqual(linkedCards.map(card => card.usersCards_ID), [4])
-    assert.deepEqual(linkedCards[0].dumpsters.map(d => d.dumpster_name).sort(), ['Altana Leśna', 'Altana Parkowa'])
+    assert.deepEqual(sorted(linkedCards.map(card => card.usersCards_ID)), portfolio ? [4,20125] : [4])
+    assert.deepEqual(linkedCards.find(card => card.usersCards_ID === 4).dumpsters.map(d => d.dumpster_name).sort(), ['Altana Leśna', 'Altana Parkowa'])
     assert.deepEqual(contracts.userContracts, [{ usersContract_userID: 4, usersContract_number: 'DEMO-MIESZKANIEC-1', rates: { paper: 0.5 } }])
     assert.deepEqual(contracts.housingAssociationContracts, [{ dumpsterContract_dumpsterID: 2, dumpsterContract_number: 'DEMO-SPOLDZIELNIA-1', rates: { paper: 0.25 } }])
     const report = (await read('{ user { garbage { get { result(props: { garbage_startDate: "2000-01-01", garbage_endDate: "2100-01-01" }) { lineChart { garbage_sum garbage_typeID } pieChart { total } } } } } }', cookie)).user.garbage.get.result
@@ -163,19 +171,24 @@ for (const role of roles) {
     const firstPage = await read(page('limit: 1, offset: 0'), cookie)
     assert.deepEqual(firstPage.official.users.get.result, [{ users_ID: 4 }])
     const nextPage = await read(page('limit: 1, offset: 1'), cookie)
-    assert.deepEqual(nextPage.official.users.get.result, [])
+    assert.deepEqual(nextPage.official.users.get.result, portfolio ? [{ users_ID: 10001 }] : [])
+    if (portfolio) {
+      const all = (await read(page('limit: 100'), cookie)).official.users.get.result
+      assert.deepEqual(all.map(u => u.users_ID), [4, ...Array.from({ length: 25 }, (_,i) => 10001+i*5)])
+      await denied('{ official { user { get { result(props: { users_ID: 10002 }) { basicInfo { users_ID } } } } } }', cookie, 'other community resident must stay hidden')
+    }
     await denied(page('limit: 101'), cookie, 'excessive page size')
     await denied(page('offset: -1'), cookie, 'negative page offset')
     await denied(page('offset: 10001'), cookie, 'excessive page offset')
     const dumpsters = (await read('{ official { dumpsters { get { dumpster_ID } } } }', cookie)).official.dumpsters.get
-    assert.deepEqual(dumpsters.map(d => d.dumpster_ID), [3], 'only municipal demo shelter')
+    assert.deepEqual(sorted(dumpsters.map(d => d.dumpster_ID)), portfolio ? [3,13005,13006,13007,13008] : [3], 'only municipal demo shelters')
     const bin = id => `{ official { bins { get(props: { dumpsterBin_ID: ${id} }) { dumpsterBin_ID dumpsterBin_dumpsterID } } } }`
     assert.deepEqual((await read(bin(311), cookie)).official.bins.get, { dumpsterBin_ID: 311, dumpsterBin_dumpsterID: 3 })
     assert.equal((await read(bin(411), cookie)).official.bins.get, null, 'official cannot look up a bin in another community')
     const selected = id => `{ official { user { get { result(props: { users_ID: ${id} }) { basicInfo { users_ID users_PINnumber } cards { usersCards_ID usersCards_numberPIN } addressInfo { usersAddress_communityID } } } } } }`
     const resident = (await read(selected(4), cookie)).official.user.get.result
     assert.deepEqual(resident.basicInfo, { users_ID: 4, users_PINnumber: null })
-    assert.deepEqual(resident.cards, [{ usersCards_ID: 4, usersCards_numberPIN: null }])
+    assert.deepEqual(resident.cards.sort((a,b)=>a.usersCards_ID-b.usersCards_ID), portfolio ? [{usersCards_ID:4,usersCards_numberPIN:null},{usersCards_ID:20125,usersCards_numberPIN:null}] : [{ usersCards_ID: 4, usersCards_numberPIN: null }])
     assert.ok(resident.addressInfo.length && resident.addressInfo.every(address => address.usersAddress_communityID === 1))
     await denied(selected(9), cookie, 'resident lookup must reject a company identity')
     const addressPage = props => `{ official { user { get { result(props: { users_ID: 4, ${props} }) { addressInfo { usersAddress_ID } } } } } }`
@@ -199,22 +212,25 @@ for (const role of roles) {
 
   if (role === 7) {
     const orders = (await read('{ admin { cardsOrders { get { cardsBulkOrder_ID cardsBulkOrder_userID cardsBulkOrder_numOfCards } } } }', cookie)).admin.cardsOrders.get
-    assert.deepEqual(orders.map(order => order.cardsBulkOrder_ID), [1])
-    assert.equal(orders[0].cardsBulkOrder_userID, 9)
-    assert.equal(orders[0].cardsBulkOrder_numOfCards, 12)
+    assert.deepEqual(sorted(orders.map(order => order.cardsBulkOrder_ID)), portfolio ? [1,...Array.from({length:8},(_,i)=>26003+i*3)] : [1])
+    const original = orders.find(order => order.cardsBulkOrder_ID === 1)
+    assert.equal(original.cardsBulkOrder_userID, 9)
+    assert.equal(original.cardsBulkOrder_numOfCards, 12)
   }
 
   if ([9, 10].includes(role)) {
     const expectedDumpster = role === 9 ? 1 : 2
     const owned = (await read('{ company { dumpsters { get { dumpster_ID } } } }', cookie)).company.dumpsters.get
-    assert.deepEqual(owned.map(d => d.dumpster_ID), [expectedDumpster], 'company sees only owned shelters')
+    const expectedOwned = portfolio ? (role === 9 ? [1,13001,13003] : [2,13002,13004]) : [expectedDumpster]
+    assert.deepEqual(sorted(owned.map(d => d.dumpster_ID)), expectedOwned, 'company sees only owned shelters')
     const orders = (await read('{ company { cards { get { cardsBulkOrder_userID } } } }', cookie)).company.cards.get
-    assert.deepEqual(orders.map(order => order.cardsBulkOrder_userID), role === 9 ? [9] : [])
+    assert.equal(orders.length, portfolio ? (role === 9 ? 4 : 3) : (role === 9 ? 1 : 0))
+    assert.ok(orders.every(order => order.cardsBulkOrder_userID === role))
 
     const garbageQuery = 'query Garbage($props: CompanyGarbageGetQueryProps!) { company { garbage { get(props: $props) { dumpsterID garbage { paper glass plastic bio mixed } } } } }'
     const props = { company_ID: role, garbage_dateFrom: '2000-01-01', garbage_dateTo: '2100-01-01' }
     const garbage = (await read(garbageQuery, cookie, { props })).company.garbage.get
-    assert.deepEqual(garbage.map(d => d.dumpsterID), [expectedDumpster])
+    assert.deepEqual(sorted(garbage.map(d => d.dumpsterID)), expectedOwned)
     assert.ok(Object.values(garbage[0].garbage).some(weight => weight > 0), 'demo report has data')
     await denied(garbageQuery, cookie, 'cannot read another company garbage', { props: { ...props, company_ID: role === 9 ? 10 : 9 } })
     await denied(garbageQuery, cookie, 'invalid company date range', { props: { ...props, garbage_dateFrom: '2100-01-01', garbage_dateTo: '2000-01-01' } })
@@ -223,7 +239,7 @@ for (const role of roles) {
     if (role === 9) await denied(occupantsQuery, cookie, 'company is not a housing association')
     else {
       const occupants = (await read(occupantsQuery, cookie)).company.occupants.get
-      assert.deepEqual(occupants.map(occupant => occupant.users_ID), [4])
+      assert.deepEqual(sorted(occupants.map(occupant => occupant.users_ID)), portfolio ? [4,...Array.from({length:10},(_,i)=>10001+i*5)] : [4])
       await denied('{ company { occupants { get(props: { company_ID: 9 }) { users_ID } } } }', cookie, 'cannot list another association')
     }
   }

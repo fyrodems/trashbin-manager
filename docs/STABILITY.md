@@ -57,3 +57,7 @@ See [STAGE6.md](STAGE6.md) for backend scope/services, nested address
 pagination, fail-closed query budgets, PostgreSQL migration and local
 query plan measurements. Stage 6 requires an authorized live migration
 before merging/deploying; the public demo remains synthetic and read-only.
+
+## Stage 6.5 — portfolio demo data
+
+Before Stage 7, enrich the live demo with the optional additive synthetic data profile documented in [Stage 6.5](STAGE6.5.md). Keep the original six login identities, validate all role views and the existing Stage 6 budgets on both profiles, and verify an exact live release before any owner-only data write. This milestone does not supersede Stage 7 or open the production gate.

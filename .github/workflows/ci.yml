@@ -55,15 +55,20 @@ jobs:
         env:
           BACKEND_DB_TEST: "true"
         run: node --test scripts/test-backend-boundaries.cjs
+      - name: Enrich synthetic portfolio and verify seed integrity
+        run: node scripts/test-demo-portfolio.cjs
       - name: Provision isolated read-only runtime role
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE trashbin_demo_reader LOGIN PASSWORD 'ci-reader-only'"
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f server/prisma/postgresql/demo-runtime.sql
           echo 'DATABASE_URL=postgresql://trashbin_demo_reader:ci-reader-only@localhost:5432/trashbin_demo' >> "$GITHUB_ENV"
       - run: node scripts/smoke-db.cjs
+        env:
+          SMOKE_EXPECT_PORTFOLIO: "1"
       - name: API and browser regression tests
         env:
           NODE_PATH: ${{ runner.temp }}/trashbin-smoke/node_modules
+          SMOKE_EXPECT_PORTFOLIO: "1"
         run: |
           (cd server && exec npm start) > /tmp/server.log 2>&1 &
           server_pid=$!
