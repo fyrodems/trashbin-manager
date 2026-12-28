@@ -1,0 +1,138 @@
+# Stage 7 — frontend quality and portfolio polish
+
+Status: agreed implementation plan, not implemented. Planning baseline: 2026-12-28.
+This stage is the final planned portfolio milestone; Stage 8 production/real-data readiness remains a separate optional decision.
+
+## Starting point and evidence
+
+- Stages 1–6.5 are complete for their defined demo scope; all prior PRs have merged.
+- Reviewed main and live Render commit: `d712ae4521ca7beb849302c30f260d2903fab7d1` ([PR #7](https://github.com/fyrodems/trashbin-manager/pull/7)); no open PRs at review.
+- [Main CI](https://github.com/fyrodems/trashbin-manager/actions/runs/52276737056) and [hosted verification](https://github.com/fyrodems/trashbin-manager/actions/runs/52278382043) passed. Render deployment `dep-dcp3ness728c73avjrsg` was live on the same commit.
+- Stage 6.5 supplies 156 synthetic users (six login identities), five communities, 44 shelters, 219 cards, 810 rates and 4,812 readings. The existing dataset is sufficient for the scope; no further live seed expansion is planned.
+- Reviewed [STABILITY](STABILITY.md), [SECURITY](SECURITY.md), [Stage 3](STAGE3.md), [Stage 4](STAGE4.md), [Stage 5](STAGE5.md), [Stage 6](STAGE6.md), [Stage 6.5](STAGE6.5.md), architecture/workflows, frontend file tree, representative source files and CI. The planning review did not execute new tests, Lighthouse or full hosted visual QA. Historical audit and size measurements are not new measurements.
+
+## Objective and guardrails
+
+Make the existing app a technically credible, polished, responsive, accessible portfolio demo with correct data states, consistent role-specific experiences, measurable performance and meaningful test coverage. Modernize in place; retain React, TypeScript, Vite, Ant Design, Apollo Client, GraphQL/Codegen, Chart.js and SCSS Modules. Do not introduce redundant state libraries (Redux, Zustand, TanStack Query) or rewrite the app in another framework.
+
+Preserve all six role identities, existing paths and API contract, authorization and relationship scopes, Stage 5 session isolation, Stage 6 query budgets/timeouts and independent PostgreSQL reader grants. Keep public demo synthetic and read-only; do not activate account recovery, broad association resident search, legacy mutations or real-data access. No planned DB migrations, live seed writes, secrets, Neon snapshots or infrastructure setting changes. No change to those guardrails without a separately approved scope. UI action guards are presentation controls, not security boundaries.
+
+## Confirmed findings and priorities
+
+P0 blocks stage completion; P1 is core work; P2 is cleanup/presentation. Evidence is based on the source review, not assertions of an observed live exploit.
+
+| Priority | Finding | Action |
+| --- | --- | --- |
+| P0 | `OfficialFoundUserView.tsx` retains Apollo results in local state and may render previous resident data when a new result is absent, loading or erroneous; similar patterns in `CompanyDumpstersView.tsx` and `AdminCardsOrders.tsx`. | Derive current render data from the current successful operation; test rapid selection changes, delayed and failed responses. |
+| P0 | Legacy write controls/forms remain in UI while server rejects demo writes. | Disable/replace write actions, truthful preview only if useful; never send a demo mutation or imply success. Preserve server/DB barriers. |
+| P0 | `LoginView.tsx` treats failed `/api/demo` discovery as non-demo and may expose legacy login UI. | Explicit loading/success/error/retry states; fail closed on invalid or failed discovery, including direct guest routes. Preserve supported local non-demo behavior and do not reactivate recovery. |
+| P1 | Inconsistent loading, empty, error/partial result states; duplicate contract rendering in `UserMainView.tsx`. | Shared query states, single contract presentation, no stale/partial result shown as complete. |
+| P1 | `OfficialMainView.tsx` initializes seven application queries; three address operations in `applicationsQueries.ts` have identical fields/inputs with different names. | One address operation, derive add/edit/delete lists and counts; target five initiated operations, measure actual traffic, preserve scope and status logic. |
+| P1 | Duplicate derived state, custom debounce and repeated hooks; incomplete typing. | Apollo owns server data; React owns UI state; operation-derived types and focused helpers. |
+| P1 | Landing assets: `appPreview.svg` 6.43 MB, `videoplayer.svg` 5.63 MB, `mainBannerImg.png` 2.10 MB, `smietnikomatWithBg.png` 1.98 MB, `availability.svg` 1.83 MB, `smietnikomat-offer.png` 1.40 MB (source sizes; some assets may be unused). Placeholder video images, outdated claims, eager gallery. | Inventory actual usage/transfer, optimize assets and replace misleading placeholders with genuine product presentation. |
+| P1 | Stage 4 initial HTML-referenced JS ~779 kB raw vs Stage 3 ~2,088 kB, shared chunk still above Vite warning. Current bundle check counts only HTML-referenced files and permits 1 MB. | Profile current dependency graph, initial/route transfer, actual timings; tighten meaningful budgets after baseline. |
+| P1 | 99 SCSS and 180 TSX files; Sass imports, global 11 px mobile text and hidden scrollbars, inline styles, unreactive `window.innerWidth`, duplicate hamburger state, fixed sizing and incomplete chart alternatives. | Shared tokens/theme, Sass modules, responsive accessible navigation, keyboard/focus, chart textual data, consistent layouts. |
+| P1 | Existing E2E is representative desktop smoke and session regressions; enriched profile used for final API/UI CI, baseline for earlier backend checks. | Extend role workflows, mobile, adverse states, keyboard/a11y, both data profiles and regressions. |
+| P1 | Architecture docs still mention Router 6/Apollo Server 4, README status mostly reflects stage 2. | Update documentation to implemented state and verified results. |
+| P2 | Legacy hooks/components, empty styles, imports and dependencies; missing current screenshots. | Remove only proven unused code; capture real screenshots and document portfolio decisions. |
+
+## Ordered work plan
+
+### 7.1 — Frontend audit and baseline
+
+- [ ] Inventory all six role routes, rendered UI, available and deliberately disabled actions, component/asset/dependency usage.
+- [ ] Record clean build warnings, bundle/module report, initial/route raw and compressed sizes, JS/CSS/image/font transfer, request count and latency per representative role.
+- [ ] Capture pre-change screenshots, Lighthouse desktop/mobile, FCP/LCP/CLS/TBT and route timings; fixed test environment, comparable repeated runs, measure warm and cold hosted behavior separately.
+- [ ] Run accessibility checks and full/production dependency audits; do not force incompatible fixes.
+- [ ] Record baseline in this document with exact SHA, procedure and limitations.
+
+### 7.2 — Data and state refactoring
+
+- [ ] Focus on `OfficialFoundUserView`, `OfficialMainView`, `applicationsQueries`, `CompanyDumpstersView`, `AdminCardsOrders`, `UserMainView`, `UserPanelCards`, `OfficialSeachUser` and `authProvider`.
+- [ ] Render loading/error/empty/current-success exclusively as appropriate; discard stale or partial data on parameter changes or failure; validate identifiers, avoid ambiguous empty vs denied data. Preserve existing fail-closed auth and document replacement.
+- [ ] Remove copied query state and derived state effects; keep only input, filters, paging, selection and other local UI state. Derive counts/categories and use generated operation result types. Fix duplicate contracts render.
+- [ ] Consolidate identical address query operations; one query for three address categories, consistent filters/refetch and debounce; test semantics and count network operations.
+- [ ] Implement demo discovery fail-closed behavior and independent presentation-level write guards with regression tests. Direct protected/guest routes retain intentional restrictions.
+- [ ] Re-run codegen, typecheck, builds, targeted tests and all existing security checks.
+
+### 7.3 — Design system and CSS modernization
+
+- [ ] Define shared typography, spacing, colors, radius, border, breakpoints, status and focus tokens. Centralize Ant Design theme.
+- [ ] Consolidate reusable PageHeader, StatCard, StatusBadge, DataSection, LoadingState, EmptyState, ErrorState, ReadOnlyNotice primitives as useful; avoid gratuitous wrappers. Reuse existing domain components where sensible.
+- [ ] Proposed additions: `client/src/components/ui/`, shared `hooks/`, `styles/tokens.scss`, typography and modular style entrypoint. Retain domain structure.
+- [ ] Migrate local Sass imports to `@use`/`@forward`, preserve relevant CSS import semantics; remove duplicate/purely global styles, unnecessary inline styles and genuinely dead files after reference checks.
+- [ ] Standardize dates, waste units, numbers, cards, tables, modal controls, status and query states; visual regression checks.
+
+### 7.4 — UI/UX modernization
+
+- [ ] Modern, visually distinct municipal management dashboard, not a rewrite. Evaluate layout in AppLayout, AuthenticatedAppMenu, Hamburger and navigation metadata: clear active route, dashboard return, identity/role, consistent page title and demo notice.
+- [ ] Role chooser in LoginView: six meaningful role cards/descriptions, no credentials required; responsive, explicit synthetic read-only status, loading and retry.
+- [ ] Resident: waste reports/date controls, cards, contracts and applications. Official: application queues/archive, resident search/paging/details and shelters. Superofficial: same plus official list. Company: statistics, shelters/bin fill, contracts/rates/card orders. Association: statistics, occupants and card relationships. Admin: orders, shelters, owners and officials. Use only actual scoped returned data; do not invent KPIs.
+- [ ] Ensure writes are visibly unavailable, no mutation on disabled actions; if useful, read-only explanatory previews must not suggest submission/success. Preserve intentionally unavailable workflows.
+- [ ] Rebuild landing content around genuine portfolio value: hero with clear demo CTA, genuine product preview, capabilities, six roles, stack/architecture and GitHub link; remove fake video/player and claims not demonstrated.
+- [ ] Keep original role paths and authorization; keep Polish app copy unless separately agreed otherwise. Visual direction is a proposal, not a final approved mockup; confirm any major branding change before implementation.
+
+### 7.5 — Responsive and accessibility
+
+- [ ] Test 320–479 px mobile, 768 px tablet, 1024–1440 px laptop and 1920 px desktop; use CSS media queries/reactive matchMedia only when behavior needs JS.
+- [ ] Responsive menus, layouts, tables, filters, forms, charts and modals; controlled local table scroll without page overflow; no hidden important content or global scrollbar hiding.
+- [ ] Improve legible type/contrast, semantic headings/landmarks, names and labels, keyboard navigation, visible focus, Escape and focus return, reduced motion and alternative chart/table data.
+- [ ] Automated axe-core plus manual keyboard/viewport review targeting important WCAG 2.2 AA criteria; not a formal accessibility certification.
+
+### 7.6 — Performance
+
+- [ ] Profile largest chunks including static-dependency closure of entry and per-role routes. Review Ant Design/icon imports, explicit Chart.js registration instead of chart.js/auto where beneficial, route-level splitting and unnecessary dependencies. Avoid over-splitting.
+- [ ] Optimize heavy SVG/raster assets to appropriate efficient formats (WebP/AVIF where appropriate), responsive size, explicit dimensions and lazy loading below fold; verify font delivery and actual transfer. Remove proven unused resources.
+- [ ] Verify GraphQL deduplication/debounce, no unnecessary refetch and selectively defer heavy reads without weakening query limits, correctness or isolation.
+- [ ] Improve `scripts/check-client-bundle.cjs` to enforce meaningful measured budgets and preserve route deferral. Record before/after on same conditions, distinguish full route transfer from raw artifact size and Free-tier cold starts.
+- [ ] Proposed provisional targets (finalize after 7.1, justify any revisions): initial JS raw <=700 kB; largest initial chunk <=500 kB; warm LCP <=2.5 s, FCP <=1.8 s, CLS <=0.1, TBT <=200 ms; Lighthouse performance desktop >=90, mobile >=80, accessibility >=95. Lab targets, not field SLA or guarantees.
+
+### 7.7 — Frontend tests and quality assurance
+
+- [ ] Introduce focused Vitest/React Testing Library unit/component integration tests if compatible; retain existing Playwright tooling and all backend tests.
+- [ ] Unit/component: date/unit formatting, monthly waste sums/fractional values, category and status mapping, application counts/filtering, paging, debounce, route metadata, query states, demo discovery/write guard, rapid/deferred/rejected/partial results.
+- [ ] E2E resident: charts/period, cards, contracts, applications; official: search/paging, selected resident, queues/archive/shelters; superofficial: official list plus shared workflows; company: report periods, owned shelters/bin/contract/rate and orders; association: occupants and scoped card relationships; admin: orders, shelters, owners and officials.
+- [ ] Desktop and mobile six-role paths, denied routes, logout/failed logout/held response/same-tab switching/reload/back-forward regressions; stale selected resident on route/param change; failed requests and empty/large data; no demo mutations and no false write successes; keyboard/a11y, overflow and no uncaught errors or unexpected 5xx.
+- [ ] Run critical UI/API against both baseline and enriched fixture profiles in isolated DBs; no writes to the hosted service. Maintain baseline backend integrity/reader checks and extended fixture validation.
+- [ ] Add checks to CI in a reproducible manner. Add targeted tests in every earlier PR rather than waiting until PR E.
+
+### 7.8 — Portfolio documentation and release
+
+- [ ] Update README, ARCHITECTURE, DEVELOPMENT, DEPLOYMENT, WORKFLOWS, STABILITY, SECURITY and this plan with current stack, real demo behavior, actual before/after measurements, decisions, risks and results. Distinguish portfolio scope from legacy historical workflows.
+- [ ] Capture real screenshots of all roles and mobile, diagram architecture, link live/GitHub, summarize engineering decisions and verified improvements; no fabricated screenshots or claims.
+- [ ] Run clean local verification and PR CI, review and merge, post-merge main CI, exact-SHA Render release and health/API/hosted UI checks per Stage 5 runbook. Record SHA, runs, deployment and results; manual fallback if auto-deploy fails. No schema/seed/config changes planned.
+
+## Pull request breakdown and delivery order
+
+| PR | Name | Stage 7 substeps | Scope |
+| --- | --- | --- | --- |
+| A | Frontend Architecture & Stability | 7.1, 7.2 | Audit and baseline, data correctness, fail-closed demo discovery/write UX, remove duplicate state/GraphQL, targeted regression tests. |
+| B | Design System & CSS | 7.3 | Design tokens, shared UI and Ant Design theme, incremental Sass modernization. |
+| C | UI & UX Modernization | 7.4 | Landing, role chooser, app shell and all six dashboards/views; read-only affordances. |
+| D | Accessibility & Performance | 7.5, 7.6 | Responsive/mobile, WCAG-oriented checks, measured bundle/assets/query/loading optimization. |
+| E | Testing, Portfolio & Release | 7.7, 7.8 | Broader tests and CI, final measurements, actual screenshots/docs, hosted verification and closure. |
+
+A -> B -> C -> D -> E. Each PR is independently reviewable, runs its relevant new tests and existing CI, is reviewed/merged in sequence and leaves main functional and deployable. PR E is final comprehensive verification, not the first testing of earlier changes. The implementation branch/PR work starts only when requested. Rough engineering effort estimate: 7.1 2–3 h; 7.2 5–8 h; 7.3 4–6 h; 7.4 8–14 h; 7.5 3–5 h; 7.6 3–5 h; 7.7 5–8 h; 7.8 2–3 h; total 32–52 h (not a promise of agent elapsed time).
+
+## Risks and dependencies
+
+- P0: stale resident or report data, accidental write enablement, failed demo discovery. Preserve backend/DB barriers and cover negative/loading/delayed cases before visual work.
+- P1: dead-code deletion and Sass/layout regression; reference audit, incremental changes, visual and role tests. Avoid new state libraries and unnecessary UI library migrations.
+- P1: chunk fragmentation/requests and unmeasured optimization, role UI inconsistency, variable cold starts; common UI, comparable warm/cold benchmarks and documented budgets.
+- P1: Stage 5 last documented high server runtime and moderate dev advisories; re-audit compatible patches, document unresolved risks/owner; no forced Apollo/Nexus migration or unsafe overrides. Keep trusted codegen inputs and read-only demo boundary. Remaining backend advisory migration is separate if incompatible.
+- P2: last three inspected Render deploys were API-triggered despite CI-gated setting; automation root cause remains unconfirmed. Keep documented exact-SHA/manual fallback. No config modification is planned.
+- Test instrumentation must not log secrets or real personal data. Baseline/portfolio profiles are synthetic isolated test environments; no live data modifications.
+
+## Definition of done
+
+- [ ] Client codegen reproducible, typecheck/build clean, crucial duplication and stale-state problems fixed, Sass/UI consistent.
+- [ ] All six role dashboards and meaningful read workflows remain functional, landing and role selection accurately describe demo, all view states readable and read-only operations clear; no deliberate security regressions.
+- [ ] Mobile/tablet/desktop and accessibility checks pass defined scope; no new critical/serious automated a11y issues on tested views, keyboard/manual verification recorded. No blanket accessibility certification.
+- [ ] Comparable before/after performance results, meaningful enforced budgets and documented target exceptions; no unsupported efficiency claims.
+- [ ] Unit/component/E2E suites, both seed profiles, all existing build, API, database integrity, permission, scope and session tests pass. No old-role or stale selected-resident data, unauthorized access or demo writes.
+- [ ] README/docs/showcase updated with genuine screenshots and evidence; all PRs reviewed/merged, exact main CI green, exact SHA on Render, hosted verification and visual QA pass; residual risks documented.
+- [ ] Record final release SHA, CI run, Render deploy, verification date/results and any limitations here before marking Stage 7 done.
+
+## Remaining after Stage 7
+
+Stage 8 is optional for the portfolio target and requires a separate approval. It covers object-level authorization and positive/negative write tests, transactional state changes, normalized tenant/card/rental/history constraints, PIN and recovery design, token revocation/lifecycle and historical secret review, distributed traffic controls before multi-replica scaling, production observability and backup/restore, privacy/retention/access audit/incident response, independent security review and a separate real-data release decision. See [Stage 4 roadmap](STAGE4.md) and [SECURITY](SECURITY.md). Stage 7 completion does not certify production or real-data readiness.

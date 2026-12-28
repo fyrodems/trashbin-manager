@@ -61,3 +61,7 @@ before merging/deploying; the public demo remains synthetic and read-only.
 ## Stage 6.5 — portfolio demo data
 
 Before Stage 7, enrich the live demo with the optional additive synthetic data profile documented in [Stage 6.5](STAGE6.5.md). Keep the original six login identities, validate all role views and the existing Stage 6 budgets on both profiles, and verify an exact live release before any owner-only data write. This milestone does not supersede Stage 7 or open the production gate.
+
+## Stage 7 — frontend quality and portfolio polish
+
+See [STAGE7.md](STAGE7.md) for the agreed, not-yet-implemented plan, priorities, baseline evidence, ordered substeps 7.1–7.8, PRs A–E, test strategy and acceptance criteria. The synthetic read-only demo boundary remains mandatory.

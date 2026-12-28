@@ -68,6 +68,8 @@ The following stages organize the remaining work from [STABILITY.md](STABILITY.m
 
 ### Stage 7 — frontend quality and portfolio polish
 
+The detailed implementation plan and PR breakdown (A–E) are maintained in [STAGE7.md](STAGE7.md). The work is planned, not complete.
+
 - [ ] Clean up duplicated frontend state, legacy hooks/components and CSS/Sass deprecations; do not reactivate intentionally disabled flows.
 - [ ] Profile real load/navigation timings, optimize the remaining large shared JS chunk, set measurable budgets and record Lighthouse or equivalent before/after measurements separately from raw bundle size.
 - [ ] Improve responsive behavior, accessibility, loading/empty/error states, visible read-only affordances, and consistent visual language without changing role authorization.
