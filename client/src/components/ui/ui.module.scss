@@ -1,0 +1,21 @@
+@use '@/styles/tokens' as tokens;
+
+.notice {
+  text-align: center;
+  padding: tokens.$space-sm;
+  background: tokens.$color-demo-surface;
+}
+
+.compactEmpty {
+  text-align: center;
+  padding: tokens.$space-lg;
+  :global(.anticon) { font-size: tokens.$type-heading; }
+}
+
+.status {
+  font-weight: tokens.$type-weight-medium;
+  color: tokens.$color-muted;
+  &[data-status-tone='success'] { color: tokens.$color-success; }
+  &[data-status-tone='warning'] { color: tokens.$color-warning; }
+  &[data-status-tone='danger'] { color: tokens.$color-danger; }
+}

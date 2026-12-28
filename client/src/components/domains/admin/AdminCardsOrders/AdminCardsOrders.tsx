@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import { QueryState } from '@/components/domains/common/QueryState'
 import { useState } from 'react'
@@ -5,7 +6,6 @@ import { useQuery, useMutation } from '@apollo/client'
 import { Button, Modal, Result, Space } from 'antd'
 import { Form } from 'react-final-form'
 import Table, { type ColumnsType } from 'antd/es/table'
-import classNames from 'classnames'
 import {
   CheckOutlined,
   CloseOutlined,
@@ -23,7 +23,7 @@ import { Input } from '@/components/domains/common/Input'
 import { graphql } from '@/gql'
 import {
   generateDateLabel,
-  statusLabel,
+
   reverseArray,
 } from '@/utils/applicationUtils'
 
@@ -180,9 +180,7 @@ export const AdminCardsOrders: React.FC = () => {
       title: 'Status',
       dataIndex: 'status',
       render: (text: string) => (
-        <span className={classNames(styles[`statusLabel-${text}`])}>
-          {statusLabel[text] ?? 'Historyczny'}
-        </span>
+        <StatusBadge status={text} />
       ),
     },
     {

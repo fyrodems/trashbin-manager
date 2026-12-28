@@ -1,4 +1,4 @@
-@import '@/styles/mixins';
+@use '@/styles/mixins' as mixins;
 
 .binsWrapper {
   display: flex;
@@ -19,7 +19,7 @@
 
   [role='progressbar'] {
     width: 100%;
-    @include limit-and-center(50%);
+    @include mixins.limit-and-center(50%);
 
     > div {
       flex-direction: column-reverse !important;

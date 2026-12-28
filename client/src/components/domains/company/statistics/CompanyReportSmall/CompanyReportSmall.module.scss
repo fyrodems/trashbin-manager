@@ -1,11 +1,12 @@
-@import '@/styles/mixins';
+@use '@/styles/mixins' as mixins;
+@use '@/styles/tokens' as tokens;
 
 .cardWrapper {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: tokens.$space-lg;
 
-  @include laptop {
+  @include mixins.laptop {
     grid-template-columns: repeat(4, 1fr);
   }
 
@@ -18,3 +19,5 @@
     }
   }
 }
+
+.report { margin: tokens.$space-section 0; }

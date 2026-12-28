@@ -1,4 +1,4 @@
-@import '@/styles/colors';
+@use '@/styles/colors' as colors;
 
 .container {
   display: block;
@@ -37,7 +37,7 @@
   }
 
   span {
-    color: $text-secondary-color-dark !important;
+    color: colors.$text-secondary-color-dark !important;
   }
 
   .ant-select-selection-placeholder {
@@ -55,17 +55,17 @@
 }
 
 ::-webkit-input-placeholder {
-  color: $text-secondary-color-dark !important;
+  color: colors.$text-secondary-color-dark !important;
 }
 
 ::-moz-placeholder {
-  color: $text-secondary-color-dark !important;
+  color: colors.$text-secondary-color-dark !important;
 }
 
 ::-ms-placeholder {
-  color: $text-secondary-color-dark !important;
+  color: colors.$text-secondary-color-dark !important;
 }
 
 ::placeholder {
-  color: $text-secondary-color-dark !important;
+  color: colors.$text-secondary-color-dark !important;
 }

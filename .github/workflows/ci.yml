@@ -38,6 +38,7 @@ jobs:
       - run: node --test scripts/test-demo-traffic.cjs scripts/test-waste-reports.cjs scripts/test-backend-boundaries.cjs
       - run: npm run codegen --prefix client
       - run: git diff --exit-code -- client/src/gql
+      - run: node --experimental-strip-types --test scripts/test-stage7b-design.cjs
       - run: npm run typecheck --prefix client
       - run: npm run build --prefix client
       - run: node scripts/check-client-bundle.cjs
@@ -70,7 +71,7 @@ jobs:
           NODE_PATH: ${{ runner.temp }}/trashbin-smoke/node_modules
           SMOKE_EXPECT_PORTFOLIO: "1"
         run: |
-          (cd server && exec npm start) > /tmp/server.log 2>&1 &
+          (cd server && exec node start.cjs) > /tmp/server.log 2>&1 &
           server_pid=$!
           trap 'result=$?; kill "$server_pid" 2>/dev/null || true; if [ "$result" -ne 0 ]; then cat /tmp/server.log; fi; exit "$result"' EXIT
           for i in {1..30}; do
@@ -81,3 +82,19 @@ jobs:
           node scripts/smoke-demo.mjs
           node scripts/smoke-ui.cjs
           node scripts/test-stage7a-ui.cjs
+      - name: Design system browser regression (fresh isolated runtime)
+        env:
+          NODE_PATH: ${{ runner.temp }}/trashbin-smoke/node_modules
+          SMOKE_EXPECT_PORTFOLIO: "1"
+          SMOKE_URL: http://127.0.0.1:4002
+        run: |
+          (cd server && PORT=4002 exec node start.cjs) > /tmp/server-design.log 2>&1 &
+          server_pid=$!
+          trap 'result=$?; kill "$server_pid" 2>/dev/null || true; if [ "$result" -ne 0 ]; then cat /tmp/server-design.log; fi; exit "$result"' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4002/api/health; then break; fi
+            sleep 2
+          done
+          kill -0 "$server_pid"
+          curl -fsS http://127.0.0.1:4002/api/health
+          node scripts/test-stage7b-ui.cjs

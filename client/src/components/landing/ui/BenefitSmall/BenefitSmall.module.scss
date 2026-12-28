@@ -1,15 +1,16 @@
-@import '@/styles/mixins';
-@import '@/styles/decorationEffects';
+@use '@/styles/colors' as colors;
+@use '@/styles/decorationEffects' as decorationEffects;
+@use '@/styles/mixins' as mixins;
 
 .smallBenefitsWrapper {
-  @include flex-center-column;
+  @include mixins.flex-center-column;
   max-width: 135px;
   margin: auto;
 }
 
 .circleDecoration {
-  @include flex-center;
-  background-color: $BAL-main-color;
+  @include mixins.flex-center;
+  background-color: colors.$BAL-main-color;
   filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.25));
   border-radius: 50%;
   width: 90px;

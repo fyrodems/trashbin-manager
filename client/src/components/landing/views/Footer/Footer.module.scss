@@ -1,5 +1,5 @@
-@import '@/styles/colors';
-@import '@/styles/mixins';
+@use '@/styles/colors' as colors;
+@use '@/styles/mixins' as mixins;
 
 // background
 .footerWrapper {
@@ -8,7 +8,7 @@
   margin-top: 100px;
   overflow: hidden;
   padding: 70px 30px 0;
-  color: $text-footer-color;
+  color: colors.$text-footer-color;
 
   .gradient {
     position: absolute;
@@ -19,9 +19,9 @@
     height: 100%;
     background: linear-gradient(
       180deg,
-      $white 0%,
-      $white 70%,
-      $BAL-main-color 70%
+      colors.$white 0%,
+      colors.$white 70%,
+      colors.$BAL-main-color 70%
     );
   }
 
@@ -33,11 +33,11 @@
     width: 100vw;
     z-index: -1;
   }
-  @include tablet {
+  @include mixins.tablet {
     padding-top: 50px;
   }
 
-  @include laptop {
+  @include mixins.laptop {
     padding: 50px 70px 0;
   }
 }
@@ -46,18 +46,18 @@
 .footer {
   font-size: 14px;
 
-  @include laptop {
+  @include mixins.laptop {
     font-size: 16px;
-    @include grid(repeat(3, 1fr), repeat(2, 1fr));
+    @include mixins.grid(repeat(3, 1fr), repeat(2, 1fr));
   }
 
-  @include desktop {
+  @include mixins.desktop {
     grid-template-rows: repeat(2, auto);
   }
 
-  @include desktop-large {
+  @include mixins.desktop-large {
     grid-template-columns: repeat(5, 1fr);
-    @include limit-and-center(1500px);
+    @include mixins.limit-and-center(1500px);
   }
 }
 
@@ -65,28 +65,28 @@
   text-align: center;
   margin-bottom: 20px;
 
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     text-align: left;
   }
 
-  @include tablet {
+  @include mixins.tablet {
     margin-bottom: 40px;
   }
 
-  @include laptop {
+  @include mixins.laptop {
     grid-row: 1;
     grid-column: 1 / 4;
     margin-bottom: 0;
   }
 
-  @include desktop {
+  @include mixins.desktop {
     margin-bottom: 50px;
 
     h2 {
       margin: 30px 0;
     }
   }
-  @include desktop-large {
+  @include mixins.desktop-large {
     grid-column: 1 / 6;
 
     h2 {
@@ -95,12 +95,12 @@
   }
 
   .footerButton {
-    background: $white;
-    color: $text-secondary-color-dark;
+    background: colors.$white;
+    color: colors.$text-secondary-color-dark;
     font-size: 12px;
     padding: 10px 15px;
     text-transform: uppercase;
-    @include laptop {
+    @include mixins.laptop {
       padding: 25px 35px;
       font-size: 16px;
     }
@@ -115,40 +115,40 @@
     letter-spacing: 0.5px;
   }
 
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     margin: 10px 0;
   }
 
-  @include laptop {
+  @include mixins.laptop {
     margin: 0;
   }
 }
 
 .footerFirstContainer,
 .footerSecondContainer {
-  @include flex-custom(column, flex-end, flex-start);
+  @include mixins.flex-custom(column, flex-end, flex-start);
 }
 
 .footerThirdContainer {
-  @include flex-custom(row, space-between, flex-end);
+  @include mixins.flex-custom(row, space-between, flex-end);
 
-  @include tablet {
+  @include mixins.tablet {
     justify-content: flex-end;
     gap: 40px;
   }
 
-  @include desktop-large {
+  @include mixins.desktop-large {
     grid-column-start: 5;
   }
 }
 
 .footerFirstContainer > .address:first-child {
-  @include laptop {
+  @include mixins.laptop {
     margin: 30px 0;
   }
 }
 
 .socials {
-  @include flex-custom(row, space-between, flex-end);
+  @include mixins.flex-custom(row, space-between, flex-end);
   gap: 12px;
 }

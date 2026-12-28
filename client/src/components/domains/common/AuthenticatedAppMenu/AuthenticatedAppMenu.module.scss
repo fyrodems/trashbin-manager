@@ -1,9 +1,9 @@
-@import '@/styles/colors';
-@import '@/styles/mixins';
-@import '@/styles/decorationEffects';
+@use '@/styles/colors' as colors;
+@use '@/styles/decorationEffects' as decorationEffects;
+@use '@/styles/mixins' as mixins;
 
 .logoutButton {
-  @include flex-center;
+  @include mixins.flex-center;
   margin: 0 auto;
   border-radius: 5px;
 }
@@ -14,9 +14,9 @@
 }
 
 .userName {
-  color: $BAL-main-color;
+  color: colors.$BAL-main-color;
   line-height: 16px;
-  border-bottom: 1px solid $BAL-secondary-color;
+  border-bottom: 1px solid colors.$BAL-secondary-color;
   font-weight: 500;
   padding: 10px;
 }
@@ -31,11 +31,11 @@
 
 /* menu */
 .menuWrapper {
-  @include flex-custom(row-reverse, space-between, center);
+  @include mixins.flex-custom(row-reverse, space-between, center);
   gap: 20px;
   position: relative;
 
-  @include laptop {
+  @include mixins.laptop {
     flex-direction: row;
   }
 }
@@ -59,21 +59,21 @@ div {
   width: 50vw;
   min-height: calc(100vh - 77px);
   height: 100%;
-  @include flex-column;
+  @include mixins.flex-column;
   justify-content: space-between;
-  background-color: $white;
-  color: $BAL-main-color;
+  background-color: colors.$white;
+  color: colors.$BAL-main-color;
   box-shadow: 0px -1px 4px 0px rgba(0, 0, 0, 0.25) inset;
   font-size: 14px;
 
   ul {
-    @include flex-column;
+    @include mixins.flex-column;
     padding: 20px 0;
 
     li {
       font-weight: 700;
       white-space: nowrap;
-      border-bottom: 1px solid $BAL-main-color;
+      border-bottom: 1px solid colors.$BAL-main-color;
       padding: 20px;
       // text-align: right;
 
@@ -86,7 +86,7 @@ div {
 
 .desktopNavigation {
   ul {
-    @include flex-center;
+    @include mixins.flex-center;
     gap: 30px;
   }
 
@@ -95,7 +95,7 @@ div {
   }
 
   li:hover a {
-    color: $BAL-main-color;
+    color: colors.$BAL-main-color;
   }
 }
 

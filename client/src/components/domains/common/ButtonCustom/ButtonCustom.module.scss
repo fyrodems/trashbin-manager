@@ -1,12 +1,12 @@
-@import '@/styles/colors';
+@use '@/styles/colors' as colors;
 
 .button {
-  color: $white;
+  color: colors.$white;
   font-weight: 700;
   border-radius: 60px;
   outline: none;
   border: none;
-  background: $BAL-main-color;
+  background: colors.$BAL-main-color;
   cursor: pointer;
   padding: 12px 35px;
 }

@@ -1,17 +1,17 @@
-@import '@/styles/mixins';
-@import '@/styles/colors';
-@import '@/styles/decorationEffects';
+@use '@/styles/colors' as colors;
+@use '@/styles/decorationEffects' as decorationEffects;
+@use '@/styles/mixins' as mixins;
 
 .benefitSegment {
-  @include flex-column;
-  @include limit-and-center(80%);
+  @include mixins.flex-column;
+  @include mixins.limit-and-center(80%);
 
   &.greenBg {
-    background: $bg-secondary-color;
-    @include limit-and-center(100%);
+    background: colors.$bg-secondary-color;
+    @include mixins.limit-and-center(100%);
 
     .textWrapper {
-      @include limit-and-center(75%);
+      @include mixins.limit-and-center(75%);
     }
   }
 
@@ -21,7 +21,7 @@
   }
 
   h2 {
-    color: $BAL-main-color;
+    color: colors.$BAL-main-color;
     font-weight: 700;
     text-align: center;
   }
@@ -37,14 +37,14 @@
     margin-bottom: 50px;
 
     &:not(.secondImage) {
-      @include desktop-large {
-        @include limit-and-center(1600px);
+      @include mixins.desktop-large {
+        @include mixins.limit-and-center(1600px);
         margin-bottom: 70px;
       }
     }
 
     &.thirdImage {
-      @include limit-and-center(60%);
+      @include mixins.limit-and-center(60%);
     }
   }
 }
@@ -58,11 +58,11 @@
 }
 
 .benefitSegment a {
-  @include center-link;
+  @include mixins.center-link;
 
   .button {
-    border: 1px solid $BAL-main-color;
-    background: $transparent-button-color;
+    border: 1px solid colors.$BAL-main-color;
+    background: colors.$transparent-button-color;
     min-width: 240px;
     width: fit-content;
     padding: 15px 40px;

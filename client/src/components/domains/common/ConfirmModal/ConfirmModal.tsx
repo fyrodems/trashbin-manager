@@ -46,7 +46,6 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         />
       ) : (
         <Button
-          style={{ borderRadius: '5px' }}
           type={buttonType}
           disabled={isDisabled || !canWrite}
           danger={isDanger}
@@ -67,14 +66,12 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         footer={
           <>
             <Button
-              style={{ borderRadius: '5px' }}
               children={'Nie'}
               onClick={() => {
                 setIsModalOpen(false)
               }}
             />
             <Button
-              style={{ borderRadius: '5px' }}
               danger={isDanger}
               type="primary"
               children={'Tak'}

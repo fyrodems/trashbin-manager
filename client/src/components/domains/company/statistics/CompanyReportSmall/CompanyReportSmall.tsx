@@ -1,5 +1,7 @@
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
-import { Card, Divider, Statistic } from 'antd'
+import { Divider } from 'antd'
+import { StatCard } from '@/components/ui/StatCard'
+import { convertWasteMass } from '@/utils/formatters'
 import { useQuery } from '@apollo/client'
 import { type CompanyGarbageProps, type CompanyData } from '../interfaces'
 import styles from './CompanyReportSmall.module.scss'
@@ -84,56 +86,21 @@ export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
       sum += weight
     }
 
-    return (sum / 1_000_000).toFixed(2) // suma w tonach
+    return convertWasteMass(sum, 't') // suma w tonach
   }
 
   return (
-    <div
-      style={{
-        margin: '50px 0',
-      }}
-    >
+    <div className={styles.report}>
       <Divider>{`${userName} w liczbach`}</Divider>
       <div className={styles.cardWrapper}>
-        <Card className={styles.card}>
-          {user?.userType === UserType.COMPANY ? (
-            <Statistic
-              title="Oddziały firmy"
-              value={companyAddresses?.length}
-              groupSeparator={' '}
-            />
-          ) : (
-            <Statistic
-              title="Użytkownicy w spółdzielni"
-              value={error ? 'Brak danych' : occupants.length}
-              loading={loading}
-              groupSeparator={' '}
-            />
-          )}
-        </Card>
-        <Card className={styles.card}>
-          <Statistic
-            title="Posiadane karty dostępu"
-            value={companyCards?.length}
-            groupSeparator={' '}
-          />
-        </Card>
-        <Card className={styles.card}>
-          <Statistic
-            title="Posiadane altany śmietnikowe"
-            value={companyDumpsters?.length}
-            groupSeparator={' '}
-          />
-        </Card>
-        <Card className={styles.card}>
-          <Statistic
-            title="Całkowita suma wyrzuconych śmieci"
-            value={allGarbage && allGarbageEverThrownAway(allGarbage)}
-            groupSeparator={' '}
-            suffix="t"
-            loading={!allGarbage}
-          />
-        </Card>
+        {user?.userType === UserType.COMPANY ? (
+          <StatCard className={styles.card} title="Oddziały firmy" value={companyAddresses?.length} />
+        ) : (
+          <StatCard className={styles.card} title="Użytkownicy w spółdzielni" value={error ? 'Brak danych' : occupants.length} loading={loading} />
+        )}
+        <StatCard className={styles.card} title="Posiadane karty dostępu" value={companyCards?.length} />
+        <StatCard className={styles.card} title="Posiadane altany śmietnikowe" value={companyDumpsters?.length} />
+        <StatCard className={styles.card} title="Całkowita suma wyrzuconych śmieci" value={allGarbage && allGarbageEverThrownAway(allGarbage)} suffix="t" precision={2} loading={!allGarbage} />
       </div>
     </div>
   )

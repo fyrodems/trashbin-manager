@@ -1,3 +1,5 @@
+import { formatDate } from './formatters'
+
 export function getFirstDayLastYear(): string {
   const today: Date = new Date()
   const twelveMonthsAgo: Date = new Date(today)
@@ -19,9 +21,4 @@ export function getFirstDayLastYear(): string {
   return `${year}-${month}-${day}`
 }
 
-export const parseDate = (date: string | undefined) => {
-  if (!date) return 'Brak danych'
-
-  const parsedDate = new Date(date).toLocaleDateString('pl-PL')
-  return parsedDate
-}
+export const parseDate = formatDate

@@ -1,7 +1,7 @@
-@import '@/styles/colors';
+@use '@/styles/colors' as colors;
 
 .container {
-  background-color: $bg-main-color;
+  background-color: colors.$bg-main-color;
 }
 
 .header {

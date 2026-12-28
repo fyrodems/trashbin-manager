@@ -1,13 +1,14 @@
-@import '@/styles/mixins';
-@import '@/styles/decorationEffects';
+@use '@/styles/colors' as colors;
+@use '@/styles/decorationEffects' as decorationEffects;
+@use '@/styles/mixins' as mixins;
 
 .headerBg {
-  // background: $bg-header;
+  // background: decorationEffects.$bg-header;
   background-color: white;
 }
 
 .headerContainer {
-  @include flex-custom(row, space-between, center);
+  @include mixins.flex-custom(row, space-between, center);
   height: 60px;
   padding: 0 30px;
 
@@ -24,7 +25,7 @@
   z-index: 3;
 
   ul {
-    @include flex-column;
+    @include mixins.flex-column;
 
     li {
       margin: 5px;
@@ -35,30 +36,30 @@
   .button {
     font-size: unset;
     border-radius: 80px;
-    border: 2px solid $BAL-main-color;
+    border: 2px solid colors.$BAL-main-color;
     margin: 15px 0;
     padding: 5px 10px;
-    @include flex-center;
+    @include mixins.flex-center;
   }
 }
 
 .desktopNavigation {
   ul {
-    @include flex-center;
+    @include mixins.flex-center;
     gap: 30px;
   }
 
   li {
-    // @include flex-center;
+    // @include mixins.flex-center;
     // height: 25px;
     // gap: 10px;
 
     // &::before {
-    //   @include pseudo;
+    //   @include mixins.pseudo;
     //   position: static;
     //   height: 100%;
     //   width: 5px;
-    //   background: $BAL-main-color;
+    //   background: colors.$BAL-main-color;
     // }
   }
 
@@ -66,6 +67,6 @@
     position: relative;
   }
   li:hover a {
-    color: $BAL-main-color;
+    color: colors.$BAL-main-color;
   }
 }

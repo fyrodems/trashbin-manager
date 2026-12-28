@@ -1,0 +1,19 @@
+@use './tokens' as tokens;
+@use './mixins' as mixins;
+
+@mixin panel {
+  background-color: tokens.$color-surface !important;
+  margin: 10px 0;
+  border-radius: tokens.$radius-card !important;
+  border: tokens.$border-width solid tokens.$color-border;
+  box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+  [role='tabpanel'] {
+    background: rgb(229 229 229 / 40%) !important;
+    > div { padding: 0 !important; }
+  }
+}
+
+@mixin filters {
+  .filterSelect { display: flex; margin-left: auto; }
+  .pagination { display: flex; justify-content: center; }
+}

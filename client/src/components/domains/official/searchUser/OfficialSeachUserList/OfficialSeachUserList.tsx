@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { Divider, Spin, Table } from 'antd'
 import { type ColumnsType } from 'antd/es/table'
 import { Link } from 'react-router-dom'
@@ -14,11 +15,6 @@ export const OfficialSearchUserList: React.FC<FoundUsersListProps> = ({
   loading,
   usersList,
 }) => {
-  const statusLabel: Record<string, string> = {
-    1: 'Aktywny',
-    2: 'Zablokowany',
-    3: 'Do zatwierdzenia',
-  }
 
   const tableData = usersList.map((user) => ({
     key: user.users_ID,
@@ -51,7 +47,7 @@ export const OfficialSearchUserList: React.FC<FoundUsersListProps> = ({
     {
       title: 'Status',
       dataIndex: 'statusID',
-      render: (text: string) => <>{statusLabel[text] ?? 'Do zatwierdzenia'}</>,
+      render: (text: string) => <StatusBadge status={text} />,
       filters: [
         {
           text: 'Aktywny',

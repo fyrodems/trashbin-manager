@@ -1,3 +1,5 @@
+import { convertWasteMass } from './formatters'
+
 const garbageCategories = [
   'total',
   'papier',
@@ -26,11 +28,4 @@ function getGarbageLabel(garbageCategory: string): string {
 
 export { garbageCategories, getGarbageLabel }
 
-export const garbageUnitConverter = (unit: string, value: number) => {
-  if (unit === 'g') return Number.parseFloat(value.toFixed(2))
-  if (unit === 'kg') return Number.parseFloat((value * 0.001).toFixed(2))
-  if (unit === 't') return Number.parseFloat((value * 0.000_001).toFixed(2))
-
-  console.warn('Not supported unit convertion')
-  return value
-}
+export const garbageUnitConverter = (unit: string, value: number) => convertWasteMass(value, unit)

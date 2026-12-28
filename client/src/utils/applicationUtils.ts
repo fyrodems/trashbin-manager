@@ -9,36 +9,8 @@ const reverseArray = (array: any[]) => {
   return []
 }
 
-const statusLabel: Record<string, string> = {
-  1: 'Aktywny',
-  2: 'Zablokowany',
-  3: 'Do zatwierdzenia',
-  4: 'Aktywna',
-  5: 'Zablokowana',
-  6: 'Do zatwierdzenia',
-  7: 'Aktywne',
-  8: 'Nieaktywne',
-  9: 'Oczekujący',
-  10: 'Zatwierdzony',
-  11: 'Odrzucony',
-  12: 'Anulowany',
-  13: 'Aktualna',
-  14: 'Historyczna',
-  15: 'Aktualny',
-  16: 'Historyczny',
-  17: 'Aktualny',
-  18: 'Historyczny',
-  19: 'Oczekujący',
-  20: 'Zatwierdzony',
-  21: 'Odrzucony',
-  22: 'Aktywny',
-  23: 'Historyczny',
-  24: 'Aktywny',
-  25: 'Oczekujący',
-  26: 'Historyczny',
-  27: 'Aktywna',
-  28: 'Nieaktywna',
-}
+import { statusLabel } from './statusPresentation'
+import { formatDate } from './formatters'
 
 const generateTypeLabel = (typeID: number) => {
   switch (typeID) {
@@ -80,14 +52,7 @@ const generateTypeLabel = (typeID: number) => {
   }
 }
 
-const generateDateLabel = (inputDate: string) => {
-  const date = new Date(inputDate)
-  const day = date.getUTCDate()
-
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const year = date.getFullYear()
-  return `${day}.${month}.${year}`
-}
+const generateDateLabel = formatDate
 
 const generateAddressTypeLabel = (inputAddress: number) => {
   switch (inputAddress) {

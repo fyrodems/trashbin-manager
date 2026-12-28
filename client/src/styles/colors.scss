@@ -1,15 +1,17 @@
+@use './tokens';
+
 //generic
-$white: #fff;
-$black: #000;
+$white: tokens.$color-white;
+$black: tokens.$color-black;
 
 //shades of green
-$BAL-main-color: #7dad51;
-$BAL-secondary-color: #bce694;
+$BAL-main-color: tokens.$color-brand;
+$BAL-secondary-color: tokens.$color-brand-light;
 
 //bg
-$bg-main-color: #f4f4f4;
-$bg-secondary-color: #f2f8ed;
-$bg-header-color: #fff;
+$bg-main-color: tokens.$color-page;
+$bg-secondary-color: tokens.$color-surface-soft;
+$bg-header-color: tokens.$color-surface;
 // $bg-footer: #ADD99666;
 
 //gradient
@@ -21,7 +23,7 @@ $transparent-main-color: rgba(0, 0, 0, 0.25);
 $transparent-button-color: rgba(125, 173, 81, 0.5);
 
 //text
-$text-main-color: #2f2f2f;
-$text-secondary-color-dark: #113e21;
-$text-secondary-color-light: #5F8D4E;
-$text-footer-color: #fff;
+$text-main-color: tokens.$color-text;
+$text-secondary-color-dark: tokens.$color-text-strong;
+$text-secondary-color-light: tokens.$color-text-accent;
+$text-footer-color: tokens.$color-white;

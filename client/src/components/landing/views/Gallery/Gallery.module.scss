@@ -1,50 +1,50 @@
-@import '@/styles/mixins';
-@import '@/styles/colors';
+@use '@/styles/colors' as colors;
+@use '@/styles/mixins' as mixins;
 
 .gallery {
-  @include limit-and-center(80%);
+  @include mixins.limit-and-center(80%);
 
   .title {
-    color: $BAL-main-color;
+    color: colors.$BAL-main-color;
     text-align: center;
     font-weight: 700;
     text-transform: uppercase;
-    @include limit-and-center(90%);
+    @include mixins.limit-and-center(90%);
     margin-bottom: 50px;
   }
 }
 
 .photoWrapper {
-  @include flex-center-column;
+  @include mixins.flex-center-column;
   flex-wrap: wrap;
   gap: 40px;
 
-  @include phone-landscape {
-    @include grid(1fr 1fr, auto);
+  @include mixins.phone-landscape {
+    @include mixins.grid(1fr 1fr, auto);
   }
-  @include desktop-large {
+  @include mixins.desktop-large {
     grid-template-columns: repeat(3, 1fr);
   }
 
   img {
-    @include photo-params(200px);
-    @include phone-landscape {
+    @include mixins.photo-params(200px);
+    @include mixins.phone-landscape {
       margin: 0 auto;
     }
-    @include tablet {
-      @include photo-params(250px);
+    @include mixins.tablet {
+      @include mixins.photo-params(250px);
     }
-    @include laptop {
-      @include photo-params(300px);
+    @include mixins.laptop {
+      @include mixins.photo-params(300px);
     }
-    @include desktop {
-      @include photo-params(350px);
+    @include mixins.desktop {
+      @include mixins.photo-params(350px);
     }
-    @include desktop-large {
-      // @include photo-params(500px);
+    @include mixins.desktop-large {
+      // @include mixins.photo-params(500px);
     }
     @media (min-width: 2100px) {
-      @include photo-params(500px);
+      @include mixins.photo-params(500px);
     }
   }
 }

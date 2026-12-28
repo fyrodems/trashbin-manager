@@ -1,11 +1,11 @@
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useState } from 'react'
 import { Collapse } from 'antd'
-import classNames from 'classnames'
 import styles from '../applicationList.module.scss'
 import { UserCancelApplicationForm } from '../UserCancelApplicationForm/UserCancelApplicationForm'
 import {
   generateDateLabel,
-  statusLabel,
+
   isChecked,
   reverseArray,
 } from '../../../../../utils/applicationUtils'
@@ -62,19 +62,9 @@ export const UserPersonalDataApplicationList: React.FC<
           }
           extra={
             <div className={styles.extra}>
-              <span
-                className={classNames(
-                  styles.statusLabel,
-                  styles[
-                    statusLabel[
+              <StatusBadge status={
                       application.personalDataApplications_statusID
-                    ] ?? 'Historyczny'
-                  ]
-                )}
-              >
-                {statusLabel[application.personalDataApplications_statusID] ??
-                  'Historyczny'}
-              </span>
+                    } />
               <div>
                 <span>Data złożenia: </span>
                 <span>
