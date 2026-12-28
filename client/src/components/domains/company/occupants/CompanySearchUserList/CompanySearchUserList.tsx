@@ -1,3 +1,4 @@
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { App, Button, Divider, Spin, Table } from 'antd'
 import { type ColumnsType } from 'antd/es/table'
@@ -29,6 +30,7 @@ export const CompanySearchUserList: React.FC<FoundUsersListProps> = ({
   setOccupantsToAdd,
   refetch,
 }) => {
+  const canWrite = useWriteAllowed()
   const { message } = App.useApp()
   const { user } = useAuth()
   const [occupantAddLoading, setOccupantAddLoading] = useState<boolean>(false)
@@ -166,7 +168,7 @@ export const CompanySearchUserList: React.FC<FoundUsersListProps> = ({
                 await addOccup(occupant.users_ID)
               }
             }}
-            disabled={occupantsToAdd.length === 0}
+            disabled={!canWrite || occupantsToAdd.length === 0}
           >
             Dodaj wybranych lokatorów do spółdzielni
           </Button>

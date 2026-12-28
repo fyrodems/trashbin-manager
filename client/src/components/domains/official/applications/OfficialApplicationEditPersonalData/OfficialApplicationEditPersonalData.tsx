@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { Collapse, Divider, Pagination, Result, Spin, App } from 'antd'
 import styles from '../OfficialApplication.module.scss'
@@ -42,25 +42,12 @@ export const OfficialApplicationEditPersonalData: React.FC<
   )
   const { user } = useAuth()
 
-  const [editPersonalDataList, setEditPersonalDataList] = useState<
-    OfficialPersonalDataApplication[]
-  >([])
   const [currentPage, setCurrentPage] = useState<number>(1)
   const pageSize = 10
   const { message } = App.useApp()
 
-  useEffect(() => {
-    const response = data?.official?.applications?.userInfo?.get
-    if (response) {
-      // wyświetl tylko wnioski o dodanie adresu
-      setEditPersonalDataList(
-        response.filter(
-          (a) =>
-            a.personalDataApplications_typeID === ActionType.EDIT_PERSONAL_DATA
-        )
-      )
-    }
-  }, [data])
+  const editPersonalDataList = (data?.official?.applications?.userInfo?.get ?? []).filter((a) =>
+            a.personalDataApplications_typeID === ActionType.EDIT_PERSONAL_DATA)
   ;(async () => {
     if (!user) {
       await message.error('Brak danych urzędnika')

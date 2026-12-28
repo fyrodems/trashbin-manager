@@ -1,3 +1,4 @@
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@apollo/client'
 import { Button, Space, Result } from 'antd'
@@ -46,6 +47,7 @@ const adminDumpstersQuery = graphql(`
 `)
 
 export const AdminDumpstersList: React.FC = () => {
+  const canWrite = useWriteAllowed()
   const { data } = useQuery(adminDumpstersQuery)
   const [dumpstersList, setDumpstersList] = useState<
     AdminDumpstersSearchQueryResult[]
@@ -90,7 +92,7 @@ export const AdminDumpstersList: React.FC = () => {
           {record.owner === undefined ? (
             <>
               Gmina
-              <Button
+              <Button disabled={!canWrite}
                 onClick={() => {
                   setIsAddOwnerModalOpen(true)
                   setChosenDumpster(record.dumpsterData)
@@ -130,7 +132,7 @@ export const AdminDumpstersList: React.FC = () => {
       key: 'users_action',
       render: (_, record) => (
         <Space size="middle" direction="horizontal">
-          <Button
+          <Button disabled={!canWrite}
             onClick={() => {
               setIsEditDumpsterBinModalOpen(true)
               setChosenDumpster(record.dumpsterData)
@@ -138,7 +140,7 @@ export const AdminDumpstersList: React.FC = () => {
           >
             Edytuj kubły
           </Button>
-          <Button
+          <Button disabled={!canWrite}
             onClick={() => {
               setIsEditDumpsterModalOpen(true)
               setChosenDumpster(record.dumpsterData)

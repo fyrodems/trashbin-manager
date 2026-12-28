@@ -1,3 +1,4 @@
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useState } from 'react'
 import { Button, Card, Descriptions, Divider } from 'antd'
 import { BaseDataUpdate } from '../BaseDataUpdate'
@@ -10,6 +11,7 @@ import { useAuth } from '@/auth/authProvider'
 const { Item } = Descriptions
 
 export const UserPanelProfile = () => {
+  const canWrite = useWriteAllowed()
   const { user, loading } = useAuth()
   const [baseDataModalOpen, setBaseDataModalOpen] = useState(false)
   const [passwordModalOpen, setPasswordModalOpen] = useState(false)
@@ -79,7 +81,7 @@ export const UserPanelProfile = () => {
                 className={styles.secondDescription}
               >
                 <Item>
-                  <Button
+                  <Button disabled={!canWrite}
                     onClick={() => {
                       setBaseDataModalOpen(true)
                     }}
@@ -88,7 +90,7 @@ export const UserPanelProfile = () => {
                   </Button>
                 </Item>
                 <Item>
-                  <Button
+                  <Button disabled={!canWrite}
                     type="default"
                     block
                     onClick={() => {
@@ -99,7 +101,7 @@ export const UserPanelProfile = () => {
                   </Button>
                 </Item>
                 {/*       <Item>
-                  <Button
+                  <Button disabled={!canWrite}
                     type="default"
                     block
                     onClick={() => {

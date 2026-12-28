@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { DeleteFilled } from '@ant-design/icons'
@@ -21,7 +22,7 @@ const superOfficialOfficialDeleteMutation = graphql(`
   }
 `)
 
-export const SuperOfficialDeleteOfficialForm: React.FC<DeleteOfficialValue> = ({
+const SuperOfficialDeleteOfficialFormImplementation: React.FC<DeleteOfficialValue> = ({
   users_ID,
   users_name,
   refetch,
@@ -55,3 +56,5 @@ export const SuperOfficialDeleteOfficialForm: React.FC<DeleteOfficialValue> = ({
     />
   )
 }
+
+export const SuperOfficialDeleteOfficialForm = writeOnly(SuperOfficialDeleteOfficialFormImplementation)

@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { Button, Radio, Space, type RadioChangeEvent, Divider, App } from 'antd'
 import { Form } from 'react-final-form'
@@ -27,7 +28,7 @@ const editContractMutation = graphql(`
   }
 `)
 
-export const CompanyEditContract: React.FC<CompanyEditContractProps> = ({
+const CompanyEditContractImplementation: React.FC<CompanyEditContractProps> = ({
   contractData,
   refetch,
 }) => {
@@ -163,3 +164,5 @@ export const CompanyEditContract: React.FC<CompanyEditContractProps> = ({
     />
   )
 }
+
+export const CompanyEditContract = writeOnly(CompanyEditContractImplementation)

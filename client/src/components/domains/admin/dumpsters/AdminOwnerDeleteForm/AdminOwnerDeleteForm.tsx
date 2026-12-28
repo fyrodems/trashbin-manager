@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation } from '@apollo/client'
 import { DeleteOutlined } from '@ant-design/icons'
@@ -19,7 +20,7 @@ const adminOwnerDeleteMutation = graphql(`
   }
 `)
 
-export const AdminOwnerDeleteForm: React.FC<DeleteOwnerValue> = ({
+const AdminOwnerDeleteFormImplementation: React.FC<DeleteOwnerValue> = ({
   dumpster_ID,
   user_ID,
 }) => {
@@ -57,3 +58,5 @@ export const AdminOwnerDeleteForm: React.FC<DeleteOwnerValue> = ({
     </Button>
   )
 }
+
+export const AdminOwnerDeleteForm = writeOnly(AdminOwnerDeleteFormImplementation)

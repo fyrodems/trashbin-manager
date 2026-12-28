@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation } from '@apollo/client'
 import { Form } from 'react-final-form'
@@ -33,7 +34,7 @@ const userAddressAddMutation = graphql(`
   }
 `)
 
-export const UserCreateAddressForm: React.FC<UserCreateAddressFormProps> = ({
+const UserCreateAddressFormImplementation: React.FC<UserCreateAddressFormProps> = ({
   userID,
   addressInfo,
   isOpen,
@@ -193,3 +194,5 @@ export const UserCreateAddressForm: React.FC<UserCreateAddressFormProps> = ({
     </div>
   )
 }
+
+export const UserCreateAddressForm = writeOnly(UserCreateAddressFormImplementation)

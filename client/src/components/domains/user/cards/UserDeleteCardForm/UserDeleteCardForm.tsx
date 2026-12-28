@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { ConfirmModal } from '../../../common/ConfirmModal'
@@ -18,7 +19,7 @@ const userCardsDeleteMutation = graphql(`
   }
 `)
 
-export const UserDeleteCardForm: React.FC<DeleteCardValue> = ({
+const UserDeleteCardFormImplementation: React.FC<DeleteCardValue> = ({
   usersCards_ID,
   cardNumber,
   refetch,
@@ -50,3 +51,5 @@ export const UserDeleteCardForm: React.FC<DeleteCardValue> = ({
     />
   )
 }
+
+export const UserDeleteCardForm = writeOnly(UserDeleteCardFormImplementation)

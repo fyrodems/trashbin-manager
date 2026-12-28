@@ -1,12 +1,10 @@
-import { Button, Divider, Result, Spin, Card } from 'antd'
-import { Link, useParams } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { QueryState } from '@/components/domains/common/QueryState'
+import { Divider, Card } from 'antd'
+import { useParams } from 'react-router-dom'
 import { useQuery } from '@apollo/client'
 import { OfficialUserDetails } from '../../foundUser/OfficialUserDetails/OfficialUserDetails'
 import { OfficialPanelEditUserCards } from '../../foundUser/cards/OfficialPanelEditUserCards/OfficialPanelEditUserCards'
-import { OfficialPanelUserContracts } from '../../foundUser/contracts/OfficialPanelUserContracts/OfficialPanelUserContracts'
 import styles from './OfficialFoundUserView.module.scss'
-import { type OfficialSelectedUserDataType } from './interfaces'
 import { graphql } from '@/gql'
 import { OfficialActivateUser } from '@/components/domains/official/foundUser/OfficialActivateUser/OfficialActivateUser'
 import { OfficialPanelAddress } from '@/components/domains/official/foundUser/addresess/OfficialPanelAddress/OfficialPanelAddress'
@@ -92,48 +90,22 @@ const officialFindSelectedUserDataQuery = graphql(`
 `)
 
 export const OfficialFoundUserView: React.FC = () => {
-  const [userData, setUserData] = useState<OfficialSelectedUserDataType | null>(
-    null
-  )
   const { id } = useParams()
-  const queryData = useQuery(officialFindSelectedUserDataQuery, {
-    variables: {
-      props: {
-        users_ID: Number(id),
-      },
-    },
+  const userId = Number(id)
+  const valid = Boolean(id && /^\d+$/.test(id) && Number.isSafeInteger(userId) && userId > 0 && userId <= 2147483647)
+  const { data, loading, error, refetch } = useQuery(officialFindSelectedUserDataQuery, {
+    variables: { props: { users_ID: userId } },
+    skip: !valid,
+    fetchPolicy: 'no-cache',
+    notifyOnNetworkStatusChange: true,
   })
-  const { refetch } = queryData
-
-  useEffect(() => {
-    const response = queryData.data?.official?.user?.get?.result
-    if (response) {
-      setUserData(response)
-    }
-  })
-
+  const result = data?.official?.user?.get?.result
+  if (!valid) return <QueryState empty="Nieprawidłowy identyfikator użytkownika" />
+  if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
+  if (!result || result.basicInfo?.users_ID !== userId) return <QueryState empty="Nie znaleziono takiego użytkownika" />
+  const userData = result
   return (
-    <>
-      {queryData.loading ? (
-        <div style={{ height: '80vh', display: 'grid', placeItems: 'center' }}>
-          <Spin size="large" />
-        </div>
-      ) : (
-        !userData && (
-          <Result
-            status="warning"
-            title="Nie znaleziono takiego użytkownika"
-            extra={
-              <Button type="default">
-                <Link to="/home">Powrót do strony głównej</Link>
-              </Button>
-            }
-          />
-        )
-      )}
-
-      {userData ? (
-        <>
+    <div key={userId}>
           <Divider>Dane użytkownika</Divider>
           <Card
             hoverable={false}
@@ -147,18 +119,9 @@ export const OfficialFoundUserView: React.FC = () => {
             userInfoData={userData}
             refetch={refetch}
           />
-          {/*         <OfficialPanelUserContracts
-            userContractsData={userData.contracts?.userContracts?.filter(
-              (c) => c !== undefined
-            )}
-            refetch={refetch}
-            userData={userData}
-          /> */}
           <div className={styles.statusActions}>
             <OfficialActivateUser userInfoData={userData} refetch={refetch} />
           </div>
-        </>
-      ) : null}
-    </>
+    </div>
   )
 }

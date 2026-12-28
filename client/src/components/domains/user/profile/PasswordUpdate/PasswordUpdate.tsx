@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { Button, Modal, App } from 'antd'
 import { type FormApi } from 'final-form'
@@ -26,7 +27,7 @@ const passwordUpdateMutation = graphql(`
   }
 `)
 
-export const PasswordUpdate: React.FC<PasswordUpdateProps> = ({
+const PasswordUpdateImplementation: React.FC<PasswordUpdateProps> = ({
   open,
   setOpen,
 }) => {
@@ -108,3 +109,5 @@ export const PasswordUpdate: React.FC<PasswordUpdateProps> = ({
     </Modal>
   )
 }
+
+export const PasswordUpdate = writeOnly(PasswordUpdateImplementation)

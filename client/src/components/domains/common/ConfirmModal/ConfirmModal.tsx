@@ -1,3 +1,4 @@
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import React, { type ReactNode, useState } from 'react'
 import { Button, Modal } from 'antd'
 import { CloseCircleOutlined } from '@ant-design/icons'
@@ -24,6 +25,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   isDisabled,
   isOfficialDeleteAddress = false,
 }) => {
+  const canWrite = useWriteAllowed()
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
 
   return (
@@ -31,7 +33,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       {isOfficialDeleteAddress ? (
         <Button
           type={buttonType}
-          disabled={isDisabled}
+          disabled={isDisabled || !canWrite}
           danger={isDanger}
           onClick={() => {
             setIsModalOpen(true)
@@ -46,7 +48,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         <Button
           style={{ borderRadius: '5px' }}
           type={buttonType}
-          disabled={isDisabled}
+          disabled={isDisabled || !canWrite}
           danger={isDanger}
           onClick={() => {
             setIsModalOpen(true)
@@ -56,7 +58,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
       )}
       <Modal
         title={popupTitle}
-        open={isModalOpen}
+        open={isModalOpen && canWrite}
         closeIcon={false}
         onCancel={() => {
           setIsModalOpen(false)
@@ -78,7 +80,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               children={'Tak'}
               onClick={() => {
                 setIsModalOpen(false)
-                confirmFunction()
+                if (canWrite) confirmFunction()
               }}
             />
           </>

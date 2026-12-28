@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation, useLazyQuery } from '@apollo/client'
 import { App, Button } from 'antd'
 import { Form } from 'react-final-form'
@@ -56,7 +57,7 @@ const findFullTerritoryDataQuery = graphql(`
   }
 `)
 
-export const CompanyAddressEdit: React.FC<CompanyAddressAddProps> = ({
+const CompanyAddressEditImplementation: React.FC<CompanyAddressAddProps> = ({
   addressData,
   refetch,
 }) => {
@@ -251,3 +252,5 @@ export const CompanyAddressEdit: React.FC<CompanyAddressAddProps> = ({
     />
   )
 }
+
+export const CompanyAddressEdit = writeOnly(CompanyAddressEditImplementation)

@@ -1,9 +1,7 @@
+import { QueryState } from '@/components/domains/common/QueryState'
 import { useQuery } from '@apollo/client'
-import { useEffect, useState } from 'react'
-import { Spin } from 'antd'
 import { UserPanelCards } from '../../cards/UserPanelCards/UserPanelCards'
 import styles from './UserCardsView.module.scss'
-import { type UserCardsViewUserData } from './interfaces'
 import { graphql } from '@/gql'
 
 const userDataQuery = graphql(`
@@ -35,27 +33,9 @@ const userDataQuery = graphql(`
 `)
 
 export const UserCardsView: React.FC = () => {
-  const { data, refetch, loading } = useQuery(userDataQuery)
-  const [userData, setUserData] = useState<UserCardsViewUserData>(null)
-
-  useEffect(() => {
-    const userData = data?.user?.info?.get
-    if (userData) {
-      setUserData(userData)
-    }
-  }, [data])
-
-  return (
-    <>
-      {loading ? (
-        <div style={{ height: '80vh', display: 'grid', placeItems: 'center' }}>
-          <Spin size="large" />
-        </div>
-      ) : (
-        <div className={styles.section}>
-          <UserPanelCards userData={userData} refetch={refetch} />
-        </div>
-      )}
-    </>
-  )
+  const { data, refetch, loading, error } = useQuery(userDataQuery, { notifyOnNetworkStatusChange: true })
+  if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
+  const userData = data?.user?.info?.get
+  if (!userData) return <QueryState />
+  return <div className={styles.section}><UserPanelCards userData={userData} refetch={refetch} /></div>
 }

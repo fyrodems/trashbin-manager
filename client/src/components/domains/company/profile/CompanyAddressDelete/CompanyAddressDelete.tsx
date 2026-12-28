@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { App } from 'antd'
 import { type CompanyAddressDeleteProps } from '../CompanyAddressesPanel/interfaces'
@@ -18,7 +19,7 @@ const deleteAddressMutation = graphql(`
   }
 `)
 
-export const CompanyAddressDelete: React.FC<CompanyAddressDeleteProps> = ({
+const CompanyAddressDeleteImplementation: React.FC<CompanyAddressDeleteProps> = ({
   address,
   refetch,
 }) => {
@@ -53,3 +54,5 @@ export const CompanyAddressDelete: React.FC<CompanyAddressDeleteProps> = ({
     />
   )
 }
+
+export const CompanyAddressDelete = writeOnly(CompanyAddressDeleteImplementation)

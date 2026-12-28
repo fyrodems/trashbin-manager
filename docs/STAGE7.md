@@ -1,6 +1,6 @@
 # Stage 7 — frontend quality and portfolio polish
 
-Status: agreed implementation plan, not implemented. Planning baseline: 2026-12-28.
+Status: PR A in review (7.1/7.2 only); PRs B–E and Stage 7 release remain open. Planning baseline: 2026-12-28.
 This stage is the final planned portfolio milestone; Stage 8 production/real-data readiness remains a separate optional decision.
 
 ## Starting point and evidence
@@ -122,6 +122,83 @@ A -> B -> C -> D -> E. Each PR is independently reviewable, runs its relevant ne
 - P1: Stage 5 last documented high server runtime and moderate dev advisories; re-audit compatible patches, document unresolved risks/owner; no forced Apollo/Nexus migration or unsafe overrides. Keep trusted codegen inputs and read-only demo boundary. Remaining backend advisory migration is separate if incompatible.
 - P2: last three inspected Render deploys were API-triggered despite CI-gated setting; automation root cause remains unconfirmed. Keep documented exact-SHA/manual fallback. No config modification is planned.
 - Test instrumentation must not log secrets or real personal data. Baseline/portfolio profiles are synthetic isolated test environments; no live data modifications.
+
+## PR A implementation and baseline — 2026-12-28
+
+Base `96aff6e24cca0429fcab6a79b8606ef52f544cfc` (planning docs only on top of hosted release `d712ae4521ca7beb849302c30f260d2903fab7d1`). [Main CI 52300596129](https://github.com/fyrodems/trashbin-manager/actions/runs/52300596129) succeeded; hosted `/api/health` returned HTTP 200, `{"ok":true,"demo":true}` and that exact release header. No live data, infrastructure, migration or seed changed. Hosted browser sampling uses public synthetic login cookies and reads only.
+
+### 7.1 measured baseline
+
+Clean lockfile installs (root/client `--legacy-peer-deps`, server normal), Node 24.24.0, Vite 7.3.8, local Linux executor. Initial HTML-referenced JS: **780,164 B** raw, **217,664 B** gzip (Node zlib), 79 JS chunks, 2,030,922 B total JS, 64,186 B total CSS. Largest entry = 780,164 B. Build succeeds; Sass `@import` deprecations and Vite >500 kB chunk warning remain (PR B/D). These are artifact sizes, not network timings.
+
+Live Chromium 158, Playwright 1.62.1, 1440×900, six isolated browser contexts; login first, navigation measured until `networkidle` (includes 500 ms idle window), axe on each dashboard, one sample per route through the executor proxy, cached entry after login. GraphQL count = observed responses, including identity and repeats; transfer = Resource Timing `transferSize`, includes headers, zero for cache hits, not full cold asset size. Screenshots captured locally of six synthetic dashboards, not portfolio-ready. No field/RUM or cold Render spin-up inference. Timing not directly comparable to local build artifact metrics.
+
+| Role dashboard | Navigation ms | GraphQL responses | JS transfer B | CSS transfer B | axe violations (rule, impact, nodes) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| resident | 13382 | 6 | 131588 | 2142 | aria-required-attr (critical, 1), aria-valid-attr-value (critical, 1), label (critical, 1), list (serious, 1), region (moderate, 2) |
+| official | 7967 | 14 | 86824 | 1855 | label (critical, 1), landmark-main-is-top-level (moderate, 1), landmark-no-duplicate-main (moderate, 1), landmark-unique (moderate, 1), list (serious, 1), region (moderate, 2) |
+| superofficial | 8008 | 14 | 86824 | 1855 | label (critical, 1), landmark-main-is-top-level (moderate, 1), landmark-no-duplicate-main (moderate, 1), landmark-unique (moderate, 1), list (serious, 1), region (moderate, 2) |
+| company | 5140 | 2 | 160378 | 3057 | landmark-main-is-top-level (moderate, 1), landmark-no-duplicate-main (moderate, 1), landmark-unique (moderate, 1), list (serious, 1), region (moderate, 2) |
+| association | 6868 | 4 | 160378 | 3057 | landmark-main-is-top-level (moderate, 1), landmark-no-duplicate-main (moderate, 1), landmark-unique (moderate, 1), list (serious, 1), region (moderate, 2) |
+| admin | 6662 | 9 | 146471 | 4500 | label (critical, 1), landmark-main-is-top-level (moderate, 1), landmark-no-duplicate-main (moderate, 1), landmark-unique (moderate, 1), list (serious, 1), region (moderate, 2) |
+
+| Role | Route | Navigation ms | GraphQL responses | JS transfer B | CSS transfer B |
+| --- | --- | ---: | ---: | ---: | ---: |
+| resident | `/profile` | 5353 | 9 | 71483 | 4622 |
+| resident | `/statistics` | 4415 | 2 | 101414 | 1641 |
+| resident | `/cards` | 8102 | 4 | 12407 | 2567 |
+| resident | `/applications` | 7968 | 3 | 7672 | 1850 |
+| official | `/users` | 5446 | 2 | 69492 | 745 |
+| official | `/create-user` | 4263 | 4 | 22019 | 3661 |
+| official | `/dumpster` | 4817 | 2 | 57663 | 2760 |
+| official | `/archived-applications` | 4989 | 2 | 7535 | 2402 |
+| superofficial | `/users` | 4451 | 2 | 69492 | 745 |
+| superofficial | `/officials` | 4570 | 2 | 21436 | 1962 |
+| superofficial | `/dumpster` | 5108 | 2 | 63104 | 4009 |
+| superofficial | `/archived-applications` | 5058 | 2 | 7535 | 2402 |
+| company | `/company-profile` | 4415 | 5 | 58902 | 3450 |
+| company | `/company-dumpsters` | 5723 | 2 | 28297 | 2628 |
+| company | `/cards` | 7482 | 3 | 11517 | 2435 |
+| company | `/card-orders` | 3878 | 2 | 64877 | 1638 |
+| association | `/company-profile` | 3680 | 2 | 58902 | 3450 |
+| association | `/company-occupants` | 3889 | 2 | 65093 | 724 |
+| association | `/company-dumpsters` | 4673 | 2 | 26935 | 2628 |
+| association | `/cards` | 6985 | 3 | 11517 | 2435 |
+| association | `/card-orders` | 3611 | 2 | 11585 | 1638 |
+
+Official `/home`: seven distinct application operations before; three identical address selections with different operation names. The extra observed responses in the hosted sample are not seven distinct queries. Both official roles now initiate five application operations (one address operation), tested on isolated DB; identity remains separate.
+
+Lighthouse 13.9.1, Chrome 158, navigation to hosted `/login` on the same release; one desktop and one simulated mobile default-throttled run, separate fresh browser processes, warm service, through executor proxy. Scores are lab snapshots, not guarantees. Accessibility 100 on login does not cancel dashboard axe findings.
+
+| Profile | Performance | Accessibility | FCP | LCP | CLS | TBT | Speed Index |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Desktop | 87 | 100 | 0.60 s | 0.87 s | 0.1034 | 0 ms | 4.18 s |
+| Mobile | 78 | 100 | 1.87 s | 3.69 s | 0.0008 | 122 ms | 10.29 s |
+
+Reproduce bundle with `npm ci --prefix client --legacy-peer-deps`, `npm run build --prefix client`, `node scripts/check-client-bundle.cjs`. For local browser sampling run `scripts/profile-frontend.cjs` with Playwright 1.62.1 and @axe-core/playwright installed externally, `NODE_PATH` pointing to their node_modules and `SMOKE_URL` pointing to an isolated demo. Lighthouse CLI 13.9.1 with `--only-categories=performance,accessibility --preset=desktop` or default mobile, `--output=json`; keep Chrome, throttling and proxy/network constant. Repeat multiple cold/warm runs, authenticated Lighthouse, detailed module graph and font/image transfer comparisons in PR D before setting final budgets; this initial audit is single-sample, not a statistical baseline or a WCAG certification. Do not retain synthetic identity payloads in performance logs.
+
+Static inventory at base: `bcryptjs-react` and `cross-env` have no references outside dependency manifests/lockfile; remove only after dependency/CI review in B/D. `smietnikomatWithBg.svg` (1,275,053 B) and `screwdriver-icon.svg` (7,679 B) have no filename references under client source. Larger referenced assets are `appPreview.svg` 6,430,746 B, `videoplayer.svg` 5,628,576 B, `mainBannerImg.png` 2,096,444 B, `smietnikomatWithBg.png` 1,975,329 B, `availability.svg` 1,834,625 B and `smietnikomat-offer.png` 1,400,549 B. Actual landing transfer and conversion are D. `OfficialPanelUserContracts` is intentionally not mounted (commented call); leave legacy write flow disabled. Unused company bin lazy query removed. Other candidate dead components need import-graph review before deletion (B). Do not delete assets based solely on a filename scan.
+
+Fresh npm audit on all six trees (2026-12-28): root full/prod **0/0**; client full **3 moderate**, prod **0**; server full **1 high + 2 moderate**, prod **1 high** (same advisory families as Stage 5). No critical findings; no forced update or lockfile change. Maintain trust boundaries and review compatible dependency updates separately.
+
+### 7.2 implemented changes
+
+- Selected resident result is current-operation only, validates positive GraphQL Int route ID and returned identity; loading/error paths do not render previous data. No-cache for parameter-sensitive resident, search, applications and filtered reports. Cards/dumpsters/orders use operation results instead of copied state; current auth retains fail-closed read and document replacement.
+- Seven applications tabs derive counts from five operations; one address document, three type filters, shared refetch; debounced input hides stale results immediately, preserves paging and clears prior filtered UI. Generated documents rebuilt, schema unchanged. Resident contracts rendered once. Company report date selection stores parameters rather than Apollo response; no selected-period fallback to unrelated all-time data on error.
+- Explicit demo discovery state: HTTP and JSON shape validation, shared single flight, retry, no legacy login/registration on failed or unknown discovery. Direct registration redirects in demo, direct create-user is read-only, guest recovery remains disabled. Legacy mutation-only forms are not mounted; write action triggers disabled; confirmation and form modal guards; Apollo link rejects non-query operations unless discovery explicitly confirms local non-demo. Existing API/DB auth, role scopes, rate limits, session document replacement and reader grants unchanged. This client policy is not a security boundary.
+- Added `scripts/test-stage7a-ui.cjs` to existing CI: failed/malformed discovery and retry, direct registration/create user, exactly five application operations and one address query on filter, delayed rejected resident result, one contract panel, disabled password action and no mutation traffic. Existing six-role E2E found an initial debounce/pagination race and it was fixed. Local PostgreSQL 16.16: migrations, two baseline seeds, backend boundary tests, portfolio integrity/idempotency, independent DB read-only gate, six-role API smoke and all six browser smoke scenarios passed on implementation; PR CI must still verify exact committed revision.
+
+### Deferred findings
+
+| Priority | Finding | Next PR |
+| --- | --- | --- |
+| P1 | Dashboard axe critical input labels/invalid ARIA and serious list structure; duplicate main landmarks; mobile keyboard/overflow not yet audited comprehensively. | D (7.5); styles/primitives B |
+| P1 | `CompanyReportErrors` hardcodes a successful technical-state message instead of real status; remove misleading placeholder or derive from scoped data. | C (7.4) |
+| P1 | Large landing assets, deprecated Sass, shared chunk, actual cold/warm authenticated performance; no forced dependency changes. | B/D |
+| P1 | Other older secondary lists (admin officials/dumpsters, superofficial panel, archives) still contain legacy derived state and incomplete error/pagination UX. Continue systematic review without re-enabling writes. | B/E; prioritize error-state regressions |
+| P2 | Broader mobile/role interaction audit, manual keyboard, screenshots and exact release verification after all PRs. | D/E |
+
+PR A is not the Stage 7 release. No production readiness assertion, no merge before owner review. Remaining baseline limitations: repeated runs, authenticated desktop/mobile Lighthouse on all roles, cold-vs-warm Render measurement, source module dependency closure and full route accessibility are not complete; record results in D/E. Existing Stage 7 acceptance checklist stays open.
 
 ## Definition of done
 

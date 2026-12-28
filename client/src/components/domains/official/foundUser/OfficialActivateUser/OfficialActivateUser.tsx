@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { App } from 'antd'
 import { RedoOutlined } from '@ant-design/icons'
@@ -23,7 +24,7 @@ const editUserInfoMutation = graphql(`
   }
 `)
 
-export const OfficialActivateUser: React.FC<UserInfoUpdateProps> = ({
+const OfficialActivateUserImplementation: React.FC<UserInfoUpdateProps> = ({
   userInfoData,
   refetch,
 }) => {
@@ -85,3 +86,5 @@ export const OfficialActivateUser: React.FC<UserInfoUpdateProps> = ({
     />
   )
 }
+
+export const OfficialActivateUser = writeOnly(OfficialActivateUserImplementation)

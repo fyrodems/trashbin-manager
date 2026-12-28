@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { App, Button } from 'antd'
 import { Form } from 'react-final-form'
@@ -29,7 +30,7 @@ const addAddressMutation = graphql(`
   }
 `)
 
-export const CompanyAddressAdd: React.FC<CompanyAddressAddProps> = ({
+const CompanyAddressAddImplementation: React.FC<CompanyAddressAddProps> = ({
   refetch,
 }) => {
   const { message } = App.useApp()
@@ -155,3 +156,5 @@ export const CompanyAddressAdd: React.FC<CompanyAddressAddProps> = ({
     />
   )
 }
+
+export const CompanyAddressAdd = writeOnly(CompanyAddressAddImplementation)

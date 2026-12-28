@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { App } from 'antd'
 import { type HousingAssociationOperationsProps } from '../interfaces'
@@ -20,7 +21,7 @@ const deleteUserFromCardMutation = graphql(`
   }
 `)
 
-export const HousingAssociationDeleteOccupantAccess: React.FC<
+const HousingAssociationDeleteOccupantAccessImplementation: React.FC<
   HousingAssociationOperationsProps
 > = ({ cardID, userID, refetchUserData }) => {
   const [deleteUser] = useMutation(deleteUserFromCardMutation)
@@ -60,3 +61,5 @@ export const HousingAssociationDeleteOccupantAccess: React.FC<
     />
   )
 }
+
+export const HousingAssociationDeleteOccupantAccess = writeOnly(HousingAssociationDeleteOccupantAccessImplementation)

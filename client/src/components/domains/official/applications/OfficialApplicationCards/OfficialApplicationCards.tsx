@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import {
   Button,
@@ -138,19 +138,13 @@ export const OfficialApplicationCards: React.FC<
     number | undefined
   >(undefined)
   const { user } = useAuth()
-  const [cardsList, setCardsList] = useState<NewCardType[]>([])
   const [positiveVerificationModalOpen, setPositiveVerificationModalOpen] =
     useState(false)
   const [currentPage, setCurrentPage] = useState<number>(1)
   const pageSize = 10
   const { message } = App.useApp()
 
-  useEffect(() => {
-    const response = data?.official?.applications?.cards?.get
-    if (response) {
-      setCardsList(response)
-    }
-  }, [data])
+  const cardsList = (data?.official?.applications?.cards?.get ?? [])
   ;(async () => {
     if (!user) {
       await message.error('Brak danych urzędnika')

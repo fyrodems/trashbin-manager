@@ -1,3 +1,4 @@
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import React, {
   /*   type Dispatch, */
   type ReactNode,
@@ -19,6 +20,7 @@ interface FormModalProps {
     prevState: boolean
   ) => void
   isDisabled?: boolean
+  readOnlyAction?: boolean
   isOfficialEditUserAddress?: boolean
   isCompanyAddAddress?: boolean
 }
@@ -32,14 +34,16 @@ export const FormModal: React.FC<FormModalProps> = ({
   isModalOpen,
   setIsModalOpen,
   isDisabled,
+  readOnlyAction = false,
   isOfficialEditUserAddress = false,
   isCompanyAddAddress = false,
 }) => {
+  const allowed = useWriteAllowed() || readOnlyAction
   return (
     <>
       {isOfficialEditUserAddress ? (
         <Button
-          disabled={isDisabled}
+          disabled={isDisabled || !allowed}
           type={'primary'}
           onClick={() => {
             setIsModalOpen(true)
@@ -56,7 +60,7 @@ export const FormModal: React.FC<FormModalProps> = ({
       ) : (
         <Button
           className={styles.button}
-          disabled={isDisabled}
+          disabled={isDisabled || !allowed}
           type={buttonType}
           onClick={() => {
             setIsModalOpen(true)
@@ -68,7 +72,7 @@ export const FormModal: React.FC<FormModalProps> = ({
       <Modal
         className={styles.modal}
         title={popupTitle}
-        open={isModalOpen}
+        open={isModalOpen && allowed}
         closeIcon={false}
         onCancel={() => {
           setIsModalOpen(false)

@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { QueryState } from '@/components/domains/common/QueryState'
+import { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { Button, Modal, Result, Space } from 'antd'
 import { Form } from 'react-final-form'
@@ -123,21 +125,14 @@ export const OrderUpdate: React.FC<OrderUpdateProps> = ({
 }
 
 export const AdminCardsOrders: React.FC = () => {
-  const { data } = useQuery(adminCardsOrdersQuery)
+  const canWrite = useWriteAllowed()
+  const { data, loading, error, refetch } = useQuery(adminCardsOrdersQuery, { notifyOnNetworkStatusChange: true })
   const [verify] = useMutation(officialApplicationCardsVerify)
-  const [actualOrder, setActualOrder] = useState<NewOrderType | undefined>(
-    undefined
-  )
-  const [ordersList, setOrdersList] = useState<NewOrderType[]>([])
+  const [actualOrderId, setActualOrderId] = useState<number>()
+  const ordersList = data?.admin?.cardsOrders?.get ?? []
+  const actualOrder = ordersList.find(order => order.cardsBulkOrder_ID === actualOrderId)
   const [positiveVerificationModalOpen, setPositiveVerificationModalOpen] =
     useState(false)
-
-  useEffect(() => {
-    const response = data?.admin?.cardsOrders?.get
-    if (response) {
-      setOrdersList(response)
-    }
-  }, [data])
 
   const handleVerify = async ({
     isVerified,
@@ -154,6 +149,8 @@ export const AdminCardsOrders: React.FC = () => {
       },
     })
   }
+
+  if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
 
   const tableData = reverseArray(ordersList).map((order: NewOrderType) => ({
     key: order.cardsBulkOrder_ID,
@@ -193,16 +190,16 @@ export const AdminCardsOrders: React.FC = () => {
       key: 'users_action',
       render: (_, record) => (
         <Space size="middle" direction="horizontal">
-          <Button
+          <Button disabled={!canWrite}
             onClick={() => {
               setPositiveVerificationModalOpen(true)
-              setActualOrder(record.order)
+              setActualOrderId(record.order.cardsBulkOrder_ID)
             }}
             className={styles.iconButton}
           >
             <CheckOutlined />
           </Button>
-          <Button
+          <Button disabled={!canWrite}
             onClick={async () =>
               handleVerify({
                 isVerified: false,

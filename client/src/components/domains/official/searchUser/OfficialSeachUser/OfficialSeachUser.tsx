@@ -31,13 +31,16 @@ export const OfficialSearchUser: React.FC = () => {
   const [search, setSearch] = useState('')
   const [offset, setOffset] = useState(0)
   useEffect(() => {
+    if (input.trim() === search) return
     const timer = setTimeout(() => { setSearch(input.trim()); setOffset(0) }, 350)
     return () => clearTimeout(timer)
-  }, [input])
-  const { data, loading, error } = useQuery(officialFindUserQuery, {
+  }, [input, search])
+  const { data, loading: queryLoading, error } = useQuery(officialFindUserQuery, {
+    fetchPolicy: 'no-cache',
     variables: { props: { users_name: search, limit: pageSize, offset } },
   })
-  const usersList = (data?.official?.users?.get?.result ?? []).map(user => {
+  const loading = queryLoading || input.trim() !== search
+  const usersList = (loading || error ? [] : data?.official?.users?.get?.result ?? []).map(user => {
     const [first, ...rest] = user.users_name.split(' ')
     return { ...user, users_name: [...rest, first].join(' ') }
   })

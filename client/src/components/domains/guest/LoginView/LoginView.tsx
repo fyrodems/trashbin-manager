@@ -1,8 +1,9 @@
+import { useDemoMode, discoverDemo } from '@/auth/demoMode'
 import { App, Button } from 'antd'
 import { Form } from 'react-final-form'
 import { Link } from 'react-router-dom'
 import { useMutation } from '@apollo/client'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { AiFillEye, AiFillEyeInvisible } from 'react-icons/ai'
 import { IdleLogoutModal } from '../../common/IdleLogoutModal/IdleLogoutModal'
 import styles from './LoginView.module.scss'
@@ -33,14 +34,8 @@ export const LoginView: React.FC = () => {
   const [login, { loading }] = useMutation(loginMutation)
   const [showPassword, setShowPassword] = useState(false)
   const { notification } = App.useApp()
-  const [demo, setDemo] = useState<boolean | null>(null)
+  const demo = useDemoMode()
   const [demoRole, setDemoRole] = useState<number | null>(null)
-  useEffect(() => {
-    fetch('/api/demo')
-      .then(response => response.json())
-      .then(data => setDemo(data.enabled === true))
-      .catch(() => setDemo(false))
-  }, [])
   const enterDemo = async (role: number) => {
     setDemoRole(role)
     try {
@@ -52,6 +47,7 @@ export const LoginView: React.FC = () => {
   }
 
   const onSubmit = async (values: LoginFormValues) => {
+    if (demo !== 'local') return
     const { data } = await login({
       variables: {
         props: {
@@ -108,7 +104,7 @@ export const LoginView: React.FC = () => {
       <IdleLogoutModal />
       <div className={styles.loginWrapper}>
         <div className={styles.formWrapper}>
-          {demo === null ? <p>Ładowanie…</p> : demo ? (
+          {demo === 'loading' ? <p role="status">Ładowanie…</p> : demo === 'error' ? <div role="alert"><p>Nie udało się pobrać konfiguracji demo.</p><Button onClick={() => void discoverDemo()}>Ponów</Button></div> : demo === 'demo' ? (
             <section style={{ width: '100%' }}>
               <h2>Wypróbuj Trashbin Manager</h2>
               <p>Wybierz rolę. Bez konta i hasła.</p>

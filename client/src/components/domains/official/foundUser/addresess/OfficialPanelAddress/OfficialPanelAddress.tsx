@@ -1,3 +1,4 @@
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { App, Descriptions, Radio, type RadioChangeEvent } from 'antd'
@@ -34,6 +35,7 @@ export const OfficialPanelAddress: React.FC<OfficialPanelAddressProps> = ({
   userInfoData,
   refetch,
 }) => {
+  const canWrite = useWriteAllowed()
   const [update] = useMutation(editUserAddressMutation)
   const [selectedTypeId, setSelectedTypeId] = useState<string>('3')
   const { message } = App.useApp()
@@ -101,7 +103,7 @@ export const OfficialPanelAddress: React.FC<OfficialPanelAddressProps> = ({
                 <p
                   className={styles.dataText}
                   onClick={() => {
-                    setIsModalOpen(true)
+                    if (canWrite) setIsModalOpen(true)
                   }}
                 >
                   {address?.usersAddress_street}
@@ -114,7 +116,7 @@ export const OfficialPanelAddress: React.FC<OfficialPanelAddressProps> = ({
                 <p
                   className={styles.dataText}
                   onClick={() => {
-                    setIsModalOpen(true)
+                    if (canWrite) setIsModalOpen(true)
                   }}
                 >
                   {address?.usersAddress_houseNumber}{' '}
@@ -130,7 +132,7 @@ export const OfficialPanelAddress: React.FC<OfficialPanelAddressProps> = ({
                 <p
                   className={styles.dataText}
                   onClick={() => {
-                    setIsModalOpen(true)
+                    if (canWrite) setIsModalOpen(true)
                   }}
                 >
                   {address?.usersAddress_postCode}
@@ -143,7 +145,7 @@ export const OfficialPanelAddress: React.FC<OfficialPanelAddressProps> = ({
                 <p
                   className={styles.dataText}
                   onClick={() => {
-                    setIsModalOpen(true)
+                    if (canWrite) setIsModalOpen(true)
                   }}
                 >
                   {address?.usersAddress_city}
@@ -172,7 +174,7 @@ export const OfficialPanelAddress: React.FC<OfficialPanelAddressProps> = ({
                 onSubmit={onSubmit}
                 initialValues={initialValues}
                 address={address}
-                isModalOpen={isModalOpen}
+                isModalOpen={canWrite && isModalOpen}
                 setIsModalOpen={setIsModalOpen}
               />
             ) : null}

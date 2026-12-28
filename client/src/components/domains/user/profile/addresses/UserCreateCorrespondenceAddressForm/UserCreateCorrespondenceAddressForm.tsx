@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { App, Button, Modal, Radio, Space, type RadioChangeEvent } from 'antd'
 import { useLazyQuery, useMutation } from '@apollo/client'
@@ -61,7 +62,7 @@ const findFullTerritoryDataQuery = graphql(`
   }
 `)
 
-export const UserCreateCorrespondecneAddressForm: React.FC<
+const UserCreateCorrespondecneAddressFormImplementation: React.FC<
   UserCreateCorrespondecneAddressFormProps
 > = ({
   userID,
@@ -406,3 +407,5 @@ export const UserCreateCorrespondecneAddressForm: React.FC<
     </Modal>
   )
 }
+
+export const UserCreateCorrespondecneAddressForm = writeOnly(UserCreateCorrespondecneAddressFormImplementation)

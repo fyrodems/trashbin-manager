@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import React, { useState } from 'react'
 import { Form } from 'react-final-form'
 import { App, Button, Modal } from 'antd'
@@ -32,7 +33,7 @@ interface FormProps {
   confirmNewPassword: string
 }
 
-export const AdminOfficialChangePasswordModal: React.FC<
+const AdminOfficialChangePasswordModalImplementation: React.FC<
   AdminOfficialChangePasswordModalProps
 > = ({ user_ID }) => {
   const [open, setOpen] = useState(false)
@@ -121,3 +122,5 @@ export const AdminOfficialChangePasswordModal: React.FC<
     </>
   )
 }
+
+export const AdminOfficialChangePasswordModal = writeOnly(AdminOfficialChangePasswordModalImplementation)

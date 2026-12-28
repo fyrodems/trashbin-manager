@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { Result, Spin, Collapse, Pagination, Divider, App } from 'antd'
 import classNames from 'classnames'
@@ -41,24 +41,13 @@ export const OfficialApplicationDumpsterAdd: React.FC<
   const [verify, { loading }] = useMutation(officialApplicationDumpsterVerify)
   const { user } = useAuth()
 
-  const [newDumpstersList, setNewDumpstersList] = useState<DumpsterData[]>([])
   const [currentPage, setCurrentPage] = useState<number>(1)
   const pageSize = 10
   const { message } = App.useApp()
 
-  useEffect(() => {
-    const response = data?.official?.applications?.dumpsters?.get
-    if (response) {
-      // wyświetl tylko wnioski o dodanie do karty
-      setNewDumpstersList(
-        response.filter(
-          (a) =>
+  const newDumpstersList = (data?.official?.applications?.dumpsters?.get ?? []).filter((a) =>
             a.dumpstersApplications_typeID ===
-            ActionType.ADD_DUMPSTER_TO_THE_CARD
-        )
-      )
-    }
-  }, [data])
+            ActionType.ADD_DUMPSTER_TO_THE_CARD)
   ;(async () => {
     if (!user) {
       await message.error('Brak danych urzędnika')

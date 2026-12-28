@@ -1,3 +1,4 @@
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import { Space, Button, Result, App } from 'antd'
 import { useQuery, useMutation } from '@apollo/client'
 import { useState, useEffect } from 'react'
@@ -63,6 +64,7 @@ const restoreOfficialMutation = graphql(`
 `)
 
 export const SuperOfficialPanel: React.FC = () => {
+  const canWrite = useWriteAllowed()
   const { data, refetch } = useQuery(findOfficialsQuery)
   const [officials, setOfficials] = useState<OfficialInfoType[]>([])
   const [allOfficials, setAllOfficials] = useState<OfficialInfoType[]>([])
@@ -169,7 +171,7 @@ export const SuperOfficialPanel: React.FC = () => {
       key: 'users_action',
       render: (_, record) => (
         <Space size="middle" direction="horizontal">
-          <Button
+          <Button disabled={!canWrite}
             onClick={() => {
               setIsEditOfficialOpen(true)
               setChosenOfficial(record)
@@ -179,7 +181,7 @@ export const SuperOfficialPanel: React.FC = () => {
             <EditOutlined />
           </Button>
           {record.users_statusID === 2 ? (
-            <Button
+            <Button disabled={!canWrite}
               className={styles.iconButton}
               onClick={async () => restoreOfficial(record.users_ID)}
             >

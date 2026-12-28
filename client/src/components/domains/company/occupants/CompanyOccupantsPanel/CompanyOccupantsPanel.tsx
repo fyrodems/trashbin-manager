@@ -1,3 +1,4 @@
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import { Alert, App, Button, Divider, Space, Spin } from 'antd'
 import { useMutation } from '@apollo/client'
 import { useState } from 'react'
@@ -26,6 +27,7 @@ export const CompanyOccupantsPanel: React.FC<CompanyOccupantsPanelProps> = ({
   occupants,
   refetch,
 }) => {
+  const canWrite = useWriteAllowed()
   const [deleteOccupant] = useMutation(officialOccupantsDeleteMutation)
   const [occupantDeleteLoading, setOccupantDeleteLoading] =
     useState<boolean>(false)
@@ -91,7 +93,7 @@ export const CompanyOccupantsPanel: React.FC<CompanyOccupantsPanelProps> = ({
       key: 'users_action',
       render: (_, record) => (
         <Space size="middle" direction="vertical">
-          <Button onClick={async () => deleteOccup(record.connection_ID)}>
+          <Button disabled={!canWrite} onClick={async () => deleteOccup(record.connection_ID)}>
             Usuń lokatora
           </Button>
         </Space>

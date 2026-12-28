@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { Button, App, Divider, Card, Descriptions } from 'antd'
 import { Form } from 'react-final-form'
 import { useMutation } from '@apollo/client'
@@ -27,7 +28,7 @@ const createUserMutation = graphql(`
   }
 `)
 
-export const OfficialCreateUser: React.FC = () => {
+const OfficialCreateUserImplementation: React.FC = () => {
   const [create, { loading }] = useMutation(createUserMutation)
   const { message } = App.useApp()
 
@@ -291,3 +292,5 @@ export const OfficialCreateUser: React.FC = () => {
     </div>
   )
 }
+
+export const OfficialCreateUser = writeOnly(OfficialCreateUserImplementation)

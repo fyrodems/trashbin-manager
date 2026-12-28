@@ -1,3 +1,4 @@
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useState } from 'react'
 import { Button, Collapse, Divider, Radio, type RadioChangeEvent } from 'antd'
 import { OfficialEditCardForm } from '../OfficialEditCardForm/OfficialEditCardForm'
@@ -16,6 +17,7 @@ const { Panel } = Collapse
 export const OfficialPanelEditUserCards: React.FC<
   OfficialEditUserCardsProps
 > = ({ userInfoData, refetch }) => {
+  const canWrite = useWriteAllowed()
   const [cardStatus, setCardStatus] = useState<string>('4')
   const [isEditCardOpen, setIsEditCardOpen] = useState(false)
   const [chosenCard, setChosenCard] = useState<Card | undefined>(undefined)
@@ -67,7 +69,7 @@ export const OfficialPanelEditUserCards: React.FC<
                     event.stopPropagation()
                   }}
                 >
-                  <Button
+                  <Button disabled={!canWrite}
                     onClick={() => {
                       setIsEditCardOpen(true)
                       setChosenCard(card)

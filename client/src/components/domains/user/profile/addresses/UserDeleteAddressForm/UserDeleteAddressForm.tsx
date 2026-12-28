@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { Button, App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { CloseCircleOutlined } from '@ant-design/icons'
@@ -18,7 +19,7 @@ const userAddressInfoDeleteMutation = graphql(`
   }
 `)
 
-export const UserDeleteAddressInfoForm: React.FC<DeleteAddressInfoValue> = ({
+const UserDeleteAddressInfoFormImplementation: React.FC<DeleteAddressInfoValue> = ({
   userID,
   addressID,
 }) => {
@@ -48,3 +49,5 @@ export const UserDeleteAddressInfoForm: React.FC<DeleteAddressInfoValue> = ({
     </Button>
   )
 }
+
+export const UserDeleteAddressInfoForm = writeOnly(UserDeleteAddressInfoFormImplementation)

@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { ConfirmModal } from '../../../common/ConfirmModal'
@@ -18,7 +19,7 @@ const userDumpstersDeleteMutation = graphql(`
   }
 `)
 
-export const UserDeleteDumpsterForm: React.FC<DeleteDumpsterValue> = ({
+const UserDeleteDumpsterFormImplementation: React.FC<DeleteDumpsterValue> = ({
   card_ID,
   dumpster_ID,
   cardNumber,
@@ -53,3 +54,5 @@ export const UserDeleteDumpsterForm: React.FC<DeleteDumpsterValue> = ({
     />
   )
 }
+
+export const UserDeleteDumpsterForm = writeOnly(UserDeleteDumpsterFormImplementation)

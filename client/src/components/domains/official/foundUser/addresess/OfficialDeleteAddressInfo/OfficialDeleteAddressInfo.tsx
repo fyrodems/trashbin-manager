@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { CloseCircleOutlined } from '@ant-design/icons'
@@ -22,7 +23,7 @@ const officialAddressInfoDeleteMutation = graphql(`
   }
 `)
 
-export const OfficialDeleteAddressInfo: React.FC<DeleteAddressInfoValue> = ({
+const OfficialDeleteAddressInfoImplementation: React.FC<DeleteAddressInfoValue> = ({
   usersAddress_ID,
   usersAddress_userID,
   refetch,
@@ -64,3 +65,5 @@ export const OfficialDeleteAddressInfo: React.FC<DeleteAddressInfoValue> = ({
     ></ConfirmModal>
   )
 }
+
+export const OfficialDeleteAddressInfo = writeOnly(OfficialDeleteAddressInfoImplementation)

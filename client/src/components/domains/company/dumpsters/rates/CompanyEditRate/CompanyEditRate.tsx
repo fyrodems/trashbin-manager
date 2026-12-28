@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { Form } from 'react-final-form'
 import { App, Button } from 'antd'
@@ -22,7 +23,7 @@ const editRateMutation = graphql(`
   }
 `)
 
-export const CompanyEditRate: React.FC<RateUpdateProps> = ({
+const CompanyEditRateImplementation: React.FC<RateUpdateProps> = ({
   rateData,
   refetch,
 }) => {
@@ -103,3 +104,5 @@ export const CompanyEditRate: React.FC<RateUpdateProps> = ({
     </>
   )
 }
+
+export const CompanyEditRate = writeOnly(CompanyEditRateImplementation)

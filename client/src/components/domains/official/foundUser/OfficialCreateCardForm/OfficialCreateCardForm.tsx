@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation } from '@apollo/client'
 import { CreditCardOutlined } from '@ant-design/icons'
@@ -26,7 +27,7 @@ const officialCardsAddMutation = graphql(`
   }
 `)
 
-export const OfficialCreateCardForm: React.FC<OfficialCreateCardFormProps> = ({
+const OfficialCreateCardFormImplementation: React.FC<OfficialCreateCardFormProps> = ({
   userData,
   refetch,
 }) => {
@@ -126,3 +127,5 @@ export const OfficialCreateCardForm: React.FC<OfficialCreateCardFormProps> = ({
     </>
   )
 }
+
+export const OfficialCreateCardForm = writeOnly(OfficialCreateCardFormImplementation)

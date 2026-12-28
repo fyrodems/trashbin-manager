@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation } from '@apollo/client'
 import { Form } from 'react-final-form'
@@ -28,7 +29,7 @@ const officialContractsAddMutation = graphql(`
   }
 `)
 
-export const OfficialAddContractToDumpster: React.FC<
+const OfficialAddContractToDumpsterImplementation: React.FC<
   OfficialAddContractToDumpsterProps
 > = ({ dumpster, refetch }) => {
   const [add, { loading }] = useMutation(officialContractsAddMutation)
@@ -145,3 +146,5 @@ export const OfficialAddContractToDumpster: React.FC<
     </div>
   )
 }
+
+export const OfficialAddContractToDumpster = writeOnly(OfficialAddContractToDumpsterImplementation)

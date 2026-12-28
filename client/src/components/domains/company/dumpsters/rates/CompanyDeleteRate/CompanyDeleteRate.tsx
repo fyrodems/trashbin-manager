@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { type CompanyDeleteRateProps } from './interfaces'
@@ -18,7 +19,7 @@ const officialRatesDeleteMutation = graphql(`
   }
 `)
 
-export const CompanyDeleteRate: React.FC<CompanyDeleteRateProps> = ({
+const CompanyDeleteRateImplementation: React.FC<CompanyDeleteRateProps> = ({
   rate_ID,
   refetch,
 }) => {
@@ -50,3 +51,5 @@ export const CompanyDeleteRate: React.FC<CompanyDeleteRateProps> = ({
     />
   )
 }
+
+export const CompanyDeleteRate = writeOnly(CompanyDeleteRateImplementation)

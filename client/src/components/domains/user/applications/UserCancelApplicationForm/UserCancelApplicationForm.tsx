@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { Button, App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { type CancelApplicationValue } from '../applicationsInterfaces'
@@ -17,7 +18,7 @@ const userApplicationCancelMutation = graphql(`
   }
 `)
 
-export const UserCancelApplicationForm: React.FC<CancelApplicationValue> = ({
+const UserCancelApplicationFormImplementation: React.FC<CancelApplicationValue> = ({
   application_ID,
   applicationCategory,
 }) => {
@@ -49,3 +50,5 @@ export const UserCancelApplicationForm: React.FC<CancelApplicationValue> = ({
     </div>
   )
 }
+
+export const UserCancelApplicationForm = writeOnly(UserCancelApplicationFormImplementation)

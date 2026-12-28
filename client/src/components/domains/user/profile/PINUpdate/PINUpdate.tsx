@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { App, Button, Modal } from 'antd'
 import { Form } from 'react-final-form'
@@ -24,7 +25,7 @@ interface UpdatePINProps {
   setOpen: (state: boolean) => void
 }
 
-export const PINUpdate: React.FC<UpdatePINProps> = ({ open, setOpen }) => {
+const PINUpdateImplementation: React.FC<UpdatePINProps> = ({ open, setOpen }) => {
   const [update, { loading }] = useMutation(PINUpdateMutation)
   const { message } = App.useApp()
 
@@ -81,3 +82,5 @@ export const PINUpdate: React.FC<UpdatePINProps> = ({ open, setOpen }) => {
     </Modal>
   )
 }
+
+export const PINUpdate = writeOnly(PINUpdateImplementation)

@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { type DeleteDumpsterValue } from '../cardsInterfaces'
@@ -20,7 +21,7 @@ const officialDumpstersDeleteMutation = graphql(`
   }
 `)
 
-export const OfficialDeleteDumpster: React.FC<DeleteDumpsterValue> = ({
+const OfficialDeleteDumpsterImplementation: React.FC<DeleteDumpsterValue> = ({
   card_ID,
   dumpster_ID,
   refetch,
@@ -58,3 +59,5 @@ export const OfficialDeleteDumpster: React.FC<DeleteDumpsterValue> = ({
     ></ConfirmModal>
   )
 }
+
+export const OfficialDeleteDumpster = writeOnly(OfficialDeleteDumpsterImplementation)
