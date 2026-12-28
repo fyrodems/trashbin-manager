@@ -7,18 +7,18 @@ const scenarios = [
   { role: 'Mieszkaniec', dashboard: 'Umowy', link: 'Karty dostępu', route: '/cards', data: /Numer karty dostępu: DEMO-4/, denied: '/officials' },
   { role: 'Urzędnik', dashboard: 'Zmiany oczekujące na potwierdzenie', link: 'Altany śmietnikowe', route: '/dumpster', data: /Altana Gminna/, denied: '/officials' },
   { role: 'Superurzędnik', dashboard: 'Zmiany oczekujące na potwierdzenie', link: 'Lista urzędników', route: '/officials', data: 'Demo – Urzędnik', denied: '/company-occupants' },
-  { role: 'Firma', dashboard: 'Statystki', link: 'Altany śmietnikowe', route: '/company-dumpsters', data: /Altana Parkowa/, denied: '/company-occupants' },
-  { role: 'Spółdzielnia', dashboard: 'Statystki', link: 'Użytkownicy w spółdzielni', route: '/company-occupants', data: 'Demo – Mieszkaniec', denied: '/officials' },
+  { role: 'Firma', dashboard: 'Statystyki odpadów', link: 'Altany śmietnikowe', route: '/company-dumpsters', data: /Altana Parkowa/, denied: '/company-occupants' },
+  { role: 'Spółdzielnia', dashboard: 'Statystyki odpadów', link: 'Użytkownicy w spółdzielni', route: '/company-occupants', data: 'Demo – Mieszkaniec', denied: '/officials' },
   { role: 'Administrator', dashboard: 'Wnioski o pakiety kart', data: 'Demo – Firma', denied: '/company-dumpsters' },
 ]
 
 const navigation = {
-  Mieszkaniec: ['/profile', '/statistics', '/cards', '/applications'],
-  Urzędnik: ['/users', '/create-user', '/dumpster', '/archived-applications'],
-  Superurzędnik: ['/users', '/create-user', '/officials', '/dumpster', '/archived-applications'],
-  Firma: ['/company-profile', '/company-dumpsters', '/cards', '/card-orders'],
-  Spółdzielnia: ['/company-profile', '/company-occupants', '/company-dumpsters', '/cards', '/card-orders'],
-  Administrator: [],
+  Mieszkaniec: ['/home', '/profile', '/statistics', '/cards', '/applications'],
+  Urzędnik: ['/home', '/users', '/dumpster', '/archived-applications'],
+  Superurzędnik: ['/home', '/users', '/officials', '/dumpster', '/archived-applications'],
+  Firma: ['/home', '/company-profile', '/company-dumpsters', '/cards', '/card-orders'],
+  Spółdzielnia: ['/home', '/company-profile', '/company-occupants', '/company-dumpsters', '/cards', '/card-orders'],
+  Administrator: ['/home'],
 }
 
 async function main() {

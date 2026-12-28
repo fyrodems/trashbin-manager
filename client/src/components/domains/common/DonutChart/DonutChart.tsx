@@ -7,6 +7,7 @@ import {
   type DonutChartProps,
   type TargetValueRadioChangeEventType,
 } from './interfaces'
+import { formatNumber } from '@/utils/formatters'
 import { garbageUnitConverter } from '@/utils/garbage'
 
 export const DonutChart: React.FC<DonutChartProps> = ({ chartData }) => {
@@ -32,10 +33,6 @@ export const DonutChart: React.FC<DonutChartProps> = ({ chartData }) => {
   return (
     <div
       data-chart-type="donut"
-      style={{
-        marginBottom: '0px',
-        marginLeft: '-20px',
-      }}
     >
       {shouldShowRadioGroup && (
         <div
@@ -63,11 +60,19 @@ export const DonutChart: React.FC<DonutChartProps> = ({ chartData }) => {
         </div>
       )}
 
-      <Doughnut aria-label="Udział poszczególnych rodzajów odpadów" data={{
+      <div style={{ position: 'relative', height: 245 }}>
+        <Doughnut aria-label="Udział poszczególnych rodzajów odpadów" data={{
         labels: data.map(item => item.type),
         datasets: [{ data: data.map(item => item.value), backgroundColor: colorsMap }],
-      }} options={{ cutout: '60%', plugins: { legend: { position: 'right' } } }} />
-      <p style={{ textAlign: 'center' }}>Suma: {garbageUnitConverter(unit, chartData.total)} {unit}</p>
+      }} options={{ maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom' } } }} />
+      </div>
+      <p style={{ textAlign: 'center' }}>Suma: {formatNumber(garbageUnitConverter(unit, chartData.total), 2)} {unit}</p>
+      <details>
+        <summary>Pokaż wartości według frakcji</summary>
+        <dl>{data.map(item => <React.Fragment key={item.type}>
+          <dt>{item.type}</dt><dd>{formatNumber(item.value, 2)} {unit}</dd>
+        </React.Fragment>)}</dl>
+      </details>
     </div>
   )
 }

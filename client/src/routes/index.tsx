@@ -1,4 +1,5 @@
 import { useDemoMode, discoverDemo } from '@/auth/demoMode'
+import { DataSection } from '@/components/ui/DataSection'
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import { lazy, type ReactElement } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
@@ -40,7 +41,7 @@ function RoleRoute({ path, element }: { path: ProtectedPath; element: ReactEleme
   const canWrite = useWriteAllowed()
   if (user && canAccessRoute(path, user.userType) && path === 'create-user' && !canWrite) return <p>Tworzenie kont jest niedostępne w trybie tylko do odczytu.</p>
   return user && canAccessRoute(path, user.userType)
-    ? <RouteContent>{element}</RouteContent>
+    ? <DataSection><RouteContent>{element}</RouteContent></DataSection>
     : <Navigate to="/login" replace />
 }
 

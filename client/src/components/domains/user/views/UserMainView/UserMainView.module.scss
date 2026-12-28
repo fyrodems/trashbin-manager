@@ -1,20 +1,9 @@
-@use '@/styles/mixins' as mixins;
+@use '@/styles/tokens' as tokens;
 
 .chartWrapper {
-  @include mixins.laptop {
-    display: flex;
-    flex-direction: row-reverse;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 30px;
-
-    > div {
-      width: 80%;
-    }
-  }
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr));
+  align-items: start;
+  gap: tokens.$space-lg;
+  > * { min-width: 0; }
 }
-
-.section {
-  margin-bottom: 12px;
-}
-

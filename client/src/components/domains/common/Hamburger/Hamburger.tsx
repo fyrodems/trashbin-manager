@@ -1,33 +1,13 @@
-import { useState, useEffect } from 'react'
-import { Divide as Hamburger } from 'hamburger-react'
+import { MenuOutlined, CloseOutlined } from '@ant-design/icons'
+import { forwardRef } from 'react'
 
-interface HamburgerMenuProps {
-  setDropdownOpen: (isOpen: boolean) => void
-  isDropdownOpen: boolean
-}
-
-export const HamburgerMenu: React.FC<HamburgerMenuProps> = ({
-  setDropdownOpen,
-  isDropdownOpen,
-}) => {
-  //! Czy na pewno potrzebne?
-  const [isOpen, setOpen] = useState<boolean>(false)
-
-  const toggleBurger = () => {
-    if (isDropdownOpen) {
-      setOpen((state) => !state)
-    }
-
-    setDropdownOpen(!isDropdownOpen)
-  }
-
-  useEffect(() => {
-    if (!isDropdownOpen) {
-      setOpen(false)
-    }
-  }, [isDropdownOpen])
-
+export const HamburgerMenu = forwardRef<HTMLButtonElement, {
+  open: boolean
+  onToggle: () => void
+}>(function HamburgerMenu({ open, onToggle }, ref) {
   return (
-    <Hamburger toggled={isDropdownOpen} toggle={toggleBurger} color="#7DAD51" />
+    <button ref={ref} type="button" aria-expanded={open} aria-controls="app-navigation" onClick={onToggle}>
+      {open ? <CloseOutlined aria-hidden /> : <MenuOutlined aria-hidden />} Menu
+    </button>
   )
-}
+})

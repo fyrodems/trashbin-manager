@@ -19,3 +19,26 @@
   &[data-status-tone='warning'] { color: tokens.$color-warning; }
   &[data-status-tone='danger'] { color: tokens.$color-danger; }
 }
+
+.pageTitle {
+  margin: tokens.$space-lg 0;
+  color: tokens.$color-text-strong;
+  font-size: clamp(24px, 4vw, 36px);
+  letter-spacing: -.025em;
+  line-height: 1.18;
+}
+
+.dataSection {
+  padding: tokens.$space-lg;
+  margin-bottom: tokens.$space-md;
+  min-width: 0;
+  border: 1px solid tokens.$color-border;
+  border-radius: tokens.$radius-card;
+  background: tokens.$color-surface;
+  > h2 {
+    margin: 0 0 tokens.$space-md;
+    color: tokens.$color-text-strong;
+    font-size: clamp(17px, 2vw, 21px);
+    line-height: 1.25;
+  }
+}

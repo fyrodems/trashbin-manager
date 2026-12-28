@@ -1,104 +1,48 @@
-@use '@/styles/colors' as colors;
-@use '@/styles/decorationEffects' as decorationEffects;
-@use '@/styles/mixins' as mixins;
+@use '@/styles/tokens' as t;
 
-.logoutButton {
-  @include mixins.flex-center;
-  margin: 0 auto;
-  border-radius: 5px;
-}
-
-.accountWrapper {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.userName {
-  color: colors.$BAL-main-color;
-  line-height: 16px;
-  border-bottom: 1px solid colors.$BAL-secondary-color;
-  font-weight: 500;
-  padding: 10px;
-}
-
-.userActions {
-  padding-top: 12px;
-
-  button {
-    padding: 10px 40px;
-  }
-}
-
-/* menu */
-.menuWrapper {
-  @include mixins.flex-custom(row-reverse, space-between, center);
-  gap: 20px;
-  position: relative;
-
-  @include mixins.laptop {
-    flex-direction: row;
-  }
-}
-
-div {
-  & + main {
-    filter: blur(0);
-    transition: filter 100ms;
-  }
-  &:has(.mobileNavigation) + main {
-    filter: blur(2px);
-  }
-}
-
-.mobileNavigation {
+.controls { display: flex; align-items: center; gap: t.$space-sm; }
+.toggle { display: none; }
+.nav {
   position: absolute;
-  top: 65px;
-  right: -30px;
-  z-index: 3;
-  max-width: 400px;
-  width: 50vw;
-  min-height: calc(100vh - 77px);
-  height: 100%;
-  @include mixins.flex-column;
-  justify-content: space-between;
-  background-color: colors.$white;
-  color: colors.$BAL-main-color;
-  box-shadow: 0px -1px 4px 0px rgba(0, 0, 0, 0.25) inset;
-  font-size: 14px;
-
-  ul {
-    @include mixins.flex-column;
-    padding: 20px 0;
-
-    li {
-      font-weight: 700;
-      white-space: nowrap;
-      border-bottom: 1px solid colors.$BAL-main-color;
-      padding: 20px;
-      // text-align: right;
-
-      &:first-child {
-        padding-top: 0;
-      }
+  top: 72px;
+  left: 0;
+  width: 224px;
+  padding: t.$space-lg t.$space-md;
+  ul { display: grid; gap: t.$space-xs; }
+  a {
+    display: block;
+    padding: t.$space-md;
+    border-radius: t.$radius-control;
+    min-height: 44px;
+    &:hover { background: t.$color-surface-soft; }
+    &[aria-current] {
+      background: t.$color-demo-surface;
+      box-shadow: inset 3px 0 t.$color-brand;
+      color: t.$color-text-strong;
+      font-weight: 600;
     }
   }
 }
 
-.desktopNavigation {
-  ul {
-    @include mixins.flex-center;
-    gap: 30px;
+@media (max-width: 992px) {
+  .toggle { display: block; }
+  .toggle button {
+    background: white;
+    color: t.$color-text-strong;
+    border: 1px solid #d5dfd1;
+    border-radius: t.$radius-control;
+    min-height: 44px;
+    padding: 0 t.$space-sm;
+    white-space: nowrap;
   }
-
-  li {
-    position: relative;
+  .nav {
+    z-index: 15;
+    inset: 100% 0 auto;
+    width: auto;
+    background: white;
+    box-shadow: 0 12px 24px #113e2126;
+    max-height: 70dvh;
+    overflow: auto;
+    &[data-open='false'] { display: none; }
   }
-
-  li:hover a {
-    color: colors.$BAL-main-color;
-  }
-}
-
-.activeNav {
-  font-weight: 600;
 }

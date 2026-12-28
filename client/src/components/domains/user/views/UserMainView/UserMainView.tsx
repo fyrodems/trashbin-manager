@@ -1,7 +1,7 @@
 import { QueryState } from '@/components/domains/common/QueryState'
 import { useMemo } from 'react'
 import { useQuery } from '@apollo/client'
-import { Alert, Divider, Spin } from 'antd'
+import { DataSection } from '@/components/ui/DataSection'
 import { UserReportForLast30DaysGarbageLineChart } from '../../mainView/UserReportForLast30DaysGarbageLineChart/UserReportForLast30DaysGarbageLineChart'
 import { UserCardsPreview } from '../../mainView/UserCardsPreview/UserCardsPreview'
 import { UserContracts } from '../../contracts/UserContracts/UserContracts'
@@ -84,49 +84,38 @@ export const UserView: React.FC = () => {
   }, [])
   const { garbageData, loading: garbageLoading, error: garbageError } = useFetchGarbageData({ date: datePeriod })
 
-  const { data: userCardsInfo, loading: isLoadinguserCardsInfo, error: cardsError } =
+  const { data: userCardsInfo, loading: cardsLoading, error: cardsError, refetch: retryCards } =
     useQuery(UserCardsInfoQuery, { fetchPolicy: 'no-cache' })
 
-  const { data: contractsData, loading: isLoadingUserContract, error: contractsError } =
+  const { data: contractsData, loading: contractsLoading, error: contractsError, refetch: retryContracts } =
     useQuery(userContractsQuery, { fetchPolicy: 'no-cache' })
 
+  const cards = userCardsInfo?.user?.card?.cardsAndDumpsters
   return (
     <>
-      {isLoadinguserCardsInfo || isLoadingUserContract ? (
-        <div style={{ height: '80vh', display: 'grid', placeItems: 'center' }}>
-          <Spin size="large" />
-        </div>
-      ) : (
-        <div className={styles.section}>
-          <Divider>Ostatnie 30 dni</Divider>
-          {(garbageLoading || garbageError || !garbageData) && <QueryState loading={garbageLoading} error={garbageError} />}
+      <DataSection title="Ostatnie 30 dni">
+        {garbageLoading || garbageError || !garbageData ? (
+          <QueryState loading={garbageLoading} error={garbageError} empty="Brak odczytów w tym okresie" />
+        ) : (
           <div className={styles.chartWrapper}>
-            {garbageData?.pieChart && (
-              <DonutChart chartData={garbageData.pieChart} />
-            )}
-            {garbageData?.lineChart && (
-              <UserReportForLast30DaysGarbageLineChart
-                last30DaysGarbages={garbageData.lineChart}
-              />
-            )}
+            {garbageData.lineChart && <UserReportForLast30DaysGarbageLineChart last30DaysGarbages={garbageData.lineChart} />}
+            {garbageData.pieChart && <DonutChart chartData={garbageData.pieChart} />}
           </div>
-
-          <Divider>Karty</Divider>
-          {cardsError ? <QueryState error={cardsError} /> : userCardsInfo?.user?.card?.cardsAndDumpsters?.length ? (
-            <UserCardsPreview cards={userCardsInfo.user.card.cardsAndDumpsters} />
-          ) : <QueryState empty="Brak kart" />}
-          <Divider>Umowy</Divider>
-          {contractsError ? <QueryState error={contractsError} /> : (
-            <UserContracts userContractsData={{
-              housingAssociation: contractsData?.user?.contract?.get?.housingAssociationContracts,
-              userContracts: contractsData?.user?.contract?.get?.userContracts,
-            }} />
-          )}
-
-          {/*  <Divider>Historia płatnicza</Divider>
-          <div>Do implementacji</div> */}
-        </div>
-      )}
+        )}
+      </DataSection>
+      <DataSection title="Karty">
+        {cardsLoading || cardsError || !cards?.length
+          ? <QueryState loading={cardsLoading} error={cardsError} empty="Brak kart" retry={retryCards} />
+          : <UserCardsPreview cards={cards} />}
+      </DataSection>
+      <DataSection title="Umowy">
+        {contractsLoading || contractsError ? <QueryState loading={contractsLoading} error={contractsError} retry={retryContracts} /> : (
+          <UserContracts userContractsData={{
+            housingAssociation: contractsData?.user?.contract?.get?.housingAssociationContracts,
+            userContracts: contractsData?.user?.contract?.get?.userContracts,
+          }} />
+        )}
+      </DataSection>
     </>
   )
 }
