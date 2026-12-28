@@ -59,3 +59,13 @@ identities, request bodies and arbitrary error text. The high Apollo
 transitive advisory and moderate dev-only minimatch advisories remain
 documented in [STAGE5.md](STAGE5.md); forced fixes are not considered safe.
 The production gate and independent reader grants are unchanged.
+
+## Stage 6 follow-up
+
+[STAGE6.md](STAGE6.md) documents the query scope contracts, composite
+foreign keys, exclusive rate contract ownership, request budgets, enforced
+PostgreSQL timeouts and the single-instance limiter decision. Current
+relationships are not historical tenant authorization; semicolon card
+links and legacy writes remain unresolved. Startup fails closed if the
+migration constraints or database timeout settings are missing. The
+read-only runtime grants and real-data gate remain mandatory.

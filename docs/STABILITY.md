@@ -50,3 +50,10 @@ telemetry and the release acceptance criteria. The
 [deployment runbook](DEPLOYMENT.md#release-runbook-stage-5) gates rollout on
 the exact successful main CI commit; completion requires actual hosted
 verification.
+
+## Stage 6 follow-up
+
+See [STAGE6.md](STAGE6.md) for backend scope/services, nested address
+pagination, fail-closed query budgets, PostgreSQL migration and local
+query plan measurements. Stage 6 requires an authorized live migration
+before merging/deploying; the public demo remains synthetic and read-only.

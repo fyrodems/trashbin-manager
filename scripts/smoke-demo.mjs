@@ -178,6 +178,17 @@ for (const role of roles) {
     assert.deepEqual(resident.cards, [{ usersCards_ID: 4, usersCards_numberPIN: null }])
     assert.ok(resident.addressInfo.length && resident.addressInfo.every(address => address.usersAddress_communityID === 1))
     await denied(selected(9), cookie, 'resident lookup must reject a company identity')
+    const addressPage = props => `{ official { user { get { result(props: { users_ID: 4, ${props} }) { addressInfo { usersAddress_ID } } } } } }`
+    assert.deepEqual((await read(addressPage('addressLimit: 1, addressOffset: 0'), cookie)).official.user.get.result.addressInfo, [{ usersAddress_ID: 4 }])
+    assert.deepEqual((await read(addressPage('addressLimit: 1, addressOffset: 1'), cookie)).official.user.get.result.addressInfo, [])
+    await denied(addressPage('addressLimit: 101'), cookie, 'excessive nested page size')
+    if (role === 5) {
+      // Below the syntactic alias/field limits, but exceeds 64 Prisma calls.
+      const fanout = '{ official { user { get { ' + Array.from({ length: 10 }, (_, i) =>
+        `q${i}: result(props: { users_ID: 4 }) { basicInfo { users_ID } }`).join(' ') + ' } } } }'
+      const result = await denied(fanout, cookie, 'logical DB budget must reject resolver fanout')
+      assert.ok(result.errors.some(error => /database query budget exceeded/.test(error.message)))
+    }
     const officialsQuery = '{ official { officials { get { users_ID } } } }'
     if (role === 5) await denied(officialsQuery, cookie, 'ordinary official cannot list officials')
     else {

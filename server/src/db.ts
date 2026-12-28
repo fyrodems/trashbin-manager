@@ -1,7 +1,10 @@
 import 'dotenv/config'
 import { PrismaClient } from '@prisma/client'
 
-const prisma = new PrismaClient()
+import { chargeQuery, chargeResult } from './api/readBudget'
+import { runtimeDatabaseUrl } from './api/runtimeDatabaseUrl'
+
+const prisma = new PrismaClient({ datasourceUrl: runtimeDatabaseUrl() })
 
 // Demo has two independent write barriers: the HTTP operation guard and
 // this runtime Prisma client. Migrations and demo seeding use separate
@@ -15,6 +18,7 @@ if (process.env.DEMO_MODE === 'true') {
     if (!reads.has(params.action)) {
       throw new Error('Tryb demo: tylko odczyt danych.')
     }
+    chargeQuery()
     if (params.action === 'findMany') {
       const MAX_ROWS = 1000
       const take = params.args?.take
@@ -25,10 +29,13 @@ if (process.env.DEMO_MODE === 'true') {
         params.args = { ...params.args, take: MAX_ROWS + 1 }
         const rows = await next(params)
         if (rows.length > MAX_ROWS) throw new Error('Demo row limit exceeded; narrow the search')
+        chargeResult(rows)
         return rows
       }
     }
-    return next(params)
+    const result = await next(params)
+    chargeResult(result)
+    return result
   })
 }
 
