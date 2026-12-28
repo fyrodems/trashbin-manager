@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { Collapse, Divider, Pagination, Result, Spin, App } from 'antd'
 import styles from '../OfficialApplication.module.scss'
@@ -48,24 +48,11 @@ export const OfficialApplicationNewAddress: React.FC<
   )
   const { user } = useAuth()
 
-  const [newAddressesList, setNewAddressesList] = useState<
-    OfficialNewAddressApplication[]
-  >([])
   const [currentPage, setCurrentPage] = useState<number>(1)
   const pageSize = 10
   const { message } = App.useApp()
 
-  useEffect(() => {
-    const response = data?.official?.applications?.addressInfo?.get
-    if (response) {
-      // wyświetl tylko wnioski o dodanie adresu
-      setNewAddressesList(
-        response.filter(
-          (a) => a.addressApplications_typeID === ActionType.ADD_ADRESS
-        )
-      )
-    }
-  }, [data])
+  const newAddressesList = (data?.official?.applications?.addressInfo?.get ?? []).filter((a) => a.addressApplications_typeID === ActionType.ADD_ADRESS)
   ;(async () => {
     if (!user) {
       await message.error('Brak danych urzędnika')

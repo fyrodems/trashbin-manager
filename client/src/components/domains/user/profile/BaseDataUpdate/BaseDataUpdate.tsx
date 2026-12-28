@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { Button, Modal, App } from 'antd'
 import { Form } from 'react-final-form'
@@ -46,7 +47,7 @@ interface FormValues {
   users_phoneNumber: string
 }
 
-export const BaseDataUpdate: React.FC<BaseDataUpdateProps> = ({
+const BaseDataUpdateImplementation: React.FC<BaseDataUpdateProps> = ({
   open,
   setOpen,
 }) => {
@@ -167,3 +168,5 @@ export const BaseDataUpdate: React.FC<BaseDataUpdateProps> = ({
     </Modal>
   )
 }
+
+export const BaseDataUpdate = writeOnly(BaseDataUpdateImplementation)

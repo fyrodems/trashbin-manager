@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { Form } from 'react-final-form'
 import { useState } from 'react'
 import { App, Button } from 'antd'
@@ -24,7 +25,7 @@ const companyCardsAddMutation = graphql(`
   }
 `)
 
-export const CompanyCardsOrdersAdd: React.FC = () => {
+const CompanyCardsOrdersAddImplementation: React.FC = () => {
   const { user } = useAuth()
   const { message } = App.useApp()
   const [add, { loading }] = useMutation(companyCardsAddMutation)
@@ -89,3 +90,5 @@ export const CompanyCardsOrdersAdd: React.FC = () => {
     />
   )
 }
+
+export const CompanyCardsOrdersAdd = writeOnly(CompanyCardsOrdersAddImplementation)

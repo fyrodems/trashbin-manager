@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { DeleteFilled } from '@ant-design/icons'
@@ -19,7 +20,7 @@ const adminOfficialDeleteMutation = graphql(`
   }
 `)
 
-export const AdminOfficialDeleteForm: React.FC<DeleteOfficialValue> = ({
+const AdminOfficialDeleteFormImplementation: React.FC<DeleteOfficialValue> = ({
   user_ID,
 }) => {
   const [remove] = useMutation(adminOfficialDeleteMutation)
@@ -52,3 +53,5 @@ export const AdminOfficialDeleteForm: React.FC<DeleteOfficialValue> = ({
     />
   )
 }
+
+export const AdminOfficialDeleteForm = writeOnly(AdminOfficialDeleteFormImplementation)

@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { Button, Modal, Radio, type RadioChangeEvent, Space } from 'antd'
 import { useMutation } from '@apollo/client'
 import { type AdminDumpsterUpdateProps } from '../adminDumpstersInterfaces'
@@ -25,7 +26,7 @@ const trashTypes = [
   { trashTypeName: 'Zmieszane', value: 15 },
 ]
 
-export const AdminDumpsterBinEditForm: React.FC<AdminDumpsterUpdateProps> = ({
+const AdminDumpsterBinEditFormImplementation: React.FC<AdminDumpsterUpdateProps> = ({
   open,
   setOpen,
   dumpsterData,
@@ -97,3 +98,5 @@ export const AdminDumpsterBinEditForm: React.FC<AdminDumpsterUpdateProps> = ({
     </Modal>
   )
 }
+
+export const AdminDumpsterBinEditForm = writeOnly(AdminDumpsterBinEditFormImplementation)

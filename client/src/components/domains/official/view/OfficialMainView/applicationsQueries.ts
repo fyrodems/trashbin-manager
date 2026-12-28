@@ -109,76 +109,8 @@ export const officialApplicationDumpsterAddQuery = graphql(`
   }
 `)
 
-export const officialApplicationNewAddressQuery = graphql(`
+export const officialApplicationAddressQuery = graphql(`
   query OfficialAddressInfoApplicationGet(
-    $props: OfficialApplicationsAddressInfoQueryProps!
-  ) {
-    official {
-      applications {
-        addressInfo {
-          get(props: $props) {
-            addressApplications_ID
-            addressApplications_dateAdded
-            addressApplications_dateReviewed
-            addressApplications_typeID
-            addressApplications_reviewedBy
-            addressApplications_userID
-            addressApplications_statusID
-            addressApplications_street
-            addressApplications_houseNumber
-            addressApplications_apartamentNumber
-            addressApplications_postCode
-            addressApplications_city
-            addressApplications_addressTypeID
-            addressApplications_communityID
-            addressApplications_addressID
-            user {
-              users_ID
-              users_name
-            }
-          }
-        }
-      }
-    }
-  }
-`)
-
-export const officialApplicationEditAddressQuery = graphql(`
-  query OfficialAddressInfoApplicationGet3(
-    $props: OfficialApplicationsAddressInfoQueryProps!
-  ) {
-    official {
-      applications {
-        addressInfo {
-          get(props: $props) {
-            addressApplications_ID
-            addressApplications_dateAdded
-            addressApplications_dateReviewed
-            addressApplications_typeID
-            addressApplications_reviewedBy
-            addressApplications_userID
-            addressApplications_statusID
-            addressApplications_street
-            addressApplications_houseNumber
-            addressApplications_apartamentNumber
-            addressApplications_postCode
-            addressApplications_city
-            addressApplications_addressTypeID
-            addressApplications_communityID
-            addressApplications_addressID
-            user {
-              users_ID
-              users_name
-            }
-          }
-        }
-      }
-    }
-  }
-`)
-
-export const officialApplicationDeleteAddressQuery = graphql(`
-  query OfficialAddressInfoApplicationGet2(
     $props: OfficialApplicationsAddressInfoQueryProps!
   ) {
     official {

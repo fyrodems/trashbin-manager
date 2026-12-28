@@ -1,14 +1,11 @@
-import { useState, useEffect } from 'react'
-import { useQuery, useLazyQuery } from '@apollo/client'
-import { Divider, Card, Result, Spin } from 'antd'
+import { QueryState } from '@/components/domains/common/QueryState'
+import { useQuery } from '@apollo/client'
+import { Divider, Card, Result } from 'antd'
 import { InfoCircleTwoTone } from '@ant-design/icons'
 import { CompanyDumpsterCardTitle } from '../../dumpsters/CompanyDumpsterCardTitle/CompanyDumpsterCardTitle'
 import { CompanyDumpsterCardBins } from '../../dumpsters/CompanyDumpsterCardBins/CompanyDumpsterCardBins'
 import { CompanyDumpsterContractsCollapse } from '../../dumpsters/CompanyDumpsterContractsCollapse/CompanyDumpsterContractsCollapse'
 import { CompanyAddContractToDumpster } from '../../dumpsters/CompanyAddContractToDumpster/CompanyAddContractToDumpster'
-import {
-  type DumpsterInfoType,
-} from './interfaces'
 import { graphql } from '@/gql'
 
 const findDumpstersQuery = graphql(`
@@ -54,54 +51,11 @@ const findDumpstersQuery = graphql(`
   }
 `)
 
-const findBinQuery = graphql(`
-  query OfficialBinGet($props: OfficialBinGetQueryProps!) {
-    official {
-      bins {
-        get(props: $props) {
-          dumpsterBin_ID
-          dumpsterBin_dumpsterID
-          dumpsterBin_isFull
-          dumpsterBin_typeID
-        }
-      }
-    }
-  }
-`)
-
 export const CompanyDumpstersView: React.FC = () => {
-  const [search] = useLazyQuery(findBinQuery)
-  const { data, refetch, loading } = useQuery(findDumpstersQuery)
+  const { data, refetch, loading, error } = useQuery(findDumpstersQuery, { notifyOnNetworkStatusChange: true, fetchPolicy: 'no-cache' })
 
-  const [dumpsters, setDumpsters] = useState<DumpsterInfoType[]>([])
-
-  useEffect(() => {
-    if (data?.company?.dumpsters?.get) {
-      setDumpsters(data.company.dumpsters.get)
-    }
-  }, [data])
-
-  // Co godzinę odświeżamy stan kubłów, aby sprawdzić, czy nie są pełne - do dokończenia !!!
-  const handleBinSearch = ({ dumpsterBin_ID }: { dumpsterBin_ID: number }) => {
-    if (dumpsterBin_ID) {
-      const options = {
-        variables: {
-          props: {
-            dumpsterBin_ID,
-          },
-        },
-      }
-      void search(options)
-    }
-  }
-
-  if (loading) {
-    return (
-      <div style={{ height: '60vh', display: 'grid', placeItems: 'center' }}>
-        <Spin size="large" />
-      </div>
-    )
-  }
+  const dumpsters = data?.company?.dumpsters?.get ?? []
+  if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
 
   const dumpstersList = dumpsters.map((d) => (
     <Card

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { Collapse, Divider, Pagination, Result, Spin, App } from 'antd'
 import styles from '../OfficialApplication.module.scss'
@@ -60,20 +60,8 @@ export const OfficialApplicationEditAddress: React.FC<
   const [currentPage, setCurrentPage] = useState<number>(1)
   const pageSize = 10
 
-  const [editAddressesList, setEditAddressesList] = useState<
-    AddressApplication[]
-  >([])
 
-  useEffect(() => {
-    const response = data?.official?.applications?.addressInfo?.get
-    if (response) {
-      setEditAddressesList(
-        response.filter(
-          (a) => a.addressApplications_typeID === ActionType.EDIT_ADRESS
-        )
-      )
-    }
-  }, [data])
+  const editAddressesList = (data?.official?.applications?.addressInfo?.get ?? []).filter((a) => a.addressApplications_typeID === ActionType.EDIT_ADRESS)
   ;(async () => {
     if (!user) {
       await message.error('Brak danych urzędnika')

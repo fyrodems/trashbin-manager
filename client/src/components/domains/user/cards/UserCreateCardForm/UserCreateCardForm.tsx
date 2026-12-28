@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation, useQuery } from '@apollo/client'
 import { Form } from 'react-final-form'
@@ -47,7 +48,7 @@ const userCardsAddMutation = graphql(`
   }
 `)
 
-export const UserCreateCardForm: React.FC<UserCreateCardFormProps> = ({
+const UserCreateCardFormImplementation: React.FC<UserCreateCardFormProps> = ({
   userID,
   users_communities,
 }) => {
@@ -144,3 +145,5 @@ export const UserCreateCardForm: React.FC<UserCreateCardFormProps> = ({
     </div>
   )
 }
+
+export const UserCreateCardForm = writeOnly(UserCreateCardFormImplementation)

@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useEffect, useState } from 'react'
 import { App, Button, Modal } from 'antd'
 import { useLazyQuery, useMutation } from '@apollo/client'
@@ -55,7 +56,7 @@ const findFullTerritoryDataQuery = graphql(`
   }
 `)
 
-export const UserEditAddressForm: React.FC<UserIDProps & AddressDataProps> = ({
+const UserEditAddressFormImplementation: React.FC<UserIDProps & AddressDataProps> = ({
   userID,
   addressData,
 }) => {
@@ -257,3 +258,5 @@ export const UserEditAddressForm: React.FC<UserIDProps & AddressDataProps> = ({
     </>
   )
 }
+
+export const UserEditAddressForm = writeOnly(UserEditAddressFormImplementation)

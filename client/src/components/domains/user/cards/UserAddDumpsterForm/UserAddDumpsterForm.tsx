@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation, useQuery } from '@apollo/client'
 import { Form } from 'react-final-form'
@@ -63,7 +64,7 @@ const companyDumpstersAddMutation = graphql(`
   }
 `)
 
-export const UserAddDumpsterForm: React.FC<DumpsterFormProps> = ({
+const UserAddDumpsterFormImplementation: React.FC<DumpsterFormProps> = ({
   dumpstersIDs,
   usersCards_ID,
   user_ID,
@@ -199,3 +200,5 @@ export const UserAddDumpsterForm: React.FC<DumpsterFormProps> = ({
     </div>
   )
 }
+
+export const UserAddDumpsterForm = writeOnly(UserAddDumpsterFormImplementation)

@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation } from '@apollo/client'
 import { Form } from 'react-final-form'
@@ -24,7 +25,7 @@ const officialRatesAddMutation = graphql(`
   }
 `)
 
-export const OfficialAddRate: React.FC<OfficialAddRateProps> = ({
+const OfficialAddRateImplementation: React.FC<OfficialAddRateProps> = ({
   contractID,
   rates,
   refetch,
@@ -132,3 +133,5 @@ export const OfficialAddRate: React.FC<OfficialAddRateProps> = ({
     </div>
   )
 }
+
+export const OfficialAddRate = writeOnly(OfficialAddRateImplementation)

@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation, useQuery } from '@apollo/client'
 import { useEffect, useState } from 'react'
@@ -47,7 +48,7 @@ const commonDumpstersQuery = graphql(`
   }
 `)
 
-export const OfficialCreateDumpsterForm: React.FC<
+const OfficialCreateDumpsterFormImplementation: React.FC<
   OfficialCreateDumpsterFormProps
 > = ({ cardData, refetch, userCommunityIDs, officialCommunityIDs }) => {
   const [add, { loading }] = useMutation(officialDumpstersAddMutation)
@@ -135,3 +136,5 @@ export const OfficialCreateDumpsterForm: React.FC<
     </>
   )
 }
+
+export const OfficialCreateDumpsterForm = writeOnly(OfficialCreateDumpsterFormImplementation)

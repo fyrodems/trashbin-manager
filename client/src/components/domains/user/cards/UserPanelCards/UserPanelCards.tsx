@@ -1,5 +1,5 @@
 import { Collapse, Pagination, Radio, type RadioChangeEvent } from 'antd'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { UserDeleteCardForm } from '../UserDeleteCardForm/UserDeleteCardForm'
 import { UserAddDumpsterForm } from '../UserAddDumpsterForm/UserAddDumpsterForm'
 import { UserCreateCardForm } from '../UserCreateCardForm/UserCreateCardForm'
@@ -19,7 +19,7 @@ export const UserPanelCards: React.FC<OfficialUserInfoType> = ({
 }) => {
   const { user } = useAuth()
   const [cardStatus, setCardStatus] = useState<string>('4')
-  const [usersCommunities, setUsersCommunities] = useState<number[]>([])
+
   const pageSize = 10
   const [currentPage, setCurrentPage] = useState(1)
 
@@ -27,25 +27,11 @@ export const UserPanelCards: React.FC<OfficialUserInfoType> = ({
     throw new Error('Brak uzytkownika!')
   }
 
-  const getUserCommunities = () => {
-    if (user) {
-      return user.addressInfo?.map((address) => {
-        return address.usersAddress_communityID
-      })
-    }
-
-    return null
-  }
-
-  useEffect(() => {
-    const communities = getUserCommunities()
-    if (communities) {
-      setUsersCommunities(communities)
-    }
-  }, [])
+  const usersCommunities = user.addressInfo.map(address => address.usersAddress_communityID)
 
   const onChange = (event: RadioChangeEvent) => {
     setCardStatus(event.target.value as string)
+    setCurrentPage(1)
   }
 
   const sortOptions = [

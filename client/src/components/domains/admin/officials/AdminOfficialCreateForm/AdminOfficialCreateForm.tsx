@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { Button, App, Descriptions } from 'antd'
 import { Form } from 'react-final-form'
 import { useMutation } from '@apollo/client'
@@ -30,7 +31,7 @@ const createOfficialMutation = graphql(`
   }
 `)
 
-export const AdminOfficialCreateForm: React.FC = () => {
+const AdminOfficialCreateFormImplementation: React.FC = () => {
   const [create, { loading }] = useMutation(createOfficialMutation)
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
   const { message } = App.useApp()
@@ -272,3 +273,5 @@ export const AdminOfficialCreateForm: React.FC = () => {
     </div>
   )
 }
+
+export const AdminOfficialCreateForm = writeOnly(AdminOfficialCreateFormImplementation)

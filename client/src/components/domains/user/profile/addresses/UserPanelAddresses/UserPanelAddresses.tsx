@@ -1,3 +1,4 @@
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useState } from 'react'
 import { Button, Descriptions, Radio, type RadioChangeEvent } from 'antd'
 import { HomeOutlined } from '@ant-design/icons'
@@ -14,6 +15,7 @@ const { Item } = Descriptions
 export const UserPanelAddresses: React.FC<UserPanelAddressProps> = ({
   usersData,
 }) => {
+  const canWrite = useWriteAllowed()
   const [selectedTypeId, setSelectedTypeId] = useState<string>('3')
   const [isNewAddressOpen, setIsNewAddressOpen] = useState<boolean>(false)
 
@@ -81,7 +83,7 @@ export const UserPanelAddresses: React.FC<UserPanelAddressProps> = ({
                       toggleState(isNewAddressOpen, setIsNewAddressOpen)
                     }}
                     disabled={
-                      userAddressTypes?.includes(1) &&
+                      !canWrite || userAddressTypes?.includes(1) &&
                       userAddressTypes?.includes(2) &&
                       userAddressTypes?.includes(3)
                     }
@@ -157,7 +159,7 @@ export const UserPanelAddresses: React.FC<UserPanelAddressProps> = ({
                 toggleState(isNewAddressOpen, setIsNewAddressOpen)
               }}
               disabled={
-                userAddressTypes?.includes(1) &&
+                !canWrite || userAddressTypes?.includes(1) &&
                 userAddressTypes?.includes(2) &&
                 userAddressTypes?.includes(3)
               }

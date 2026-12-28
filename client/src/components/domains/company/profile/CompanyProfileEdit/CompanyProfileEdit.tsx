@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { useState } from 'react'
 import { Form, type FormRenderProps } from 'react-final-form'
@@ -29,7 +30,7 @@ interface FormValues {
   phoneNumber: string
 }
 
-export const CompanyProfileEdit: React.FC = () => {
+const CompanyProfileEditImplementation: React.FC = () => {
   const [editCompanyProfile] = useMutation(editCompanyProfileInfo)
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
   const { message } = App.useApp()
@@ -121,3 +122,5 @@ export const CompanyProfileEdit: React.FC = () => {
     />
   )
 }
+
+export const CompanyProfileEdit = writeOnly(CompanyProfileEditImplementation)

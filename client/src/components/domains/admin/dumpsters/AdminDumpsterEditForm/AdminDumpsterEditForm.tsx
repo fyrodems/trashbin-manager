@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { Button, Modal } from 'antd'
 import { Form } from 'react-final-form'
 import { useMutation } from '@apollo/client'
@@ -22,7 +23,7 @@ const editDumpsterMutation = graphql(`
   }
 `)
 
-export const AdminDumpsterEditForm: React.FC<AdminDumpsterEditFormProps> = ({
+const AdminDumpsterEditFormImplementation: React.FC<AdminDumpsterEditFormProps> = ({
   open,
   setOpen,
   dumpsterData,
@@ -123,3 +124,5 @@ export const AdminDumpsterEditForm: React.FC<AdminDumpsterEditFormProps> = ({
     </Modal>
   )
 }
+
+export const AdminDumpsterEditForm = writeOnly(AdminDumpsterEditFormImplementation)

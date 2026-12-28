@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { Button, App, Divider } from 'antd'
 import { Form } from 'react-final-form'
 import { useMutation } from '@apollo/client'
@@ -29,7 +30,7 @@ const createOfficialMutation = graphql(`
   }
 `)
 
-export const SuperOfficialCreateOfficial: React.FC<
+const SuperOfficialCreateOfficialImplementation: React.FC<
   SuperOfficialCreateOfficialProps
 > = ({ refetch }) => {
   const [create, { loading }] = useMutation(createOfficialMutation)
@@ -113,3 +114,5 @@ export const SuperOfficialCreateOfficial: React.FC<
     </div>
   )
 }
+
+export const SuperOfficialCreateOfficial = writeOnly(SuperOfficialCreateOfficialImplementation)

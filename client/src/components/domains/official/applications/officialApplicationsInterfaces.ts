@@ -1,5 +1,5 @@
 import { type AuthUser } from '@/auth/authProvider'
-import type { OfficialCardsApplicationGetQuery, OfficialNewUsersApplicationGetQuery, OfficialAddressInfoApplicationGetQuery, OfficialUserInfoApplicationGetQuery, OfficialAddressInfoApplicationGet3Query, OfficialDumpstersApplicationGetQuery, OfficialAddressInfoApplicationGet2Query } from '@/gql/graphql'
+import type { OfficialCardsApplicationGetQuery, OfficialNewUsersApplicationGetQuery, OfficialAddressInfoApplicationGetQuery, OfficialUserInfoApplicationGetQuery, OfficialDumpstersApplicationGetQuery } from '@/gql/graphql'
 
 type QueryProps<T> = { data?: T; loading?: boolean; refetch: () => Promise<unknown> }
 
@@ -234,7 +234,7 @@ export interface EditAddressInfoVerificationValues {
   userAddress_ID: number
 }
 
-export type AddressApplication = NonNullable<NonNullable<NonNullable<NonNullable<OfficialAddressInfoApplicationGet3Query['official']>['applications']>['addressInfo']>['get']>[number]
+export type AddressApplication = NonNullable<NonNullable<NonNullable<NonNullable<OfficialAddressInfoApplicationGetQuery['official']>['applications']>['addressInfo']>['get']>[number]
 
 interface OfficialInfoType {
   users_ID: number
@@ -272,7 +272,7 @@ export interface EditAddressInfoVerificationValues {
   userAddress_ID: number
 }
 
-export type OfficialApplicationEditAddressProps = QueryProps<OfficialAddressInfoApplicationGet3Query>
+export type OfficialApplicationEditAddressProps = QueryProps<OfficialAddressInfoApplicationGetQuery>
 
 export interface NewDumpsterVerificationValues {
   isVerified: boolean
@@ -305,7 +305,7 @@ export interface DeleteAddressInfoVerificationValues {
   userAddress_ID: number
 }
 
-export type OfficialApplicationDeleteAddressProps = QueryProps<OfficialAddressInfoApplicationGet2Query>
+export type OfficialApplicationDeleteAddressProps = QueryProps<OfficialAddressInfoApplicationGetQuery>
 
 export interface AddressToDelete {
   addressApplications_ID: number

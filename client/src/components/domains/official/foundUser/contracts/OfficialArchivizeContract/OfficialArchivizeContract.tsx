@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { type ArchivizeContractProps } from '../contractsInterfaces'
@@ -20,7 +21,7 @@ const officialArchivizeContractMutation = graphql(`
   }
 `)
 
-export const OfficialArchivizeContract: React.FC<ArchivizeContractProps> = ({
+const OfficialArchivizeContractImplementation: React.FC<ArchivizeContractProps> = ({
   usersContract_ID,
   refetch,
 }) => {
@@ -53,3 +54,5 @@ export const OfficialArchivizeContract: React.FC<ArchivizeContractProps> = ({
     ></ConfirmModal>
   )
 }
+
+export const OfficialArchivizeContract = writeOnly(OfficialArchivizeContractImplementation)

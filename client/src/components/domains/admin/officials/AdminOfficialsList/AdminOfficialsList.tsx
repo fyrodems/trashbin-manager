@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { QueryState } from '@/components/domains/common/QueryState'
+import { useState } from 'react'
 import { useQuery } from '@apollo/client'
 import { SearchOutlined } from '@ant-design/icons'
 import { Form } from 'react-final-form'
@@ -39,17 +40,9 @@ const adminOfficialsQuery = graphql(`
 `)
 
 export const AdminOfficialsList: React.FC = () => {
-  const { data } = useQuery(adminOfficialsQuery)
-  const [officials, setOfficials] = useState<AdminOfficialInfoType[]>([])
-  const [allOfficials, setAllOfficials] = useState<AdminOfficialInfoType[]>([])
-
-  useEffect(() => {
-    const response = data?.admin?.officials?.get
-    if (response) {
-      setOfficials(response)
-      setAllOfficials(response)
-    }
-  }, [data])
+  const { data, loading, error, refetch } = useQuery(adminOfficialsQuery, { fetchPolicy: 'no-cache' })
+  const [search, setSearch] = useState('')
+  const officials = (data?.admin?.officials?.get ?? []).filter(official => official && (official.users_name.toLowerCase().includes(search) || official.users_login.toLowerCase().includes(search)))
 
   const tableData = []
 
@@ -68,23 +61,8 @@ export const AdminOfficialsList: React.FC = () => {
     }
   }
 
-  const handleSearch = (users_name: string) => {
-    if (users_name) {
-      setOfficials(() =>
-        allOfficials.filter(
-          (official) =>
-            official?.users_name
-              .toLowerCase()
-              .includes(users_name.toLowerCase()) ??
-            official?.users_login
-              .toLowerCase()
-              .includes(users_name.toLowerCase())
-        )
-      )
-    } else {
-      setOfficials(data?.admin?.officials?.get ?? [])
-    }
-  }
+  const handleSearch = (name: string) => setSearch(name.trim().toLowerCase())
+  if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
 
   const columns: ColumnsType<AdminOfficialsListDataType> = [
     {

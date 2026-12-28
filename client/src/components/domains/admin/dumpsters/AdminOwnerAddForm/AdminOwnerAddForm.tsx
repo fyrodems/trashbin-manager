@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { Button, Modal } from 'antd'
 import { Form } from 'react-final-form'
 import { useMutation } from '@apollo/client'
@@ -43,7 +44,7 @@ const createNewOwnerMutation = graphql(`
   }
 `)
 
-export const AdminOwnerAddForm: React.FC<DumpsterUpdateProps> = ({
+const AdminOwnerAddFormImplementation: React.FC<DumpsterUpdateProps> = ({
   open,
   setOpen,
   dumpsterID,
@@ -325,3 +326,5 @@ export const AdminOwnerAddForm: React.FC<DumpsterUpdateProps> = ({
     </Modal>
   )
 }
+
+export const AdminOwnerAddForm = writeOnly(AdminOwnerAddFormImplementation)

@@ -1,64 +1,24 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
-import type { CompanyData } from '../interfaces'
 import { Form } from 'react-final-form'
-import { useLazyQuery } from '@apollo/client'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { App, Button } from 'antd'
 import styles from './CompanyGarbageSearchForm.module.scss'
-import { graphql } from '@/gql'
-import { useAuth } from '@/auth/authProvider'
 import { FormModal } from '@/components/domains/common/FormModal'
 import { DateInput } from '@/components/domains/common/Inputs/DateInput'
 
-const companyGarbageQuery = graphql(`
-  query CompanyGarbageGet($props: CompanyGarbageGetQueryProps!) {
-    company {
-      garbage {
-        get(props: $props) {
-          dumpsterID
-          garbage {
-            paper
-            glass
-            bio
-            plastic
-            mixed
-          }
-        }
-      }
-    }
-  }
-`)
-
-export const CompanyGarbageSearchForm = ({ setPeriodGarbage }: { setPeriodGarbage: (data: CompanyData | null) => void }) => {
-  const { user } = useAuth()
+export const CompanyGarbageSearchForm = ({ setPeriod }: { setPeriod: (period: { dateFrom: string; dateTo: string }) => void }) => {
   const { message } = App.useApp()
-  const [search, { data }] = useLazyQuery(companyGarbageQuery)
-  const [isModalOpen, setIsModalOpen] = useState<boolean>(false)
-
+  const [isModalOpen, setIsModalOpen] = useState(false)
   const handleSearch = async (values: { dateFrom?: string; dateTo?: string }) => {
-    if (!values.dateFrom || !values.dateTo) {
+    const from = new Date(values.dateFrom ?? '')
+    const to = new Date(values.dateTo ?? '')
+    if (!Number.isFinite(+from) || !Number.isFinite(+to) || from > to) {
       await message.error('Błędne dane - uzupełnij poprawnie pola')
       return
     }
-
-    const { data } = await search({
-      variables: {
-        props: {
-          company_ID: user?.basicInfo?.users_ID ?? 0,
-          garbage_dateFrom: new Date(values.dateFrom).toISOString(),
-          garbage_dateTo: new Date(values.dateTo).toISOString(),
-        },
-      },
-    })
-
-    const dataAvailable = data?.company?.garbage?.get
-    dataAvailable ? setIsModalOpen(false) : await message.error('Wystąpił błąd')
+    setPeriod({ dateFrom: from.toISOString(), dateTo: to.toISOString() })
+    setIsModalOpen(false)
   }
-
-  useEffect(() => {
-    const response = data?.company?.garbage?.get
-    setPeriodGarbage(response ?? null)
-  }, [data])
 
   const formNode = (
     <Form onSubmit={handleSearch}>
@@ -93,7 +53,7 @@ export const CompanyGarbageSearchForm = ({ setPeriodGarbage }: { setPeriodGarbag
 
   return (
     <>
-      <FormModal
+      <FormModal readOnlyAction
         popupTitle={'Wybierz zakres do przedstawienia na wykresie'}
         formNode={formNode}
         buttonContent="Wybierz zakres"

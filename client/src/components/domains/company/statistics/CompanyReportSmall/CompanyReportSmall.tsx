@@ -41,7 +41,8 @@ export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
   allGarbage,
 }) => {
   const { user } = useAuth()
-  const { data } = useQuery(findOccupantsQuery, {
+  const { data, loading, error } = useQuery(findOccupantsQuery, {
+    fetchPolicy: 'no-cache',
     skip: user?.userType !== UserType.HOUSING_ASSOCIATION,
   })
   const occupants =
@@ -104,7 +105,8 @@ export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
           ) : (
             <Statistic
               title="Użytkownicy w spółdzielni"
-              value={occupants.length}
+              value={error ? 'Brak danych' : occupants.length}
+              loading={loading}
               groupSeparator={' '}
             />
           )}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { Collapse, Pagination, Result, Spin, App, Divider } from 'antd'
 import classNames from 'classnames'
@@ -36,16 +36,10 @@ export const OfficialApplicationNewUsers: React.FC<
 > = ({ data, loading, refetch }) => {
   const [verify] = useMutation(officialApplicationNewUsersVerify)
   const { message } = App.useApp()
-  const [usersList, setUsersList] = useState<FoundUser[]>([])
   const [currentPage, setCurrentPage] = useState<number>(1)
   const pageSize = 10
 
-  useEffect(() => {
-    const response = data?.official?.applications?.newUser?.get
-    if (response) {
-      setUsersList(response)
-    }
-  }, [data])
+  const usersList = (data?.official?.applications?.newUser?.get ?? [])
 
   const handleVerify = async ({
     isVerified,
@@ -122,26 +116,26 @@ export const OfficialApplicationNewUsers: React.FC<
 
               <div className={styles.panelDetails}>
                 <span>Ulica</span>
-                <span>{u.addresses[0].usersAddress_street}</span>
+                <span>{u.addresses[0]?.usersAddress_street}</span>
               </div>
               <div className={styles.panelDetails}>
                 <span>Numer budynku</span>
-                <span>{u.addresses[0].usersAddress_houseNumber}</span>
+                <span>{u.addresses[0]?.usersAddress_houseNumber}</span>
               </div>
-              {u.addresses[0].usersAddress_apartamentNumber ? (
+              {u.addresses[0]?.usersAddress_apartamentNumber ? (
                 <div className={styles.panelDetails}>
                   <span>Numer lokalu</span>
-                  <span>{u.addresses[0].usersAddress_apartamentNumber}</span>
+                  <span>{u.addresses[0]?.usersAddress_apartamentNumber}</span>
                 </div>
               ) : null}
 
               <div className={styles.panelDetails}>
                 <span>Kod pocztowy</span>
-                <span>{u.addresses[0].usersAddress_postCode}</span>
+                <span>{u.addresses[0]?.usersAddress_postCode}</span>
               </div>
               <div className={styles.panelDetails}>
                 <span>Miasto</span>
-                <span>{u.addresses[0].usersAddress_city}</span>
+                <span>{u.addresses[0]?.usersAddress_city}</span>
               </div>
 
               <div className={styles.applicationActions}>

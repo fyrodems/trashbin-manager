@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { Button, App } from 'antd'
 import { Form } from 'react-final-form'
 import { useMutation } from '@apollo/client'
@@ -25,7 +26,7 @@ const createDumpsterMutation = graphql(`
   }
 `)
 
-export const AdminDumpsterCreateForm: React.FC<
+const AdminDumpsterCreateFormImplementation: React.FC<
   AdminDumpsterCreateFormProps
 > = ({ isModalOpen, setIsModalOpen }) => {
   const [create, { loading }] = useMutation(createDumpsterMutation)
@@ -176,3 +177,5 @@ export const AdminDumpsterCreateForm: React.FC<
     </div>
   )
 }
+
+export const AdminDumpsterCreateForm = writeOnly(AdminDumpsterCreateFormImplementation)

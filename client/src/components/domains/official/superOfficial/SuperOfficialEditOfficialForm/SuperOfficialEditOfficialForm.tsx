@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { App, Button, Divider, Modal } from 'antd'
 import { Form } from 'react-final-form'
@@ -24,7 +25,7 @@ const editOfficialMutation = graphql(`
   }
 `)
 
-export const SuperOfficialEditOfficialForm: React.FC<OfficialUpdateProps> = ({
+const SuperOfficialEditOfficialFormImplementation: React.FC<OfficialUpdateProps> = ({
   open,
   setOpen,
   officialData,
@@ -126,3 +127,5 @@ export const SuperOfficialEditOfficialForm: React.FC<OfficialUpdateProps> = ({
     </Modal>
   )
 }
+
+export const SuperOfficialEditOfficialForm = writeOnly(SuperOfficialEditOfficialFormImplementation)

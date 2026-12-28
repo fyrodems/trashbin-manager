@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import {
   App,
@@ -29,7 +30,7 @@ const editCardMutation = graphql(`
   }
 `)
 
-export const OfficialEditCardForm: React.FC<CardUpdateProps> = ({
+const OfficialEditCardFormImplementation: React.FC<CardUpdateProps> = ({
   open,
   setOpen,
   cardData,
@@ -131,3 +132,5 @@ export const OfficialEditCardForm: React.FC<CardUpdateProps> = ({
     </Modal>
   )
 }
+
+export const OfficialEditCardForm = writeOnly(OfficialEditCardFormImplementation)

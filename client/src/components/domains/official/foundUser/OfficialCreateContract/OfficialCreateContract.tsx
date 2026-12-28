@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation } from '@apollo/client'
 import { PlusOutlined } from '@ant-design/icons'
@@ -30,7 +31,7 @@ const officialCreateContractMutation = graphql(`
   }
 `)
 
-export const OfficialCreateContract: React.FC<OfficialCreateContractProps> = ({
+const OfficialCreateContractImplementation: React.FC<OfficialCreateContractProps> = ({
   userData,
   refetch,
 }) => {
@@ -211,3 +212,5 @@ export const OfficialCreateContract: React.FC<OfficialCreateContractProps> = ({
     />
   )
 }
+
+export const OfficialCreateContract = writeOnly(OfficialCreateContractImplementation)

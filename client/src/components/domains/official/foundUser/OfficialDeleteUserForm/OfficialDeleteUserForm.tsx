@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { StopTwoTone } from '@ant-design/icons'
@@ -20,7 +21,7 @@ const officialUserDeleteMutation = graphql(`
   }
 `)
 
-export const OfficialDeleteUser: React.FC<DeleteUserValue> = ({
+const OfficialDeleteUserImplementation: React.FC<DeleteUserValue> = ({
   user_ID,
   users_name,
   users_statusID,
@@ -79,3 +80,5 @@ export const OfficialDeleteUser: React.FC<DeleteUserValue> = ({
     </>
   )
 }
+
+export const OfficialDeleteUser = writeOnly(OfficialDeleteUserImplementation)

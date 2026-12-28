@@ -1,3 +1,5 @@
+import { useDemoMode, discoverDemo } from '@/auth/demoMode'
+import { useWriteAllowed } from '@/auth/WriteOnly'
 import { lazy, type ReactElement } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { AppLayout } from '../layouts/AppLayout'
@@ -26,8 +28,17 @@ const CompanyCardsOrdersPanel = lazy(() => import('@/components/domains/company/
 const PasswordReminder = lazy(() => import('@/components/domains/guest/PasswordReminder').then(module => ({ default: module.PasswordReminder })))
 const CompanyOccupantsView = lazy(() => import('@/components/domains/company/views/CompanyOccupantsView/CompanyOccupantsView').then(module => ({ default: module.CompanyOccupantsView })))
 
+function RegisterRoute() {
+  const mode = useDemoMode()
+  if (mode === 'loading') return <p role="status">Ładowanie…</p>
+  if (mode === 'error') return <div role="alert">Nie udało się pobrać konfiguracji demo. <button onClick={() => void discoverDemo()}>Ponów</button></div>
+  return mode === 'local' ? <RouteContent><RegisterView /></RouteContent> : <Navigate to="/login" replace />
+}
+
 function RoleRoute({ path, element }: { path: ProtectedPath; element: ReactElement }) {
   const { user } = useAuth()
+  const canWrite = useWriteAllowed()
+  if (user && canAccessRoute(path, user.userType) && path === 'create-user' && !canWrite) return <p>Tworzenie kont jest niedostępne w trybie tylko do odczytu.</p>
   return user && canAccessRoute(path, user.userType)
     ? <RouteContent>{element}</RouteContent>
     : <Navigate to="/login" replace />
@@ -66,7 +77,7 @@ export const router = createBrowserRouter([
         element: <AuthLayout access="loggedOut" fallback="/home" />,
         children: [
           { path: 'login', element: <RouteContent><LoginView /></RouteContent> },
-          { path: 'register', element: <RouteContent><RegisterView /></RouteContent> },
+          { path: 'register', element: <RegisterRoute /> },
           { path: 'forgot', element: <RouteContent><PasswordReminder /></RouteContent> },
         ],
       },

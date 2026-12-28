@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { QueryState } from '@/components/domains/common/QueryState'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { useState } from 'react'
 import { useQuery } from '@apollo/client'
 import { Button, Space, Result } from 'antd'
 import { EditOutlined, InfoCircleTwoTone } from '@ant-design/icons'
@@ -46,10 +48,9 @@ const adminDumpstersQuery = graphql(`
 `)
 
 export const AdminDumpstersList: React.FC = () => {
-  const { data } = useQuery(adminDumpstersQuery)
-  const [dumpstersList, setDumpstersList] = useState<
-    AdminDumpstersSearchQueryResult[]
-  >([])
+  const canWrite = useWriteAllowed()
+  const { data, loading, error, refetch } = useQuery(adminDumpstersQuery, { fetchPolicy: 'no-cache' })
+  const dumpstersList = data?.admin?.dumpsters?.get ?? []
   const [isEditModalOpen, setIsEditDumpsterModalOpen] = useState(false)
   const [chosenDumpster, setChosenDumpster] =
     useState<AdminDumpstersSearchQueryResult>()
@@ -59,12 +60,7 @@ export const AdminDumpstersList: React.FC = () => {
   const [isCreateDumpsterModalOpen, setIsCreateDumpsterModalOpen] =
     useState(false)
 
-  useEffect(() => {
-    const response = data?.admin?.dumpsters?.get
-    if (response) {
-      setDumpstersList(response)
-    }
-  }, [data])
+  if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
 
   const tableData = reverseArray(dumpstersList).map(
     (dumpster: AdminDumpstersSearchQueryResult) => ({
@@ -90,7 +86,7 @@ export const AdminDumpstersList: React.FC = () => {
           {record.owner === undefined ? (
             <>
               Gmina
-              <Button
+              <Button disabled={!canWrite}
                 onClick={() => {
                   setIsAddOwnerModalOpen(true)
                   setChosenDumpster(record.dumpsterData)
@@ -130,7 +126,7 @@ export const AdminDumpstersList: React.FC = () => {
       key: 'users_action',
       render: (_, record) => (
         <Space size="middle" direction="horizontal">
-          <Button
+          <Button disabled={!canWrite}
             onClick={() => {
               setIsEditDumpsterBinModalOpen(true)
               setChosenDumpster(record.dumpsterData)
@@ -138,7 +134,7 @@ export const AdminDumpstersList: React.FC = () => {
           >
             Edytuj kubły
           </Button>
-          <Button
+          <Button disabled={!canWrite}
             onClick={() => {
               setIsEditDumpsterModalOpen(true)
               setChosenDumpster(record.dumpsterData)

@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation } from '@apollo/client'
 import { type DeleteDumpsterValue } from '../adminDumpstersInterfaces'
@@ -17,7 +18,7 @@ const adminDumpsterDeleteMutation = graphql(`
   }
 `)
 
-export const AdminDumpsterDeleteForm: React.FC<DeleteDumpsterValue> = ({
+const AdminDumpsterDeleteFormImplementation: React.FC<DeleteDumpsterValue> = ({
   dumpster_ID,
 }) => {
   const [remove] = useMutation(adminDumpsterDeleteMutation)
@@ -45,3 +46,5 @@ export const AdminDumpsterDeleteForm: React.FC<DeleteDumpsterValue> = ({
     <Button onClick={async () => deleteOfficial()}>Dezaktywuj altanę</Button>
   )
 }
+
+export const AdminDumpsterDeleteForm = writeOnly(AdminDumpsterDeleteFormImplementation)

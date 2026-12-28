@@ -80,3 +80,4 @@ jobs:
           curl -fsS http://localhost:4000/api/health
           node scripts/smoke-demo.mjs
           node scripts/smoke-ui.cjs
+          node scripts/test-stage7a-ui.cjs

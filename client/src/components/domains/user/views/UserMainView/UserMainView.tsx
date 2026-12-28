@@ -1,3 +1,4 @@
+import { QueryState } from '@/components/domains/common/QueryState'
 import { useMemo } from 'react'
 import { useQuery } from '@apollo/client'
 import { Alert, Divider, Spin } from 'antd'
@@ -81,13 +82,13 @@ export const UserView: React.FC = () => {
 
     return { startDate, endDate }
   }, [])
-  const { garbageData, error: garbageError } = useFetchGarbageData({ date: datePeriod })
+  const { garbageData, loading: garbageLoading, error: garbageError } = useFetchGarbageData({ date: datePeriod })
 
-  const { data: userCardsInfo, loading: isLoadinguserCardsInfo } =
-    useQuery(UserCardsInfoQuery)
+  const { data: userCardsInfo, loading: isLoadinguserCardsInfo, error: cardsError } =
+    useQuery(UserCardsInfoQuery, { fetchPolicy: 'no-cache' })
 
-  const { data: contractsData, loading: isLoadingUserContract } =
-    useQuery(userContractsQuery)
+  const { data: contractsData, loading: isLoadingUserContract, error: contractsError } =
+    useQuery(userContractsQuery, { fetchPolicy: 'no-cache' })
 
   return (
     <>
@@ -98,7 +99,7 @@ export const UserView: React.FC = () => {
       ) : (
         <div className={styles.section}>
           <Divider>Ostatnie 30 dni</Divider>
-          {garbageError && <Alert type="error" message="Nie udało się pobrać raportu." />}
+          {(garbageLoading || garbageError || !garbageData) && <QueryState loading={garbageLoading} error={garbageError} />}
           <div className={styles.chartWrapper}>
             {garbageData?.pieChart && (
               <DonutChart chartData={garbageData.pieChart} />
@@ -111,47 +112,16 @@ export const UserView: React.FC = () => {
           </div>
 
           <Divider>Karty</Divider>
-          {userCardsInfo?.user?.card?.cardsAndDumpsters && (
-            <UserCardsPreview
-              cards={userCardsInfo.user.card.cardsAndDumpsters}
-            />
-          )}
-
+          {cardsError ? <QueryState error={cardsError} /> : userCardsInfo?.user?.card?.cardsAndDumpsters?.length ? (
+            <UserCardsPreview cards={userCardsInfo.user.card.cardsAndDumpsters} />
+          ) : <QueryState empty="Brak kart" />}
           <Divider>Umowy</Divider>
-          {contractsData?.user?.contract?.get?.housingAssociationContracts ===
-            null &&
-          contractsData?.user?.contract?.get?.userContracts === null ? (
-            <div>Brak kontraktów</div>
-          ) : null}
-
-          {contractsData?.user?.contract?.get?.housingAssociationContracts ===
-            null && contractsData?.user?.contract?.get?.userContracts ? (
-            <UserContracts
-              userContractsData={{
-                userContracts:
-                  contractsData?.user?.contract?.get?.userContracts,
-              }}
-            />
-          ) : null}
-
-          {contractsData?.user?.contract?.get?.housingAssociationContracts &&
-          contractsData?.user?.contract?.get?.userContracts === null ? (
-            <UserContracts
-              userContractsData={{
-                housingAssociation:
-                  contractsData?.user?.contract?.get
-                    ?.housingAssociationContracts,
-              }}
-            />
-          ) : null}
-
-          <UserContracts
-            userContractsData={{
-              housingAssociation:
-                contractsData?.user?.contract?.get?.housingAssociationContracts,
+          {contractsError ? <QueryState error={contractsError} /> : (
+            <UserContracts userContractsData={{
+              housingAssociation: contractsData?.user?.contract?.get?.housingAssociationContracts,
               userContracts: contractsData?.user?.contract?.get?.userContracts,
-            }}
-          />
+            }} />
+          )}
 
           {/*  <Divider>Historia płatnicza</Divider>
           <div>Do implementacji</div> */}

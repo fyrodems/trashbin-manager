@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { useMutation, useQuery } from '@apollo/client'
 import { useState } from 'react'
 import { App, Button } from 'antd'
@@ -51,7 +52,7 @@ const addUserToCardMutation = graphql(`
   }
 `)
 
-export const HousingAssociationAddOccupantAccess: React.FC<
+const HousingAssociationAddOccupantAccessImplementation: React.FC<
   HousingAssociationOperationsProps
 > = ({ cardID, userID, refetchUserData }) => {
   const { data } = useQuery(findOccupantsQuery)
@@ -124,3 +125,5 @@ export const HousingAssociationAddOccupantAccess: React.FC<
     />
   )
 }
+
+export const HousingAssociationAddOccupantAccess = writeOnly(HousingAssociationAddOccupantAccessImplementation)

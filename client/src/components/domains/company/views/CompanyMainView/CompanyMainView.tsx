@@ -1,6 +1,6 @@
-import type { CompanyData } from '../../statistics/interfaces'
+import { QueryState } from '@/components/domains/common/QueryState'
 import { useQuery } from '@apollo/client'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button, Divider } from 'antd'
 import { CompanyReportColumnChart } from '../../statistics/CompanyReportColumnChart/CompanyReportColumnChart'
 import { CompanyGarbageSearchForm } from '../../statistics/CompanyGarbageSearchForm/CompanyGarbageSearchForm'
@@ -31,10 +31,10 @@ const companyGarbageQuery = graphql(`
 
 export const CompanyView: React.FC = () => {
   const { user } = useAuth()
-  const [allGarbage, setAllGarbage] = useState<CompanyData | null>(null)
-  const [periodGarbage, setPeriodGarbage] = useState<CompanyData | null>(null)
+  const [period, setPeriod] = useState<{ dateFrom: string; dateTo: string } | null>(null)
 
-  const { data } = useQuery(companyGarbageQuery, {
+  const { data, loading, error } = useQuery(companyGarbageQuery, {
+    fetchPolicy: 'no-cache',
     variables: {
       props: {
         company_ID: user?.basicInfo?.users_ID ?? 0,
@@ -44,17 +44,20 @@ export const CompanyView: React.FC = () => {
     },
   })
 
-  useEffect(() => {
-    const response = data?.company?.garbage?.get
-    setAllGarbage(response ?? null)
-  }, [data])
-
+  const allGarbage = !loading && !error ? data?.company?.garbage?.get : undefined
+  const selected = useQuery(companyGarbageQuery, {
+    skip: !period,
+    fetchPolicy: 'no-cache',
+    variables: { props: { company_ID: user?.basicInfo.users_ID ?? 0, garbage_dateFrom: period?.dateFrom ?? '', garbage_dateTo: period?.dateTo ?? '' } },
+  })
+  const chartData = period ? (!selected.loading && !selected.error ? selected.data?.company?.garbage?.get : undefined) : allGarbage
   return (
     <main>
       <Divider>Statystki</Divider>
+      {(loading || error || !allGarbage) && <QueryState loading={loading} error={error} />}
       {allGarbage && (
         <>
-          <CompanyReportColumnChart allGarbage={periodGarbage ?? allGarbage} />
+          {chartData ? <CompanyReportColumnChart allGarbage={chartData} /> : <QueryState loading={selected.loading} error={selected.error} />}
 
           <div
             style={{
@@ -67,12 +70,12 @@ export const CompanyView: React.FC = () => {
             <Button
               style={{ borderRadius: '5px' }}
               onClick={() => {
-                setPeriodGarbage(null)
+                setPeriod(null)
               }}
             >
               Pokaż wszystkie
             </Button>
-            <CompanyGarbageSearchForm setPeriodGarbage={setPeriodGarbage} />
+            <CompanyGarbageSearchForm setPeriod={setPeriod} />
           </div>
 
           <CompanyReportSmall allGarbage={allGarbage} />

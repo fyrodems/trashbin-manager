@@ -1,3 +1,4 @@
+import { writeOnly } from '@/auth/WriteOnly'
 import { App, Button } from 'antd'
 import { useMutation } from '@apollo/client'
 import { HomeOutlined } from '@ant-design/icons'
@@ -32,7 +33,7 @@ const officialAddressInfoAddMutation = graphql(`
   }
 `)
 
-export const OfficialCreateAddressForm: React.FC<
+const OfficialCreateAddressFormImplementation: React.FC<
   OfficialCreateAddressFormProps
 > = ({ userData, refetch }) => {
   const [add, { loading }] = useMutation(officialAddressInfoAddMutation)
@@ -191,3 +192,5 @@ export const OfficialCreateAddressForm: React.FC<
     />
   )
 }
+
+export const OfficialCreateAddressForm = writeOnly(OfficialCreateAddressFormImplementation)

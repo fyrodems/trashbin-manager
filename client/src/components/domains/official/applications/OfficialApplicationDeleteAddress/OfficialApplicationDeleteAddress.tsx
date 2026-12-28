@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { Result, Spin, Collapse, Pagination, Divider, App } from 'antd'
 import styles from '../OfficialApplication.module.scss'
@@ -46,24 +46,11 @@ export const OfficialApplicationDeleteAddress: React.FC<
   const [verify] = useMutation(officialApplicationDeleteAddressInfoVerify)
   const { user } = useAuth()
 
-  const [addressesToDeleteList, setAddressesToDeleteList] = useState<
-    AddressToDelete[]
-  >([])
   const [currentPage, setCurrentPage] = useState<number>(1)
   const pageSize = 10
   const { message } = App.useApp()
 
-  useEffect(() => {
-    const response = data?.official?.applications?.addressInfo?.get
-    if (response) {
-      // wyświetl tylko wnioski o usunięcie adresu
-      setAddressesToDeleteList(
-        response.filter(
-          (a) => a.addressApplications_typeID === ActionType.REMOVE_ADRESS
-        )
-      )
-    }
-  }, [data])
+  const addressesToDeleteList = (data?.official?.applications?.addressInfo?.get ?? []).filter((a) => a.addressApplications_typeID === ActionType.REMOVE_ADRESS)
   ;(async () => {
     if (!user) {
       await message.error('Brak danych urzędnika')
