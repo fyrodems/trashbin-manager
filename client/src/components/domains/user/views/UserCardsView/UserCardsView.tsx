@@ -33,7 +33,7 @@ const userDataQuery = graphql(`
 `)
 
 export const UserCardsView: React.FC = () => {
-  const { data, refetch, loading, error } = useQuery(userDataQuery, { notifyOnNetworkStatusChange: true })
+  const { data, refetch, loading, error } = useQuery(userDataQuery, { notifyOnNetworkStatusChange: true, fetchPolicy: 'no-cache' })
   if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
   const userData = data?.user?.info?.get
   if (!userData) return <QueryState />

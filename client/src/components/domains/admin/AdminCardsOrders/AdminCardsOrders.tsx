@@ -126,7 +126,7 @@ export const OrderUpdate: React.FC<OrderUpdateProps> = ({
 
 export const AdminCardsOrders: React.FC = () => {
   const canWrite = useWriteAllowed()
-  const { data, loading, error, refetch } = useQuery(adminCardsOrdersQuery, { notifyOnNetworkStatusChange: true })
+  const { data, loading, error, refetch } = useQuery(adminCardsOrdersQuery, { notifyOnNetworkStatusChange: true, fetchPolicy: 'no-cache' })
   const [verify] = useMutation(officialApplicationCardsVerify)
   const [actualOrderId, setActualOrderId] = useState<number>()
   const ordersList = data?.admin?.cardsOrders?.get ?? []

@@ -1,7 +1,8 @@
+import { QueryState } from '@/components/domains/common/QueryState'
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import { Space, Button, Result, App } from 'antd'
 import { useQuery, useMutation } from '@apollo/client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Table, { type ColumnsType } from 'antd/es/table'
 import { RedoOutlined, SearchOutlined } from '@ant-design/icons'
 import { Form } from 'react-final-form'
@@ -65,9 +66,9 @@ const restoreOfficialMutation = graphql(`
 
 export const SuperOfficialPanel: React.FC = () => {
   const canWrite = useWriteAllowed()
-  const { data, refetch } = useQuery(findOfficialsQuery)
-  const [officials, setOfficials] = useState<OfficialInfoType[]>([])
-  const [allOfficials, setAllOfficials] = useState<OfficialInfoType[]>([])
+  const { data, loading, error, refetch } = useQuery(findOfficialsQuery, { fetchPolicy: 'no-cache' })
+  const [search, setSearch] = useState('')
+  const officials = (data?.official?.officials?.get ?? []).filter(official => official && (official.users_name.toLowerCase().includes(search) || official.users_login.toLowerCase().includes(search)))
   const [restore] = useMutation(restoreOfficialMutation)
 
   const [isEditOfficialOpen, setIsEditOfficialOpen] = useState(false)
@@ -76,13 +77,6 @@ export const SuperOfficialPanel: React.FC = () => {
   )
 
   const { message } = App.useApp()
-
-  useEffect(() => {
-    if (data?.official?.officials?.get) {
-      setOfficials(data?.official?.officials?.get)
-      setAllOfficials(data?.official?.officials?.get)
-    }
-  }, [data])
 
   const tableData = []
 
@@ -101,23 +95,8 @@ export const SuperOfficialPanel: React.FC = () => {
     }
   }
 
-  const handleSearch = (users_name: string) => {
-    if (users_name) {
-      setOfficials(() =>
-        allOfficials.filter(
-          (official) =>
-            official?.users_name
-              .toLowerCase()
-              .includes(users_name.toLowerCase()) ??
-            official?.users_login
-              .toLowerCase()
-              .includes(users_name.toLowerCase())
-        )
-      )
-    } else {
-      setOfficials(data?.official?.officials?.get ?? [])
-    }
-  }
+  const handleSearch = (name: string) => setSearch(name.trim().toLowerCase())
+  if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
 
   const restoreOfficial = async (id: number) => {
     const { data } = await restore({

@@ -184,9 +184,24 @@ Fresh npm audit on all six trees (2026-12-28): root full/prod **0/0**; client fu
 ### 7.2 implemented changes
 
 - Selected resident result is current-operation only, validates positive GraphQL Int route ID and returned identity; loading/error paths do not render previous data. No-cache for parameter-sensitive resident, search, applications and filtered reports. Cards/dumpsters/orders use operation results instead of copied state; current auth retains fail-closed read and document replacement.
-- Seven applications tabs derive counts from five operations; one address document, three type filters, shared refetch; debounced input hides stale results immediately, preserves paging and clears prior filtered UI. Generated documents rebuilt, schema unchanged. Resident contracts rendered once. Company report date selection stores parameters rather than Apollo response; no selected-period fallback to unrelated all-time data on error.
+- Seven applications tabs derive counts from five operations; one address document, three type filters, shared refetch; debounced input hides stale results immediately, preserves paging and clears prior filtered UI. Generated documents rebuilt, schema unchanged. Resident contracts rendered once. Identity and dashboard reads that share overlapping unkeyed Apollo root objects use no-cache to prevent partial cache replacements from triggering repeat identity/report requests. Company report date selection stores parameters rather than Apollo response; no selected-period fallback to unrelated all-time data on error.
 - Explicit demo discovery state: HTTP and JSON shape validation, shared single flight, retry, no legacy login/registration on failed or unknown discovery. Direct registration redirects in demo, direct create-user is read-only, guest recovery remains disabled. Legacy mutation-only forms are not mounted; write action triggers disabled; confirmation and form modal guards; Apollo link rejects non-query operations unless discovery explicitly confirms local non-demo. Existing API/DB auth, role scopes, rate limits, session document replacement and reader grants unchanged. This client policy is not a security boundary.
-- Added `scripts/test-stage7a-ui.cjs` to existing CI: failed/malformed discovery and retry, direct registration/create user, exactly five application operations and one address query on filter, delayed rejected resident result, one contract panel, disabled password action and no mutation traffic. Existing six-role E2E found an initial debounce/pagination race and it was fixed. Local PostgreSQL 16.16: migrations, two baseline seeds, backend boundary tests, portfolio integrity/idempotency, independent DB read-only gate, six-role API smoke and all six browser smoke scenarios passed on implementation; PR CI must still verify exact committed revision.
+- Added `scripts/test-stage7a-ui.cjs` to existing CI: failed/malformed discovery and retry, direct registration/create user, exactly five application operations and one address query on filter, delayed rejected resident result, one contract panel, disabled password action and no mutation traffic; partial company shelter response and failed admin orders response must show error (not empty), followed by successful retry. Existing six-role E2E found an initial debounce/pagination race and it was fixed. A later repeat exposed a transient loading-state timing assumption in the contract assertion; wait for its actual controls before counting. Local PostgreSQL 16.16: migrations, two baseline seeds, backend boundary tests, portfolio integrity/idempotency, independent DB read-only gate, six-role API smoke and all six browser smoke scenarios passed on implementation; PR CI must still verify exact committed revision.
+
+### Local comparison and remaining limitations
+
+Before and first PR A implementation were run against the same disposable PostgreSQL 16.16 enriched data, HTTP loopback, Chromium 158, new context per role, API cookie login then cold dashboard navigation. One sample each; route timing includes the networkidle delay. The first implementation measured a regression on resident requests (6 → 9), so the final revision separates overlapping unkeyed Apollo results using `no-cache` for the affected identity/dashboard reads. This is a data correctness decision, not a blanket recommendation to disable caching.
+
+| Role | Base dashboard requests (including auth) | First PR A implementation requests | Base navigation ms | First implementation navigation ms |
+| --- | ---: | ---: | ---: | ---: |
+| Resident | 6 | 9 | 1118 | 1017 |
+| Official | 12 | 6 | 1208 | 841 |
+| Superofficial | 12 | 6 | 1152 | 796 |
+| Company | 2 | 2 | 780 | 863 |
+| Association | 4 | 4 | 800 | 907 |
+| Admin | 9 | 6 | 941 | 1149 |
+
+First implementation results are explicitly intermediate, not the final revision's performance. Final source build: 776,573 B initial HTML-referenced JS raw (−3,591 B), 218,091 B gzip (+427 B), 79 JS chunks, 2,027,324 B total JS. Initial raw budget passes; no claim of universal performance improvement. The account session replacement boundary and server/DB protections remain unchanged. Full authenticated mobile runs and repeated controlled comparable timing samples remain PR D.
 
 ### Deferred findings
 
@@ -195,7 +210,7 @@ Fresh npm audit on all six trees (2026-12-28): root full/prod **0/0**; client fu
 | P1 | Dashboard axe critical input labels/invalid ARIA and serious list structure; duplicate main landmarks; mobile keyboard/overflow not yet audited comprehensively. | D (7.5); styles/primitives B |
 | P1 | `CompanyReportErrors` hardcodes a successful technical-state message instead of real status; remove misleading placeholder or derive from scoped data. | C (7.4) |
 | P1 | Large landing assets, deprecated Sass, shared chunk, actual cold/warm authenticated performance; no forced dependency changes. | B/D |
-| P1 | Other older secondary lists (admin officials/dumpsters, superofficial panel, archives) still contain legacy derived state and incomplete error/pagination UX. Continue systematic review without re-enabling writes. | B/E; prioritize error-state regressions |
+| P1 | Other older secondary lists still need a systematic error/pagination UX review; PR A also removed copied data from admin officials/dumpsters, superofficial officials and archive views. Continue review without re-enabling writes. | B/E; prioritize error-state regressions |
 | P2 | Broader mobile/role interaction audit, manual keyboard, screenshots and exact release verification after all PRs. | D/E |
 
 PR A is not the Stage 7 release. No production readiness assertion, no merge before owner review. Remaining baseline limitations: repeated runs, authenticated desktop/mobile Lighthouse on all roles, cold-vs-warm Render measurement, source module dependency closure and full route accessibility are not complete; record results in D/E. Existing Stage 7 acceptance checklist stays open.

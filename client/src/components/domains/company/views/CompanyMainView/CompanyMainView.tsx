@@ -34,6 +34,7 @@ export const CompanyView: React.FC = () => {
   const [period, setPeriod] = useState<{ dateFrom: string; dateTo: string } | null>(null)
 
   const { data, loading, error } = useQuery(companyGarbageQuery, {
+    fetchPolicy: 'no-cache',
     variables: {
       props: {
         company_ID: user?.basicInfo?.users_ID ?? 0,

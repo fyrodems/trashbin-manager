@@ -1,5 +1,5 @@
+import { QueryState } from '@/components/domains/common/QueryState'
 import { useQuery } from '@apollo/client'
-import { useEffect, useState } from 'react'
 import { OfficialDumpstersApplicationsArchives } from '../../archivedApplications/OfficialDumpstersApplicationsArchives/OfficialDumpstersApplicationsArchives'
 import { OfficialCardsApplicationsArchives } from '../../archivedApplications/OfficialCardsApplicationsArchives/OfficialCardsApplicationsArchives'
 import { OfficialAddressesApplicationsArchives } from '../../archivedApplications/OfficialAddressesApplicationsArchives/OfficialAddressesApplicationsArchives'
@@ -70,16 +70,10 @@ const officialApplicationCardsQuery = graphql(`
 `)
 
 export const OfficialArchivedApplicationsView: React.FC = () => {
-  const { data } = useQuery(officialApplicationCardsQuery)
-  const [applicationsList, setApplicationsList] =
-    useState<ApplicationArchiveType>()
-
-  useEffect(() => {
-    const response = data?.official?.applications?.archive?.get
-    if (response) {
-      setApplicationsList(response)
-    }
-  }, [data])
+  const { data, loading, error, refetch } = useQuery(officialApplicationCardsQuery, { fetchPolicy: 'no-cache' })
+  const applicationsList = data?.official?.applications?.archive?.get
+  if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
+  if (!applicationsList) return <QueryState />
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>

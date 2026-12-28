@@ -47,7 +47,7 @@ export const OfficialView: React.FC = () => {
   ]
   function tab(key: string, title: string, query: { loading: boolean; error?: unknown; refetch: () => Promise<unknown> }, count: number | undefined, children: React.ReactNode) {
     const loading = pending || query.loading
-    return { key, label: title + (!loading && !query.error && count ? ` (${count})` : ''), children: loading || query.error ? <QueryState loading={loading} error={query.error} retry={query.refetch} /> : <div key={search}>{children}</div> }
+    return { key, label: title + (!loading && !query.error && count ? ` (${count})` : ''), children: loading || query.error || count === undefined ? <QueryState loading={loading} error={query.error ?? (count === undefined && !loading ? new Error('Missing result') : undefined)} retry={query.refetch} /> : <div key={search}>{children}</div> }
   }
   return <main><Divider className={styles.title}>Zmiany oczekujące na potwierdzenie</Divider>
     <div className={styles.inputWrapper}><AntInput aria-label="Szukaj wniosków" placeholder="Szukaj" value={input} onChange={event => setInput(event.target.value)} /></div>

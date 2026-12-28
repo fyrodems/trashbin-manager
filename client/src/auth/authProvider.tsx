@@ -98,7 +98,7 @@ export const AuthProvider: React.FC<PropsWithChildren<{}>> = ({ children }) => {
   useEffect(() => {
     try { sessionStorage.removeItem('idle-logout') } catch { /* storage may be disabled */ }
   }, [])
-  const { data, error, loading, refetch } = useQuery(currentUserQuery, { fetchPolicy: 'network-only', notifyOnNetworkStatusChange: true, errorPolicy: 'none' })
+  const { data, error, loading, refetch } = useQuery(currentUserQuery, { fetchPolicy: 'no-cache', notifyOnNetworkStatusChange: true, errorPolicy: 'none' })
 
   const auth: AuthInfo = {
     user: error || loading ? null : normalizeUser(data?.user?.info?.get),

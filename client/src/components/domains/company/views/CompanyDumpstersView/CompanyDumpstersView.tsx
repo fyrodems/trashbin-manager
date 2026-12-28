@@ -52,7 +52,7 @@ const findDumpstersQuery = graphql(`
 `)
 
 export const CompanyDumpstersView: React.FC = () => {
-  const { data, refetch, loading, error } = useQuery(findDumpstersQuery, { notifyOnNetworkStatusChange: true })
+  const { data, refetch, loading, error } = useQuery(findDumpstersQuery, { notifyOnNetworkStatusChange: true, fetchPolicy: 'no-cache' })
 
   const dumpsters = data?.company?.dumpsters?.get ?? []
   if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />

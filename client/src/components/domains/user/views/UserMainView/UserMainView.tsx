@@ -85,10 +85,10 @@ export const UserView: React.FC = () => {
   const { garbageData, loading: garbageLoading, error: garbageError } = useFetchGarbageData({ date: datePeriod })
 
   const { data: userCardsInfo, loading: isLoadinguserCardsInfo, error: cardsError } =
-    useQuery(UserCardsInfoQuery)
+    useQuery(UserCardsInfoQuery, { fetchPolicy: 'no-cache' })
 
   const { data: contractsData, loading: isLoadingUserContract, error: contractsError } =
-    useQuery(userContractsQuery)
+    useQuery(userContractsQuery, { fetchPolicy: 'no-cache' })
 
   return (
     <>
