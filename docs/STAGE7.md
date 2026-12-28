@@ -57,11 +57,11 @@ P0 blocks stage completion; P1 is core work; P2 is cleanup/presentation. Evidenc
 
 ### 7.3 — Design system and CSS modernization
 
-- [ ] Define shared typography, spacing, colors, radius, border, breakpoints, status and focus tokens. Centralize Ant Design theme.
-- [ ] Consolidate reusable PageHeader, StatCard, StatusBadge, DataSection, LoadingState, EmptyState, ErrorState, ReadOnlyNotice primitives as useful; avoid gratuitous wrappers. Reuse existing domain components where sensible.
-- [ ] Proposed additions: `client/src/components/ui/`, shared `hooks/`, `styles/tokens.scss`, typography and modular style entrypoint. Retain domain structure.
-- [ ] Migrate local Sass imports to `@use`/`@forward`, preserve relevant CSS import semantics; remove duplicate/purely global styles, unnecessary inline styles and genuinely dead files after reference checks.
-- [ ] Standardize dates, waste units, numbers, cards, tables, modal controls, status and query states; visual regression checks.
+- [x] Define shared typography, spacing, colors, radius, border, breakpoints, status and focus tokens. Centralize Ant Design theme.
+- [x] Consolidate reusable PageHeader, StatCard, StatusBadge, DataSection, LoadingState, EmptyState, ErrorState, ReadOnlyNotice primitives as useful; avoid gratuitous wrappers. Reuse existing domain components where sensible.
+- [x] Add `client/src/components/ui/`, `styles/tokens.scss`, shared typography/theme and modular styles; retain domain structure. No shared hooks were necessary for this scoped refactor.
+- [x] Migrate local Sass imports to `@use`/`@forward`, preserve relevant CSS import semantics; remove duplicate/purely global styles, unnecessary inline styles and genuinely dead files after reference checks.
+- [x] Standardize dates, waste units, numbers, cards, tables, modal controls, status and query states; visual regression checks.
 
 ### 7.4 — UI/UX modernization
 
@@ -262,9 +262,14 @@ Sass local import deprecations: eliminated. Vite >500 kB chunk warning remains (
 - `scripts/test-stage7b-ui.cjs`: six roles, desktop 1440×900 and mobile 390×844, existing dashboard data, demo notice styling, company/association cards and admin status labels. Optional isolated `BASELINE_URL` + `SCREENSHOT_DIR` capture before/after screenshots; no live writes, no persistent synthetic identity screenshots in Git. These are sample visual checks, not a pixel-golden suite (charts animate and session/UI timing may differ).
 - Existing API, UI and PR A regression checks remain in CI. CI additionally runs both new B tests. The full suite includes server build, migrations and seed only on ephemeral CI PostgreSQL, backend boundary tests, portfolio and DB read-only proof.
 - Follow-ups: **C/P1** comprehensive layout, landing and responsive role redesign; **D/P1** complete contrast/keyboard/overflow audit, repeated performance measurements and chunk optimization, remaining legacy inline/third-party styles and unused asset/dependency review; **E/P1** comprehensive visual golden coverage, secondary routes and adverse state verify. Existing legacy styles and report/chart labels outside the migrated components remain for planned follow-up; no claim of WCAG certification. Investigate repeated missed Render automatic deploy events in release reliability follow-up (E).
-- PR B is independently reviewable; no merge until owner approval. Do not mark Stage 7 complete.
+- PR B is independently reviewable. Owner approved merge; the 7.3 implementation checklist is complete. Remaining broader style/visual/accessibility work stays in C/D/E. Do not mark Stage 7 complete.
 
 PR A release: Render deployment [dep-dcp6e2rrjlhs7381tojg](https://dashboard.render.com/web/srv-dcntd8e8bjmc738h55e0/deploys/dep-dcp6e2rrjlhs7381tojg) live, 2026-12-28 14:42:59 CET; automatic trigger did not start, so latest main was manually deployed after exact SHA and CI verification. The specific-commit option would disable auto-deploy and was not used. Health verification passed with exact release header on first attempt. No snapshots were needed.
 
 
 Final local verification: codegen unchanged, typecheck/build/bundle checks, 12 existing unit tests plus 4 design tests, API smoke, all six existing browser roles and PR A regression passed. All twelve B design scenarios passed against isolated read-only runtime. 24 A/B dashboard screenshots show 0–1.48% pixels with a channel difference >20, attributable primarily to canvas animation timing; sampled desktop/mobile layout visually preserved. A first concurrent local test run hit the expected 30/min login throttle. A subsequent CI push run on the initial B revision exposed an orphan npm child reusing port 4000; CI now uses direct node processes and tests B on its own port 4002, without weakening any app limit. Hosted PR A smoke passed all six roles, demo guards and cross-role isolation.
+
+
+### PR B closure
+
+Owner approved merging [PR #9](https://github.com/fyrodems/trashbin-manager/pull/9) on 2026-12-28. The final application revision `90d0282145b25f1c7a92bb984c18f0cd5491c1ba` passed both [PR CI 52308387388](https://github.com/fyrodems/trashbin-manager/actions/runs/52308387388) and [push CI 52308379903](https://github.com/fyrodems/trashbin-manager/actions/runs/52308379903). This closure edit is documentation-only; the merged PR description records the exact post-merge CI, Render release SHA, deployment and hosted verification once confirmed. No redesign or work from 7.4–7.8 is included. Stage 7 remains open.
