@@ -10,6 +10,7 @@ import prisma from '../db'
 import { demoGraphQLGuard } from './demoGraphQL'
 import { demoTrafficLimit, demoRequestLog } from './demoTraffic'
 import { demoRoutes, demoAuthRoutes } from './demoRoutes'
+import { withReadBudget } from './readBudget'
 import { httpErrorHandler } from './httpErrors'
 
 /** Called only after startup validation and Apollo's start. */
@@ -46,7 +47,7 @@ export function createApp(demo: boolean) {
   })
   app.use('/api/demo', demoRoutes(demo))
   app.use('/api/auth', demo ? demoAuthRoutes() : auth)
-  if (demo) app.use('/graphql', demoGraphQLGuard)
+  if (demo) app.use('/graphql', demoGraphQLGuard, (_req, _res, next) => withReadBudget(next))
   app.use('/graphql', expressMiddleware(server, { context }))
 
   // Never send the SPA shell as a successful response to an unknown API URL.

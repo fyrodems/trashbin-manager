@@ -370,6 +370,10 @@ export type OfficialRatesEditMutationProps = {
 };
 
 export type OfficialSelectedUserDataGetQueryProps = {
+  /** Optional explicit address page size (1–100) */
+  addressLimit?: number | null | undefined;
+  /** Address page offset (0–10000) */
+  addressOffset?: number | null | undefined;
   users_ID: number;
 };
 

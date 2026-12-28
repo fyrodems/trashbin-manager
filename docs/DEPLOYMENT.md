@@ -92,3 +92,21 @@ Release evidence: merged SHA and CI URL; Render settings and deploy ID;
 actual deployed SHA; health/API result (including all six roles); browser
 coverage and any observed limitations; rollback target. Do not check off
 Stage 5 without collecting the evidence.
+
+## Migration prerequisite (Stage 6)
+
+Unlike Stage 5, Stage 6 requires a database schema upgrade. Do not merge
+while Render auto-deploy can publish a build against the old schema:
+startup rejects missing integrity constraints. On the authorized isolated
+synthetic Neon branch, first verify the target and backup/restore point,
+check for mismatched contract communities, address owners and ambiguous
+rates, then run `npm run db:deploy --prefix server` with the migration
+owner URL in a private environment. Reapply
+`server/prisma/postgresql/demo-runtime.sql` as owner and confirm reader
+privileges. Use the existing reader URL only for runtime; the app adds
+PostgreSQL timeout options itself, verifies their effective values at
+startup, and limits its connection pool. Provider support for the options
+must be confirmed by actual deployment health. Do not proceed if migration
+or verification fails. Follow the Stage 5 runbook for exact-SHA deploy,
+main CI and smoke; rollback app to Stage 5 if necessary. See
+[STAGE6.md](STAGE6.md) for details.

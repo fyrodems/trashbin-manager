@@ -1,4 +1,5 @@
 import { extendType } from 'nexus'
+import { complete, linkedIds, RELATION_LIMIT } from '@/services/official/scope'
 import { loggedIn } from '@/utils/routeAuth'
 
 function ratesByType(rates: Array<{ rate_typeID: number; rate_value: number }>) {
@@ -19,31 +20,31 @@ export const UserContractGetQuery = extendType({
 
         const userContracts = await prisma.users_Contract.findMany({
           where: { usersContract_userID: user.users_ID },
-          include: { Rate: { where: { rate_statusID: 13 } } },
+          take: RELATION_LIMIT + 1,
+          include: { Rate: { where: { rate_statusID: 13 }, orderBy: { rate_ID: 'asc' }, take: RELATION_LIMIT + 1 } },
         })
         const rentedCards = await prisma.users_Cards.findMany({
           where: { usersCards_statusID: 4, usersCards_rentedToUserID: user.users_ID },
-          select: { usersCards_dumpstersIDs: true },
+          select: { usersCards_dumpstersIDs: true }, take: RELATION_LIMIT + 1,
         })
-        const dumpsterIds = rentedCards.flatMap(card =>
-          card.usersCards_dumpstersIDs.split(';').map(Number).filter(id => Number.isInteger(id) && id > 0)
-        )
+        const dumpsterIds = complete([...new Set(complete(rentedCards).flatMap(card => linkedIds(card.usersCards_dumpstersIDs)))])
         const housingContracts = await prisma.dumpster_Contract.findMany({
           where: { dumpsterContract_dumpsterID: { in: dumpsterIds }, dumpsterContract_statusID: 15 },
-          include: { Rate: { where: { rate_statusID: 13 } } },
+          take: RELATION_LIMIT + 1,
+          include: { Rate: { where: { rate_statusID: 13 }, orderBy: { rate_ID: 'asc' }, take: RELATION_LIMIT + 1 } },
         })
         return {
-          userContracts: userContracts.map(contract => ({
+          userContracts: complete(userContracts).map(contract => ({
             ...contract,
             usersContract_dateFrom: contract.usersContract_dateFrom.toISOString(),
             usersContract_dateTo: contract.usersContract_dateTo.toISOString(),
-            rates: ratesByType(contract.Rate),
+            rates: ratesByType(complete(contract.Rate)),
           })),
-          housingAssociationContracts: housingContracts.map(contract => ({
+          housingAssociationContracts: complete(housingContracts).map(contract => ({
             ...contract,
             dumpsterContract_dateFrom: contract.dumpsterContract_dateFrom.toISOString(),
             dumpsterContract_dateTo: contract.dumpsterContract_dateTo.toISOString(),
-            rates: ratesByType(contract.Rate),
+            rates: ratesByType(complete(contract.Rate)),
           })),
         }
       },

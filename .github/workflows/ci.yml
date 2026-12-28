@@ -35,7 +35,7 @@ jobs:
       - run: npm run build --prefix server
         env:
           NODE_ENV: production
-      - run: node --test scripts/test-demo-traffic.cjs scripts/test-waste-reports.cjs
+      - run: node --test scripts/test-demo-traffic.cjs scripts/test-waste-reports.cjs scripts/test-backend-boundaries.cjs
       - run: npm run codegen --prefix client
       - run: git diff --exit-code -- client/src/gql
       - run: npm run typecheck --prefix client
@@ -51,6 +51,10 @@ jobs:
           npm run db:deploy
           npm run demo:seed
           npm run demo:seed
+      - name: Backend scope and integrity integration tests
+        env:
+          BACKEND_DB_TEST: "true"
+        run: node --test scripts/test-backend-boundaries.cjs
       - name: Provision isolated read-only runtime role
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE trashbin_demo_reader LOGIN PASSWORD 'ci-reader-only'"
