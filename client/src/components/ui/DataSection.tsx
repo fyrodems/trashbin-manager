@@ -1,6 +1,6 @@
-import { Divider } from 'antd'
 import type { ReactNode } from 'react'
+import styles from './ui.module.scss'
 
-export function DataSection({ title, children }: { title: ReactNode; children: ReactNode }) {
-  return <div><Divider>{title}</Divider>{children}</div>
+export function DataSection({ title, children }: { title?: ReactNode; children: ReactNode }) {
+  return <section className={styles.dataSection}>{title && <h2>{title}</h2>}{children}</section>
 }

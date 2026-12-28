@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/prefer-logical-operator-over-ternary */
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ConfigProvider, App } from 'antd'
 import { appTheme } from '@/styles/theme'
@@ -11,67 +10,45 @@ import logo from '@/assets/BAL-logo.svg'
 import { useAuth } from '@/auth/authProvider'
 import { titleForPath } from '@/routes/navigation'
 import { SessionTimer } from '@/components/domains/common/SessionTimer/SessionTimer'
+import { demoRoles } from '@/routes/demoRoles'
 
-const routesWithoutAccount = new Set(['/login'])
+const customizeRenderEmpty = () => <CompactEmptyState />
 
-const UnauthenticatedAppMenu: React.FC = () => {
-  return (
-    <nav
-      className={styles.menu}
-      data-type="unauthenticated"
-      data-relation="app-layout"
-    >
-      <ul>
-        <li className={styles.menuElement}>
-          <a aria-current="page" href="/" draggable={false}>
-            Strona główna
-          </a>
-        </li>
-      </ul>
-    </nav>
-  )
-}
-
-export const AppLayout: React.FC = () => {
+export function AppLayout() {
   const { pathname } = useLocation()
-  const { user } = useAuth()
-
-  const customizeRenderEmpty = () => <CompactEmptyState />
+  const { user, loggedIn } = useAuth()
+  const demo = user?.basicInfo?.users_login.endsWith('@demo.invalid') ?? false
+  const role = demoRoles.find(item => item.id === user?.userType)
+  const title = titleForPath(pathname, user?.userType)
 
   return (
-    <div className={styles.page}>
-      <ConfigProvider
-        renderEmpty={customizeRenderEmpty}
-        theme={appTheme}
-      >
-        <App>
-          <div className={styles.headerContainer}>
-            <header className={styles.header}>
-              <h1 className={styles.logo}>
-                <Link to="/home" draggable={false}>
-                  <img src={logo} alt="logo" draggable={false} />
-                </Link>
-              </h1>
-
-              {routesWithoutAccount.has(pathname) ? (
-                <UnauthenticatedAppMenu />
-              ) : (
-                <AuthenticatedAppMenu />
-              )}
-            </header>
-            <SessionTimer />
-            {user?.basicInfo?.users_login.endsWith("@demo.invalid") && <ReadOnlyNotice />}
-            {user?.basicInfo?.users_statusID === 3 ? null : (
+    <ConfigProvider renderEmpty={customizeRenderEmpty} theme={appTheme}>
+      <App>
+        <div className={styles.page} data-authenticated={loggedIn}>
+          <a className={styles.skip} href="#panel-content">Przejdź do treści</a>
+          <header className={styles.header}>
+            <Link to={loggedIn ? '/home' : '/'} className={styles.brand} aria-label={loggedIn ? 'Trashbin Manager – pulpit' : 'Trashbin Manager – strona główna'}>
+              <img src={logo} alt="BAL" width={56} height={21} />
+              <span>Trashbin Manager</span>
+            </Link>
+            {user && loggedIn ? (
               <>
-                <PageHeader className={styles.navigationDetails} title={titleForPath(pathname)}>{user?.basicInfo?.users_name}</PageHeader>
+                <div className={styles.navigationDetails}>
+                  <strong>{user.basicInfo.users_name}</strong>
+                  {role && !demo && <span>{role.name}</span>}
+                </div>
+                <AuthenticatedAppMenu demo={demo} />
               </>
-            )}
-          </div>
-          <main className={styles.main}>
+            ) : <Link to="/">Strona główna</Link>}
+          </header>
+          <SessionTimer />
+          <main className={styles.main} id="panel-content" tabIndex={-1}>
+            {demo && <ReadOnlyNotice />}
+            {user && title && <PageHeader title={title} />}
             <Outlet />
           </main>
-        </App>
-      </ConfigProvider>
-    </div>
+        </div>
+      </App>
+    </ConfigProvider>
   )
 }

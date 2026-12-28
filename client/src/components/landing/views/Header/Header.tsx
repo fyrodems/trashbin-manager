@@ -31,8 +31,8 @@ export const Header: React.FC = () => {
     <>
       <div className={`${styles.headerContainer} ${styles.headerBg}`}>
         <HamburgerMenu
-          setDropdownOpen={setDropdownOpen}
-          isDropdownOpen={isDropdownOpen}
+          onToggle={() => setDropdownOpen(!isDropdownOpen)}
+          open={isDropdownOpen}
         />
         <img src={logo} alt="logo" draggable={false} />
         <div className={styles.healper}></div>

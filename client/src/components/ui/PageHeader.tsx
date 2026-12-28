@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
+import styles from './ui.module.scss'
 
-export function PageHeader({ title, children, className }: { title: string; children?: ReactNode; className?: string }) {
-  return <div className={className}><div>{title}</div>{children}</div>
+export function PageHeader({ title }: { title: string }) {
+  return <h1 className={styles.pageTitle}>{title}</h1>
 }

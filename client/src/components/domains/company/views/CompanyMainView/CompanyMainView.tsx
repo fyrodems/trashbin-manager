@@ -1,12 +1,13 @@
 import { QueryState } from '@/components/domains/common/QueryState'
 import { useQuery } from '@apollo/client'
 import { useState } from 'react'
-import { Button, Divider } from 'antd'
+import { Button, Space } from 'antd'
+import { DataSection } from '@/components/ui/DataSection'
 import { CompanyReportColumnChart } from '../../statistics/CompanyReportColumnChart/CompanyReportColumnChart'
 import { CompanyGarbageSearchForm } from '../../statistics/CompanyGarbageSearchForm/CompanyGarbageSearchForm'
 import { CompanyReportSmall } from '../../statistics/CompanyReportSmall/CompanyReportSmall'
-import { CompanyReportErrors } from '../../statistics/CompanyReportErrors/CompanyReportErrors'
 import { graphql } from '@/gql'
+import { formatDate } from '@/utils/formatters'
 import { getPreviousMonthGarbage } from '@/utils/months'
 import { useAuth } from '@/auth/authProvider'
 
@@ -33,7 +34,7 @@ export const CompanyView: React.FC = () => {
   const { user } = useAuth()
   const [period, setPeriod] = useState<{ dateFrom: string; dateTo: string } | null>(null)
 
-  const { data, loading, error } = useQuery(companyGarbageQuery, {
+  const { data, loading, error, refetch } = useQuery(companyGarbageQuery, {
     fetchPolicy: 'no-cache',
     variables: {
       props: {
@@ -52,36 +53,20 @@ export const CompanyView: React.FC = () => {
   })
   const chartData = period ? (!selected.loading && !selected.error ? selected.data?.company?.garbage?.get : undefined) : allGarbage
   return (
-    <main>
-      <Divider>Statystki</Divider>
-      {(loading || error || !allGarbage) && <QueryState loading={loading} error={error} />}
-      {allGarbage && (
-        <>
-          {chartData ? <CompanyReportColumnChart allGarbage={chartData} /> : <QueryState loading={selected.loading} error={selected.error} />}
-
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: '10px',
-              margin: '30px',
-            }}
-          >
-            <Button
-              style={{ borderRadius: '5px' }}
-              onClick={() => {
-                setPeriod(null)
-              }}
-            >
-              Pokaż wszystkie
-            </Button>
+    <>
+      {allGarbage && <CompanyReportSmall allGarbage={allGarbage} />}
+      <DataSection title="Statystyki odpadów">
+        {allGarbage && (
+          <Space wrap style={{ marginBottom: 16 }}>
+            <Button onClick={() => setPeriod(null)} disabled={!period}>Pokaż wszystkie</Button>
             <CompanyGarbageSearchForm setPeriod={setPeriod} />
-          </div>
-
-          <CompanyReportSmall allGarbage={allGarbage} />
-          <CompanyReportErrors />
-        </>
-      )}
-    </main>
+            <span>{period ? `${formatDate(period.dateFrom)} – ${formatDate(period.dateTo)}` : 'Cała dostępna historia'}</span>
+          </Space>
+        )}
+        {!allGarbage ? <QueryState loading={loading} error={error} retry={refetch} />
+          : chartData?.length ? <CompanyReportColumnChart allGarbage={chartData} />
+          : <QueryState loading={selected.loading} error={selected.error} retry={selected.refetch} empty="Brak odczytów w tym okresie" />}
+      </DataSection>
+    </>
   )
 }

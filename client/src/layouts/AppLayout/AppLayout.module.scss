@@ -1,130 +1,73 @@
-@use '@/styles/colors' as colors;
-@use '@/styles/mixins' as mixins;
+@use '@/styles/tokens' as t;
 
 .page {
-  min-height: 100vh;
-  background-color: colors.$bg-main-color;
   position: relative;
-
-  @media screen and (max-width: 992px) {
-    div:has(ul) + main {
-      overflow: hidden;
-      height: calc(100vh - 78px);
-    }
-  }
-}
-
-.page::before {
-  background-image: url('/backgrounds/background.webp');
-  padding: 0;
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: cover;
-  max-width: 100%;
-  display: block;
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: 100vw;
-  opacity: 0.2;
-  content: '';
-}
-
-.headerContainer {
-  background-color: colors.$bg-header-color;
-  position: sticky;
-  top: 0;
-  z-index: 99;
-  @include mixins.tablet {
-    img {
-      height: 31px;
-    }
-  }
-
-  > header > nav.menu {
-    min-height: 50px;
-    display: grid;
-    place-items: center;
-    font-size: 14px;
-  }
-  .header {
-    @include mixins.flex-custom(row, space-between, center);
-    // @include mixins.limit-and-center(1024px);
-    padding: 12px 30px;
-    min-height: 40px;
-    border-bottom: 5px solid colors.$BAL-main-color;
-  }
-
-  .logo {
-    margin: 0;
-    font-size: 20px;
-  }
-
-  .navigationDetails {
-    text-align: center;
-    @include mixins.limit-and-center(fit-content);
-    color: colors.$text-secondary-color-light;
-    font-size: 13px;
+  min-height: 100dvh;
+  background: t.$color-page;
+  color: t.$color-text;
+  font-size: t.$type-body;
+  &[data-authenticated='true']::before {
+    content: '';
     position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translate(-50%, 15px);
-
-    div {
-      font-weight: 500;
-      font-size: 16px;
-    }
-
-    @include mixins.laptop {
-      position: static;
-      transform: unset;
-      padding: 25px 0 30px;
-      max-width: 100%;
-      border-bottom: 1px solid #d9d9d9;
-      font-size: 16px;
-
-      div {
-        font-size: 20px;
-      }
-    }
+    inset: 72px auto 0 0;
+    width: 224px;
+    background: t.$color-surface;
+    border-right: 1px solid t.$color-border;
   }
 }
-
+.header {
+  background: t.$color-surface;
+  border-bottom: 1px solid t.$color-border;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  gap: t.$space-md;
+  padding: t.$space-sm t.$space-lg;
+  justify-content: space-between;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: t.$space-md;
+  color: t.$color-text-strong;
+  font-weight: 600;
+}
+.navigationDetails {
+  margin-left: auto;
+  display: grid;
+  color: t.$color-text-strong;
+  text-align: right;
+  font-size: t.$type-body;
+  span { color: t.$color-muted; font-size: t.$type-small; }
+}
 .main {
-  @include mixins.limit-and-center(1024px);
-  padding: 12px;
-  padding: 15px 30px;
-
-  &:has([class^='_loginWrapper']) {
-    padding: 0;
-    background-image: url('/backgrounds/pixelisedDumpsterLogin.webp');
-    background-repeat: no-repeat;
-    background-position: top;
-    background-size: cover;
-    max-width: 100%;
-  }
-}
-
-// menu
-.menuElement {
   position: relative;
+  min-width: 0;
+  padding: t.$space-lg;
+  max-width: 1350px;
+  margin-inline: auto;
+  :global(.ant-table-wrapper) { min-width: 0; overflow-x: auto; }
+  :global(.ant-table) { font-size: t.$type-body; }
+  :global(.ant-table-thead > tr > th) { background: t.$color-surface-soft; }
+  :global(.ant-divider-inner-text) { white-space: normal; }
 }
-
-.hoverText {
+.page[data-authenticated='true'] .main { margin-left: 224px; }
+.skip {
   position: absolute;
-  color: colors.$BAL-main-color;
-  width: 0%;
-  inset: 0;
-  border-right: 4px solid colors.$BAL-main-color;
-  overflow: hidden;
-  transition: 0.5s width;
-  padding: 0;
+  left: t.$space-md;
+  top: t.$space-xs;
+  z-index: 20;
+  background: white;
+  padding: t.$space-md;
+  transform: translateY(-160%);
+  &:focus { transform: none; }
 }
-
-.menuElement:hover {
-  color: colors.$BAL-main-color;
-  width: 100%;
-  filter: drop-shadow(0 0 25px colors.$BAL-main-color);
-  white-space: nowrap;
+@media (max-width: 992px) {
+  .header { position: relative; flex-wrap: wrap; }
+  .page[data-authenticated='true']::before { display: none; }
+  .page[data-authenticated='true'] .main { margin-left: auto; }
+}
+@media (max-width: 576px) {
+  .header, .main { padding-inline: t.$space-md; }
+  .page[data-authenticated='true'] .brand span { display: none; }
 }

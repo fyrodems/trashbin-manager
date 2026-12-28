@@ -1,33 +1,15 @@
-// .title {
-//   margin-bottom: 30px !important;
-// }
+@use '@/styles/tokens' as tokens;
 
-// .tabs [role='tablist'] {
-//   width: 100%;
-//   max-width: 964px;
-//   white-space: wrap;
-
-//   [data-node-key] {
-//     padding-left: 0;
-//   }
-// }
-
-.inputWrapper {
-  display: flex;
-  justify-content: center;
-  > div:first-of-type {
-    width: 400px;
-    margin: 0 auto;
-    background-color: white;
-    border-radius: 5px;
-
-    label {
-      left: 14px;
-    }
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: tokens.$space-md;
+  margin-bottom: tokens.$space-lg;
+  label { display: grid; gap: tokens.$space-xs; color: tokens.$color-text-strong; }
+  select, input {
+    width: 100%;
+    min-height: 40px;
+    border-radius: tokens.$radius-control;
   }
-}
-
-.search {
-  display: flex;
-  gap: 8px;
+  select { border: 1px solid #d9d9d9; padding: 0 tokens.$space-sm; background: white; }
 }

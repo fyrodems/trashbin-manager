@@ -1,46 +1,73 @@
-@use '@/styles/colors' as colors;
-@use '@/styles/mixins' as mixins;
+@use '@/styles/tokens' as tokens;
 
-.videoWrapper {
-  @include mixins.flex-column;
-
-  @include mixins.phone-landscape {
-    flex-direction: row;
-    flex-wrap: wrap;
+.page {
+  background: tokens.$color-surface;
+  color: tokens.$color-text;
+  min-height: 100dvh;
+  font-size: 16px;
+}
+.header, .hero, .section { padding-inline: max(20px, calc((100% - 1220px) / 2)); }
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 72px;
+  gap: tokens.$space-md;
+  border-bottom: 1px solid tokens.$color-border;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: tokens.$space-md;
+  color: tokens.$color-text-strong;
+  font-weight: 600;
+}
+.hero {
+  background: tokens.$color-surface-soft;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 60px);
+  padding-block: clamp(35px, 7vw, 100px);
+  h1 {
+    font-size: clamp(34px, 5vw, 64px);
+    line-height: 1.06;
+    letter-spacing: -.05em;
+    color: tokens.$color-text-strong;
+    margin: 0;
   }
 }
-
-.smallBenefitSegment {
-  @include mixins.grid(1fr 1fr, auto);
-  @include mixins.limit-and-center(80%);
-  gap: 60px;
-  margin: 50px auto;
-  position: relative;
-
-  &::after {
-    @include mixins.pseudo;
-    width: 100%;
-    background: colors.$BAL-main-color;
-    height: 2px;
-    bottom: -35px;
-  }
-
-  @include mixins.phone-landscape {
-    max-width: 60%;
-  }
-
-  @include mixins.tablet {
-    @include mixins.flex-center-horiz;
-    margin-top: 90px;
-    max-width: 80%;
-  }
-
-  @media screen and (min-width: 2000px) {
-    max-width: 1700px;
-  }
+.cta {
+  display: inline-flex;
+  align-items: center;
+  background: tokens.$color-text-strong;
+  padding: tokens.$space-md tokens.$space-lg;
+  border-radius: tokens.$radius-control;
+  min-height: 44px;
+  font-weight: 600;
+  &:is(a, :visited, :hover) { color: white; }
 }
-
-.appPreviewImage {
-  width: 70%;
-  margin: 70px auto 40px;
+.note, .preview figcaption { color: tokens.$color-muted; font-size: 14px; }
+.preview {
+  background: white;
+  padding: tokens.$space-sm;
+  border: 1px solid tokens.$color-border;
+  border-radius: tokens.$radius-card;
+  margin: 0;
+  img { width: 100%; height: auto; border-radius: tokens.$radius-control; }
+  figcaption { padding: tokens.$space-sm; }
 }
+.section {
+  padding-block: tokens.$space-xl;
+  h2 { font-size: clamp(23px, 3vw, 32px); color: tokens.$color-text-strong; }
+}
+.roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: tokens.$space-md;
+  li { border: 1px solid tokens.$color-border; padding: tokens.$space-lg; border-radius: tokens.$radius-card; }
+  h3 { margin: 0; font-size: 18px; color: tokens.$color-text-strong; }
+  p { color: tokens.$color-muted; margin-bottom: 0; }
+}
+.repository { text-decoration: underline; }
+@media (max-width: 768px) { .hero { grid-template-columns: minmax(0, 1fr); } }

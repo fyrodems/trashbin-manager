@@ -1,6 +1,6 @@
 # Stage 7 — frontend quality and portfolio polish
 
-Status: PR A in review (7.1/7.2 only); PRs B–E and Stage 7 release remain open. Planning baseline: 2026-12-28.
+Status: PR A and B merged; PR C covers 7.4. PRs D–E and the Stage 7 release remain open. Planning baseline: 2026-12-28.
 This stage is the final planned portfolio milestone; Stage 8 production/real-data readiness remains a separate optional decision.
 
 ## Starting point and evidence
@@ -273,3 +273,12 @@ Final local verification: codegen unchanged, typecheck/build/bundle checks, 12 e
 ### PR B closure
 
 Owner approved merging [PR #9](https://github.com/fyrodems/trashbin-manager/pull/9) on 2026-12-28. The final application revision `90d0282145b25f1c7a92bb984c18f0cd5491c1ba` passed both [PR CI 52308387388](https://github.com/fyrodems/trashbin-manager/actions/runs/52308387388) and [push CI 52308379903](https://github.com/fyrodems/trashbin-manager/actions/runs/52308379903). This closure edit is documentation-only; the merged PR description records the exact post-merge CI, Render release SHA, deployment and hosted verification once confirmed. No redesign or work from 7.4–7.8 is included. Stage 7 remains open.
+
+
+## PR C — UI & UX Modernization (7.4)
+
+- The approved light municipal layout uses the existing BAL logo and design tokens. Navigation has an explicit dashboard link, role-scoped links, selected-route semantics, and a mobile disclosure with Escape and focus return. Demo-only write routes remain guarded and the create-account link is omitted in demo.
+- The landing page uses a genuine resident dashboard capture from the implementation, recorded with scoped synthetic demo reads. The login page presents six roles with descriptions, discovery retry and selection feedback. Legacy write and recovery behavior remains subject to existing guards.
+- Resident reports, cards and contracts use independent query states. Official roles keep the existing five application reads and display the selected category using a labeled control. Company and association reports identify their period and separate scoped resources and historical totals. The unsupported positive technical-status message was removed. Administration prioritizes orders, followed by shelters/owners and accounts. Secondary views use a common surface and horizontal overflow stays local to tables.
+- Regression coverage extends the existing design suite with landing image and CTA, six-role desktop/mobile navigation, keyboard dismissal, landmarks, page overflow and no client mutation requests. Existing scope and session regressions remain active.
+- **D / P1:** audit remaining legacy controls, chart alternatives and contrast across secondary workflows, expand real-device viewport coverage, measure network transfer and optimize the large initial chunk. **E / P1:** broaden visual and error-state coverage and complete portfolio/release documentation. **E / P2:** investigate missed Render auto-deploy events. No production-readiness claim.

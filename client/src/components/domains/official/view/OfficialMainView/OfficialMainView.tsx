@@ -1,5 +1,6 @@
 import { QueryState } from '@/components/domains/common/QueryState'
-import { Divider, Tabs, Input as AntInput } from 'antd'
+import { Input as AntInput } from 'antd'
+import { DataSection } from '@/components/ui/DataSection'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@apollo/client'
 import { OfficialApplicationCards } from '../../applications/OfficialApplicationCards/OfficialApplicationCards'
@@ -17,10 +18,10 @@ import {
   officialApplicationDumpsterAddQuery,
   officialApplicationAddressQuery,
 } from './applicationsQueries'
-import { isMobileWidth } from '@/utils/functions'
 import { ActionType } from '@/types/ActionType'
 
 export const OfficialView: React.FC = () => {
+  const [selected, setSelected] = useState('1')
   const [input, setInput] = useState('')
   const [search, setSearch] = useState('')
   useEffect(() => {
@@ -49,8 +50,22 @@ export const OfficialView: React.FC = () => {
     const loading = pending || query.loading
     return { key, label: title + (!loading && !query.error && count ? ` (${count})` : ''), children: loading || query.error || count === undefined ? <QueryState loading={loading} error={query.error ?? (count === undefined && !loading ? new Error('Missing result') : undefined)} retry={query.refetch} /> : <div key={search}>{children}</div> }
   }
-  return <main><Divider className={styles.title}>Zmiany oczekujące na potwierdzenie</Divider>
-    <div className={styles.inputWrapper}><AntInput aria-label="Szukaj wniosków" placeholder="Szukaj" value={input} onChange={event => setInput(event.target.value)} /></div>
-    <Tabs tabPosition="top" className={styles.tabs} centered={!isMobileWidth()} items={items} />
-  </main>
+  const current = items.find(item => item.key === selected)
+  return (
+    <DataSection title="Zmiany oczekujące na potwierdzenie">
+      <div className={styles.filters}>
+        <label>
+          Kategoria wniosków
+          <select value={selected} onChange={event => setSelected(event.target.value)}>
+            {items.map(item => <option key={item.key} value={item.key}>{item.label}</option>)}
+          </select>
+        </label>
+        <label>
+          Szukaj wniosków
+          <AntInput aria-label="Szukaj wniosków" placeholder="Szukaj" value={input} onChange={event => setInput(event.target.value)} />
+        </label>
+      </div>
+      {current?.children}
+    </DataSection>
+  )
 }

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
-import { Divider } from 'antd'
+import { DataSection } from '@/components/ui/DataSection'
 import { StatCard } from '@/components/ui/StatCard'
 import { convertWasteMass } from '@/utils/formatters'
 import { useQuery } from '@apollo/client'
@@ -51,7 +51,6 @@ export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
     data?.company?.occupants?.get?.filter(
       (occupant): occupant is NonNullable<typeof occupant> => occupant != null
     ) ?? []
-  const userName = user?.basicInfo?.users_name
   const companyCards = user?.cards
   const companyDumpsters = user?.dumpsters
   const companyAddresses = user?.addressInfo
@@ -86,12 +85,11 @@ export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
       sum += weight
     }
 
-    return convertWasteMass(sum, 't') // suma w tonach
+    return convertWasteMass(sum, 'kg')
   }
 
   return (
-    <div className={styles.report}>
-      <Divider>{`${userName} w liczbach`}</Divider>
+    <DataSection title="Zasoby i odczyty">
       <div className={styles.cardWrapper}>
         {user?.userType === UserType.COMPANY ? (
           <StatCard className={styles.card} title="Oddziały firmy" value={companyAddresses?.length} />
@@ -100,8 +98,8 @@ export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
         )}
         <StatCard className={styles.card} title="Posiadane karty dostępu" value={companyCards?.length} />
         <StatCard className={styles.card} title="Posiadane altany śmietnikowe" value={companyDumpsters?.length} />
-        <StatCard className={styles.card} title="Całkowita suma wyrzuconych śmieci" value={allGarbage && allGarbageEverThrownAway(allGarbage)} suffix="t" precision={2} loading={!allGarbage} />
+        <StatCard className={styles.card} title="Masa odpadów · cała historia" value={allGarbage && allGarbageEverThrownAway(allGarbage)} suffix="kg" precision={2} loading={!allGarbage} />
       </div>
-    </div>
+    </DataSection>
   )
 }

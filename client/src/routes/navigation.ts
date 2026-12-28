@@ -12,7 +12,7 @@ export const protectedRoutes = {
   applications: { roles: [USER], title: 'Przegląd wniosków' },
   statistics: { roles: [USER], title: 'Statystyki' },
   users: { roles: officials, title: 'Znajdź użytkownika', label: 'Wyszukiwarka użytkowników' },
-  'user/:id': { roles: officials, title: 'Edycja profilu' },
+  'user/:id': { roles: officials, title: 'Profil mieszkańca' },
   'create-user': { roles: officials, title: 'Tworzenie konta', label: 'Utwórz konto użytkownika' },
   officials: { roles: [SUPER_OFFICIAL], title: 'Lista urzędników' },
   dumpster: { roles: officials, title: 'Altany śmietnikowe' },
@@ -47,8 +47,17 @@ export function menuForRole(role?: number) {
     })
 }
 
-export function titleForPath(pathname: string) {
-  if (pathname === '/home') return 'Strona główna'
+const dashboardTitles: Partial<Record<UserType, string>> = {
+  [USER]: 'Pulpit mieszkańca',
+  [OFFICIAL]: 'Pulpit urzędnika',
+  [SUPER_OFFICIAL]: 'Pulpit superurzędnika',
+  [COMPANY]: 'Pulpit firmy',
+  [HOUSING_ASSOCIATION]: 'Pulpit spółdzielni',
+  [UserType.ADMIN]: 'Panel administratora',
+}
+
+export function titleForPath(pathname: string, role?: UserType) {
+  if (pathname === '/home') return (role && dashboardTitles[role]) || 'Pulpit'
   const path = pathname.replace(/^\//, '').replace(/\/$/, '')
   if (/^user\/[^/]+$/.test(path)) return protectedRoutes['user/:id'].title
   return Object.prototype.hasOwnProperty.call(protectedRoutes, path)
