@@ -12,7 +12,8 @@
     "schema:generate": "ts-node -r tsconfig-paths/register src/api/schema.ts",
     "db:generate": "prisma generate --schema prisma/postgresql/schema.prisma",
     "db:deploy": "prisma migrate deploy --schema prisma/postgresql/schema.prisma",
-    "demo:seed": "node prisma/demo-seed.cjs"
+    "demo:seed": "node prisma/demo-seed.cjs",
+    "demo:seed:portfolio": "node prisma/demo-portfolio.cjs"
   },
   "dependencies": {
     "@apollo/server": "5.5.5",

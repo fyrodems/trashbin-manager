@@ -128,3 +128,7 @@ Playwright version above; CI performs the isolated browser checks even if
 the local browser is unavailable. The server unit suite also checks
 sanitized HTTP and GraphQL telemetry. For hosted health and exact release
 identity use the [release runbook](DEPLOYMENT.md#release-runbook-stage-5).
+
+### Portfolio demo fixtures (Stage 6.5)
+
+After the baseline seed, run `DEMO_MODE=true npm run demo:seed:portfolio` in `server` against an isolated synthetic database with owner credentials. To run the enriched smoke suite, set `SMOKE_EXPECT_PORTFOLIO=1` for `scripts/smoke-db.cjs`, `scripts/smoke-demo.mjs` and `scripts/smoke-ui.cjs`. CI first runs Stage 6 integration tests on the baseline, then tests enrichment and reruns the role smoke suite on the enriched database. See [Stage 6.5](STAGE6.5.md).

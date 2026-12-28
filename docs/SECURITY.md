@@ -69,3 +69,7 @@ relationships are not historical tenant authorization; semicolon card
 links and legacy writes remain unresolved. Startup fails closed if the
 migration constraints or database timeout settings are missing. The
 read-only runtime grants and real-data gate remain mandatory.
+
+## Stage 6.5 — synthetic fixture identities
+
+The startup check accepts only the six canonical public accounts and reserved, strictly identified synthetic fixture actors. Login and access-token validation still accept only the six canonical public identities; additional actors never authenticate. The portfolio seed is explicit, guarded, transactional and additive, executed by the owner separately from the runtime reader. No write permission, query budget or real-data gate is relaxed. See [Stage 6.5](STAGE6.5.md) for seed and rollback ordering.
