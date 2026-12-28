@@ -1,4 +1,4 @@
-@import '@/styles/colors';
+@use '@/styles/colors' as colors;
 
 .container {
   display: block;
@@ -59,7 +59,7 @@
   }
 
   span {
-    color: $text-secondary-color-dark !important;
+    color: colors.$text-secondary-color-dark !important;
   }
 
   .ant-select-selection-placeholder {
@@ -77,19 +77,19 @@
 }
 
 ::-webkit-input-placeholder {
-  color: $text-secondary-color-dark !important;
+  color: colors.$text-secondary-color-dark !important;
 }
 
 ::-moz-placeholder {
-  color: $text-secondary-color-dark !important;
+  color: colors.$text-secondary-color-dark !important;
 }
 
 ::-ms-placeholder {
-  color: $text-secondary-color-dark !important;
+  color: colors.$text-secondary-color-dark !important;
 }
 
 ::placeholder {
-  color: $text-secondary-color-dark !important;
+  color: colors.$text-secondary-color-dark !important;
 }
 
 /** google input  */
@@ -109,7 +109,7 @@
   transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1),
     opacity 150ms cubic-bezier(0.4, 0, 0.2, 1);
   transform-origin: bottom left;
-  color: $text-main-color;
+  color: colors.$text-main-color;
   position: absolute;
   top: 8px;
   left: 7px;
@@ -135,7 +135,7 @@
 .gInput input:focus,
 .gInput textarea:focus {
   outline: 0;
-  border-color: $BAL-main-color;
+  border-color: colors.$BAL-main-color;
 }
 
 .gInput input:focus + label,
@@ -144,7 +144,7 @@
 .gInput textarea:not(:placeholder-shown) + label {
   transform: translateX(-3px) translateY(-20px);
   font-size: 12px;
-  color: $text-secondary-color-light;
+  color: colors.$text-secondary-color-light;
   z-index: 1;
 }
 
@@ -167,7 +167,7 @@
 .gInput:has(textarea:not(:placeholder-shown)) div + label {
   transform: translateX(-3px) translateY(-20px);
   font-size: 12px;
-  color: $text-secondary-color-light;
+  color: colors.$text-secondary-color-light;
   z-index: 1;
 }
 

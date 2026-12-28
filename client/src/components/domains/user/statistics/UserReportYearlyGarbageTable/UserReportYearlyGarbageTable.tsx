@@ -1,3 +1,4 @@
+import { formatWasteMass } from '@/utils/formatters'
 import React, { useState } from 'react'
 import { Table, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
@@ -114,7 +115,7 @@ export const UserReportYearlyGarbageTable: React.FC<MonthlyWeightsProps> = ({
         ]
 
       rowData[month as keyof ActualYearGarbagesWeight] =
-        unit === 'kg' ? (value * 0.001).toFixed(2) + ' kg' : `${value} g`
+        formatWasteMass(value, unit === 'kg' ? 'kg' : 'g')
     }
 
     return rowData

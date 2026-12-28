@@ -1,3 +1,4 @@
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
 import { App, Button, Divider, Spin, Table } from 'antd'
@@ -36,11 +37,6 @@ export const CompanySearchUserList: React.FC<FoundUsersListProps> = ({
   const [occupantAddLoading, setOccupantAddLoading] = useState<boolean>(false)
   const [addOccupant] = useMutation(officialOccupantsAddMutation)
 
-  const statusLabel: Record<string, string> = {
-    1: 'Aktywny',
-    2: 'Zablokowany',
-    3: 'Do zatwierdzenia',
-  }
 
   const rowSelection = {
     onChange(selectedRowKeys: React.Key[]) {
@@ -114,7 +110,7 @@ export const CompanySearchUserList: React.FC<FoundUsersListProps> = ({
     {
       title: 'Status',
       dataIndex: 'statusID',
-      render: (text: string) => <>{statusLabel[text] ?? 'Do zatwierdzenia'}</>,
+      render: (text: string) => <StatusBadge status={text} />,
       filters: [
         {
           text: 'Aktywny',

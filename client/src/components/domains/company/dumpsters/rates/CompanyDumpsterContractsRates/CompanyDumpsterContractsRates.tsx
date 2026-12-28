@@ -1,3 +1,4 @@
+import { formatNumber } from '@/utils/formatters'
 import { Divider, Row, Col, Card } from 'antd'
 import { CompanyDeleteRate } from '../CompanyDeleteRate/CompanyDeleteRate'
 import { CompanyEditRate } from '../CompanyEditRate/CompanyEditRate'
@@ -35,7 +36,7 @@ export const CompanyDumpsterContractsRates: React.FC<
                   <Card size="small" hoverable style={{ width: 280 }}>
                     <Card.Meta
                       title={`
-                        ${rate.rate_value.toFixed(2)} zł/kg`}
+                        ${formatNumber(rate.rate_value, 2)} zł/kg`}
                       description={getWasteTypeLabel(rate.rate_typeID)}
                     />
                     <div

@@ -1,7 +1,10 @@
 /* eslint-disable unicorn/prefer-logical-operator-over-ternary */
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ConfigProvider, App } from 'antd'
-import { MehOutlined } from '@ant-design/icons'
+import { appTheme } from '@/styles/theme'
+import { CompactEmptyState } from '@/components/ui/CompactEmptyState'
+import { ReadOnlyNotice } from '@/components/ui/ReadOnlyNotice'
+import { PageHeader } from '@/components/ui/PageHeader'
 import styles from './AppLayout.module.scss'
 import { AuthenticatedAppMenu } from '@/components/domains/common/AuthenticatedAppMenu'
 import logo from '@/assets/BAL-logo.svg'
@@ -33,31 +36,13 @@ export const AppLayout: React.FC = () => {
   const { pathname } = useLocation()
   const { user } = useAuth()
 
-  const customizeRenderEmpty = () => (
-    <div style={{ textAlign: 'center', padding: '20px' }}>
-      <MehOutlined style={{ fontSize: 20 }} />
-      <div>Brak danych</div>
-    </div>
-  )
+  const customizeRenderEmpty = () => <CompactEmptyState />
 
   return (
     <div className={styles.page}>
       <ConfigProvider
         renderEmpty={customizeRenderEmpty}
-        theme={{
-          token: {
-            fontFamily: 'Inter, sans-serif',
-            colorPrimary: '#7dad51',
-            colorError: '#c60202',
-          },
-          components: {
-            Button: {
-              borderRadius: 5,
-              padding: 30,
-              colorPrimary: '#7dad51',
-            },
-          },
-        }}
+        theme={appTheme}
       >
         <App>
           <div className={styles.headerContainer}>
@@ -75,15 +60,10 @@ export const AppLayout: React.FC = () => {
               )}
             </header>
             <SessionTimer />
-            {user?.basicInfo?.users_login.endsWith("@demo.invalid") && <div style={{ textAlign: "center", padding: 8, background: "#eef6e7" }}>Demo · fikcyjne dane · tylko odczyt</div>}
+            {user?.basicInfo?.users_login.endsWith("@demo.invalid") && <ReadOnlyNotice />}
             {user?.basicInfo?.users_statusID === 3 ? null : (
               <>
-                <div className={styles.navigationDetails}>
-                  <div>
-                    {titleForPath(pathname)}
-                  </div>
-                  {user?.basicInfo?.users_name}
-                </div>
+                <PageHeader className={styles.navigationDetails} title={titleForPath(pathname)}>{user?.basicInfo?.users_name}</PageHeader>
               </>
             )}
           </div>

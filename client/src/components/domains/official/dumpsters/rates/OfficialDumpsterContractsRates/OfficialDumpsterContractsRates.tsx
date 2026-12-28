@@ -1,3 +1,4 @@
+import { formatNumber } from '@/utils/formatters'
 import { Divider, Row, Col, Card } from 'antd'
 import { OfficialDeleteRate } from '../OfficialDeleteRate/OfficialDeleteRate'
 import { OfficialEditRate } from '../OfficialEditRate/OfficialEditRate'
@@ -40,7 +41,7 @@ export const OfficialDumpsterContractsRates: React.FC<
                   >
                     <Card.Meta
                       title={`
-                        ${rate.rate_value.toFixed(2)} zł/kg`}
+                        ${formatNumber(rate.rate_value, 2)} zł/kg`}
                       description={getWasteTypeLabel(rate.rate_typeID)}
                     />
                     <div

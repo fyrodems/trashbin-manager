@@ -1,32 +1,32 @@
-@import './breakpoints';
+@use './breakpoints' as breakpoints;
 
 // breakpoints
 @mixin phone-landscape {
-  @media only screen and (min-width: $breakpoint-s) {
+  @media only screen and (min-width: breakpoints.$breakpoint-s) {
     @content;
   }
 }
 
 @mixin tablet {
-  @media only screen and (min-width: $breakpoint-m) {
+  @media only screen and (min-width: breakpoints.$breakpoint-m) {
     @content;
   }
 }
 
 @mixin laptop {
-  @media only screen and (min-width: $breakpoint-l) {
+  @media only screen and (min-width: breakpoints.$breakpoint-l) {
     @content;
   }
 }
 
 @mixin desktop {
-  @media only screen and (min-width: $breakpoint-xl) {
+  @media only screen and (min-width: breakpoints.$breakpoint-xl) {
     @content;
   }
 }
 
 @mixin desktop-large {
-  @media only screen and (min-width: $breakpoint-xxl) {
+  @media only screen and (min-width: breakpoints.$breakpoint-xxl) {
     @content;
   }
 }

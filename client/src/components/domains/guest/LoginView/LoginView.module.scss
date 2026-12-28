@@ -1,23 +1,23 @@
-@import '@/styles/colors';
-@import '@/styles/mixins';
+@use '@/styles/colors' as colors;
+@use '@/styles/mixins' as mixins;
 
 .loginWrapper {
   height: calc(100vh - 50px);
-  @include flex-center;
+  @include mixins.flex-center;
 
   *:not(button) {
     font-size: 14px;
   }
 
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     height: fit-content;
   }
 
-  @include tablet {
+  @include mixins.tablet {
     height: calc(100vh - 50px);
   }
 
-  @include laptop {
+  @include mixins.laptop {
     *:not(button):not(.registerContainer *):not(svg) {
       font-size: 16px;
     }
@@ -27,25 +27,25 @@
 .formWrapper {
   width: 280px;
   padding: 2rem;
-  @include flex-center-column;
-  background: $white;
+  @include mixins.flex-center-column;
+  background: colors.$white;
   text-align: center;
   border-radius: 4px;
-  box-shadow: 0px 4px 11px 0px $BAL-main-color;
+  box-shadow: 0px 4px 11px 0px colors.$BAL-main-color;
 
   h2 {
-    color: $text-secondary-color-dark;
+    color: colors.$text-secondary-color-dark;
     font-weight: 400;
   }
 
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     width: 400px;
     margin: 40px;
   }
 }
 
 .form {
-  @include flex-center-column;
+  @include mixins.flex-center-column;
   width: 100%;
   margin-bottom: 2rem;
 }
@@ -56,20 +56,20 @@
 }
 
 .loginButton {
-  color: $white;
+  color: colors.$white;
   font-weight: 700;
   border-radius: 60px;
   outline: none;
   border: none;
-  background: $BAL-main-color !important;
+  background: colors.$BAL-main-color !important;
   cursor: pointer;
   padding: 20px 35px;
   border-radius: 5px;
-  @include flex-center;
+  @include mixins.flex-center;
 
   &:focus,
   &:hover {
-    background: $BAL-main-color !important;
+    background: colors.$BAL-main-color !important;
   }
 
   &:has(> span) {
@@ -82,8 +82,8 @@
 }
 
 .registerContainer {
-  @include flex-column;
-  color: $BAL-main-color;
+  @include mixins.flex-column;
+  color: colors.$BAL-main-color;
 }
 
 .input {
@@ -95,11 +95,11 @@
 .firstInput {
   // margin-bottom: 20px;
   &::after {
-    @include pseudo;
-    @include limit-and-center(60%);
+    @include mixins.pseudo;
+    @include mixins.limit-and-center(60%);
     position: static;
     height: 1px;
-    background-color: $BAL-main-color;
+    background-color: colors.$BAL-main-color;
     margin-top: 12px;
     margin-bottom: -8px;
   }

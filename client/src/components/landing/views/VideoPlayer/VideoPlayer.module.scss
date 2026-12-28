@@ -1,8 +1,8 @@
-@import '@/styles/mixins';
-@import '@/styles/colors';
+@use '@/styles/colors' as colors;
+@use '@/styles/mixins' as mixins;
 
 .videoPlayer {
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     width: 50%;
 
     &:last-child {
@@ -13,7 +13,7 @@
       }
     }
 
-    @include laptop {
+    @include mixins.laptop {
       width: 33.3%;
 
       &:last-child {
@@ -33,16 +33,16 @@
   }
 
   h3 {
-    background: $BAL-secondary-color;
-    color: $text-main-color;
+    background: colors.$BAL-secondary-color;
+    color: colors.$text-main-color;
     text-align: center;
     font-weight: 500;
     padding: 10px;
   }
 
   img {
-    @include flex-center;
-    @include limit-and-center(60%);
+    @include mixins.flex-center;
+    @include mixins.limit-and-center(60%);
     margin: 40px auto;
   }
 }

@@ -1,14 +1,15 @@
-@import '@/styles/mixins';
-@import '@/styles/colors';
-.form {
-  @include limit-and-center(70%);
+@use '@/styles/colors' as colors;
+@use '@/styles/mixins' as mixins;
 
-  @include tablet {
+.form {
+  @include mixins.limit-and-center(70%);
+
+  @include mixins.tablet {
     max-width: 600px;
   }
 
   > div {
-    @include flex-center-column;
+    @include mixins.flex-center-column;
   }
 
   .heading {
@@ -17,9 +18,9 @@
     margin-top: 40px;
 
     &::before {
-      @include pseudo;
+      @include mixins.pseudo;
       position: static;
-      background-color: $BAL-main-color;
+      background-color: colors.$BAL-main-color;
       height: 1px;
       width: 100%;
       margin-bottom: 30px;
@@ -28,17 +29,17 @@
 }
 
 .registerButton {
-  color: $white;
+  color: colors.$white;
   font-weight: 700;
   cursor: pointer;
   padding: 20px 35px;
-  @include flex-center;
+  @include mixins.flex-center;
   margin: 20px auto;
 }
 
 .loginContainer {
-  @include flex-column;
-  color: $BAL-main-color;
+  @include mixins.flex-column;
+  color: colors.$BAL-main-color;
   margin: 40px auto;
   text-align: center;
 }
@@ -47,7 +48,7 @@
 
 .inputWrapper {
   width: 100%;
-  @include flex-column;
+  @include mixins.flex-column;
 
   div {
     border-radius: 5px;
@@ -56,13 +57,13 @@
   input {
     width: 100%;
   }
-  @include phone-landscape {
-    @include flex-center-vert;
+  @include mixins.phone-landscape {
+    @include mixins.flex-center-vert;
     justify-content: space-between;
     gap: 20px;
   }
 
-  @include tablet {
+  @include mixins.tablet {
     flex-direction: row;
   }
 }

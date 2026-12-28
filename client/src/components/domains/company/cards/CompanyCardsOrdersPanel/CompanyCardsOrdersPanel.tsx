@@ -1,8 +1,8 @@
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useQuery } from '@apollo/client'
 import { useEffect, useState } from 'react'
 import Table, { type ColumnsType } from 'antd/es/table'
 import { Divider, Result } from 'antd'
-import classNames from 'classnames'
 import { InfoCircleTwoTone } from '@ant-design/icons'
 import { CompanyCardsOrdersAdd } from '../CompanyCardsOrdersAdd/CompanyCardsOrdersAdd'
 import { type CompanyCardsType, type DataType } from '../interfaces'
@@ -10,7 +10,7 @@ import styles from './CompanyCardsOrdersPanel.module.scss'
 import { graphql } from '@/gql'
 import {
   generateDateLabel,
-  statusLabel,
+
   reverseArray,
 } from '@/utils/applicationUtils'
 
@@ -66,9 +66,7 @@ export const CompanyCardsOrdersPanel: React.FC = () => {
       title: 'Status',
       dataIndex: 'status',
       render: (text: string) => (
-        <span className={classNames(styles[`statusLabel-${text}`])}>
-          {statusLabel[text] ?? 'Historyczny'}
-        </span>
+        <StatusBadge status={text} />
       ),
     },
   ]

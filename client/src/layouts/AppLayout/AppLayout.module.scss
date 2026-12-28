@@ -1,9 +1,9 @@
-@import '@/styles/colors.scss';
-@import '@/styles/mixins.scss';
+@use '@/styles/colors' as colors;
+@use '@/styles/mixins' as mixins;
 
 .page {
   min-height: 100vh;
-  background-color: $bg-main-color;
+  background-color: colors.$bg-main-color;
   position: relative;
 
   @media screen and (max-width: 992px) {
@@ -32,11 +32,11 @@
 }
 
 .headerContainer {
-  background-color: $bg-header-color;
+  background-color: colors.$bg-header-color;
   position: sticky;
   top: 0;
   z-index: 99;
-  @include tablet {
+  @include mixins.tablet {
     img {
       height: 31px;
     }
@@ -49,11 +49,11 @@
     font-size: 14px;
   }
   .header {
-    @include flex-custom(row, space-between, center);
-    // @include limit-and-center(1024px);
+    @include mixins.flex-custom(row, space-between, center);
+    // @include mixins.limit-and-center(1024px);
     padding: 12px 30px;
     min-height: 40px;
-    border-bottom: 5px solid $BAL-main-color;
+    border-bottom: 5px solid colors.$BAL-main-color;
   }
 
   .logo {
@@ -63,8 +63,8 @@
 
   .navigationDetails {
     text-align: center;
-    @include limit-and-center(fit-content);
-    color: $text-secondary-color-light;
+    @include mixins.limit-and-center(fit-content);
+    color: colors.$text-secondary-color-light;
     font-size: 13px;
     position: absolute;
     top: 0;
@@ -76,7 +76,7 @@
       font-size: 16px;
     }
 
-    @include laptop {
+    @include mixins.laptop {
       position: static;
       transform: unset;
       padding: 25px 0 30px;
@@ -92,7 +92,7 @@
 }
 
 .main {
-  @include limit-and-center(1024px);
+  @include mixins.limit-and-center(1024px);
   padding: 12px;
   padding: 15px 30px;
 
@@ -113,18 +113,18 @@
 
 .hoverText {
   position: absolute;
-  color: $BAL-main-color;
+  color: colors.$BAL-main-color;
   width: 0%;
   inset: 0;
-  border-right: 4px solid $BAL-main-color;
+  border-right: 4px solid colors.$BAL-main-color;
   overflow: hidden;
   transition: 0.5s width;
   padding: 0;
 }
 
 .menuElement:hover {
-  color: $BAL-main-color;
+  color: colors.$BAL-main-color;
   width: 100%;
-  filter: drop-shadow(0 0 25px $BAL-main-color);
+  filter: drop-shadow(0 0 25px colors.$BAL-main-color);
   white-space: nowrap;
 }

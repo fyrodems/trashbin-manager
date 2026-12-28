@@ -1,11 +1,11 @@
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useState } from 'react'
 import { Collapse } from 'antd'
-import classNames from 'classnames'
 import styles from '../applicationList.module.scss'
 import { UserCancelApplicationForm } from '../UserCancelApplicationForm/UserCancelApplicationForm'
 import {
   generateDateLabel,
-  statusLabel,
+
   generateTypeLabel,
   isChecked,
   reverseArray,
@@ -88,18 +88,7 @@ export const UserDumpsterApplictionList: React.FC<
           }
           extra={
             <div className={styles.extra}>
-              <span
-                className={classNames(
-                  styles.statusLabel,
-                  styles[
-                    statusLabel[application.dumpstersApplications_statusID] ??
-                      'Historyczny'
-                  ]
-                )}
-              >
-                {statusLabel[application.dumpstersApplications_statusID] ??
-                  'Historyczny'}
-              </span>
+              <StatusBadge status={application.dumpstersApplications_statusID} />
               <div>
                 <span>Data złożenia: </span>
                 <span>

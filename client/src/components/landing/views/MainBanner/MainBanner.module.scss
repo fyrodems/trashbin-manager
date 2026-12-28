@@ -1,6 +1,6 @@
-@import '@/styles/mixins';
-@import '@/styles/colors';
-@import '@/styles/decorationEffects';
+@use '@/styles/colors' as colors;
+@use '@/styles/decorationEffects' as decorationEffects;
+@use '@/styles/mixins' as mixins;
 
 .mainBanner {
   background: url(../../../../assets/landing/mainBannerImg.png);
@@ -11,7 +11,7 @@
   background-position: center;
   background-size: cover;
   background-position: left;
-  // @include laptop {
+  // @include mixins.laptop {
   height: 96vh;
   // }
 }
@@ -19,28 +19,28 @@
 .warpper {
   height: 100%;
   margin: auto;
-  @include flex-center-horiz;
+  @include mixins.flex-center-horiz;
   flex-direction: column;
 
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     justify-content: flex-start;
     padding-top: 80px;
   }
 
-  @include desktop-large {
+  @include mixins.desktop-large {
     padding: 130px 100px;
   }
 }
 
 .title {
-  color: $white;
-  text-shadow: $main-shadow;
+  color: colors.$white;
+  text-shadow: decorationEffects.$main-shadow;
   font-weight: 700;
   max-width: 390px;
   padding: 20px;
   margin: 0;
   span span {
-    // color: $BAL-main-color;
+    // color: colors.$BAL-main-color;
   }
 
   @media screen and (max-width: 576px) {
@@ -56,15 +56,15 @@
     }
   }
 
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     max-width: 500px;
     padding-top: 0px;
   }
 
-  @include tablet {
+  @include mixins.tablet {
     max-width: 600px;
   }
-  @include tablet {
+  @include mixins.tablet {
     max-width: 710px;
   }
 }
@@ -78,7 +78,7 @@
 }
 
 .button {
-  background: $BAL-main-color;
+  background: colors.$BAL-main-color;
   margin: 20px 20px 40px;
   padding: 12px 32px;
 
@@ -88,7 +88,7 @@
     // font-size: 13px;
   }
 
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     padding: 15px 30px;
   }
 }

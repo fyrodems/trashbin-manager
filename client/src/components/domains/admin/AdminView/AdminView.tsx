@@ -1,4 +1,4 @@
-import { Divider } from 'antd'
+import { DataSection } from '@/components/ui/DataSection'
 import { AdminOfficialsList } from '../officials/AdminOfficialsList/AdminOfficialsList'
 import { AdminDumpstersList } from '../dumpsters/AdminDumpstersList/AdminDumpstersList'
 import { AdminCardsOrders } from '../AdminCardsOrders/AdminCardsOrders'
@@ -7,18 +7,15 @@ import styles from './AdminView.module.scss'
 export const AdminView: React.FC = () => {
   return (
     <main className={styles.adminView}>
-      <div>
-        <Divider>Wszyscy super urzędnicy</Divider>
+      <DataSection title="Wszyscy super urzędnicy">
         <AdminOfficialsList />
-      </div>
-      <div>
-        <Divider>Wnioski o pakiety kart</Divider>
+      </DataSection>
+      <DataSection title="Wnioski o pakiety kart">
         <AdminCardsOrders />
-      </div>
-      <div>
-        <Divider>Wszystkie śmietniki</Divider>
+      </DataSection>
+      <DataSection title="Wszystkie śmietniki">
         <AdminDumpstersList />
-      </div>
+      </DataSection>
     </main>
   )
 }

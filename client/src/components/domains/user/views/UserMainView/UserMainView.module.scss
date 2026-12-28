@@ -1,6 +1,7 @@
-@import '@/styles/mixins';
+@use '@/styles/mixins' as mixins;
+
 .chartWrapper {
-  @include laptop {
+  @include mixins.laptop {
     display: flex;
     flex-direction: row-reverse;
     justify-content: space-between;

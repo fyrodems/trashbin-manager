@@ -1,10 +1,10 @@
+import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useState } from 'react'
 import { Collapse } from 'antd'
-import classNames from 'classnames'
 import styles from '../OfficialArchivedApplications.module.scss'
 import {
   generateDateLabel,
-  statusLabel,
+
   generateTypeLabel,
   isChecked,
   reverseArray,
@@ -66,20 +66,9 @@ export const OfficialDumpstersApplicationsArchives: React.FC<
                 }
                 extra={
                   <div className={styles.extra}>
-                    <span
-                      className={classNames(
-                        styles.statusLabel,
-                        styles[
-                          statusLabel[
+                    <StatusBadge status={
                             application.dumpstersApplications_statusID
-                          ] ?? 'Historyczny'
-                        ]
-                      )}
-                    >
-                      {statusLabel[
-                        application.dumpstersApplications_statusID
-                      ] ?? 'Historyczny'}
-                    </span>
+                          } />
                     <div>
                       <span>Data złożenia: </span>
                       <span>

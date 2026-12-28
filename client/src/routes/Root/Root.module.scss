@@ -1,36 +1,36 @@
-@import '@/styles/mixins';
-@import '@/styles/colors';
+@use '@/styles/colors' as colors;
+@use '@/styles/mixins' as mixins;
 
 .videoWrapper {
-  @include flex-column;
+  @include mixins.flex-column;
 
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     flex-direction: row;
     flex-wrap: wrap;
   }
 }
 
 .smallBenefitSegment {
-  @include grid(1fr 1fr, auto);
-  @include limit-and-center(80%);
+  @include mixins.grid(1fr 1fr, auto);
+  @include mixins.limit-and-center(80%);
   gap: 60px;
   margin: 50px auto;
   position: relative;
 
   &::after {
-    @include pseudo;
+    @include mixins.pseudo;
     width: 100%;
-    background: $BAL-main-color;
+    background: colors.$BAL-main-color;
     height: 2px;
     bottom: -35px;
   }
 
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     max-width: 60%;
   }
 
-  @include tablet {
-    @include flex-center-horiz;
+  @include mixins.tablet {
+    @include mixins.flex-center-horiz;
     margin-top: 90px;
     max-width: 80%;
   }

@@ -1,7 +1,6 @@
 import { QueryState } from '@/components/domains/common/QueryState'
 import { useQuery } from '@apollo/client'
 import { UserPanelCards } from '../../cards/UserPanelCards/UserPanelCards'
-import styles from './UserCardsView.module.scss'
 import { graphql } from '@/gql'
 
 const userDataQuery = graphql(`
@@ -37,5 +36,5 @@ export const UserCardsView: React.FC = () => {
   if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
   const userData = data?.user?.info?.get
   if (!userData) return <QueryState />
-  return <div className={styles.section}><UserPanelCards userData={userData} refetch={refetch} /></div>
+  return <div><UserPanelCards userData={userData} refetch={refetch} /></div>
 }

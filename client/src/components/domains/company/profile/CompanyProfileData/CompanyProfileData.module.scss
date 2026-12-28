@@ -1,4 +1,4 @@
-@import '../../../../../styles/mixins.scss';
+@use '@/styles/mixins' as mixins;
 
 .dataLabel {
   font-weight: 600;
@@ -30,7 +30,7 @@
     border-spacing: 1rem 0;
   }
 
-  @include tablet() {
+  @include mixins.tablet() {
     flex-direction: row;
     align-items: end;
   }

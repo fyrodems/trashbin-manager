@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/formatters'
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 import { Collapse } from 'antd'
 import { useState } from 'react'
@@ -154,9 +155,7 @@ export const UserContracts: React.FC<UserContractsProps> = ({
                     </span>
                     <span>
                       Ważna do:{' '}
-                      {contract.dumpsterContract_dateTo?.slice(0, 10) ??
-                        contract.usersContract_dateTo?.slice(0, 10) ??
-                        'Brak danych'}
+                      {formatDate(contract.dumpsterContract_dateTo ?? contract.usersContract_dateTo)}
                     </span>
                   </div>
                 }

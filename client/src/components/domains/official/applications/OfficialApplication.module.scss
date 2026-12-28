@@ -1,5 +1,5 @@
-@import '@/styles/colors';
-@import '@/styles/mixins';
+@use '@/styles/colors' as colors;
+@use '@/styles/mixins' as mixins;
 
 .filterSelect {
   display: flex;
@@ -17,7 +17,7 @@
 }
 
 .cardPanel {
-  background-color: $white !important;
+  background-color: colors.$white !important;
   margin: 10px 0;
   border-radius: 8px !important;
   border-radius: 4px;
@@ -25,14 +25,14 @@
   box-shadow: 0px 2px 4px 0px rgba(0, 0, 0, 0.1);
 
   .cardHeader {
-    @include flex-custom(row, space-between, flex-start);
+    @include mixins.flex-custom(row, space-between, flex-start);
 
     gap: 10px;
     .baseCardInfo {
-      @include flex-column;
+      @include mixins.flex-column;
     }
     .dateAdded {
-      @include flex-column;
+      @include mixins.flex-column;
       color: #616161;
       font-size: 11px;
       font-weight: 300;
@@ -54,7 +54,7 @@
 
 .applicationActions {
   width: 100%;
-  @include flex-custom(row-reverse, flex-start, center);
+  @include mixins.flex-custom(row-reverse, flex-start, center);
   gap: 10px;
   margin: 20px 0;
   padding-top: 15px;
@@ -84,7 +84,7 @@
   margin: 20px 0;
   padding: 30px;
   text-align: center;
-  background-color: $white;
+  background-color: colors.$white;
   border-radius: 8px;
   background: #fff;
   box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.1);

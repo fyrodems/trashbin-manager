@@ -1,6 +1,8 @@
+@use '@/styles/mixins' as mixins;
+@use '@/styles/tokens' as tokens;
+
 @import 'normalize.css';
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
-@import './styles/mixins';
 
 *,
 *::before,
@@ -31,12 +33,12 @@ body {
   padding: 0;
   max-width: 100vw;
   cursor: default;
-  font-family: 'Inter', sans-serif;
+  font-family: tokens.$type-family;
   font-size: 11px;
 
   h1,
   h2 {
-    font-size: 20px;
+    font-size: tokens.$type-heading;
   }
 
   h3 {
@@ -44,13 +46,13 @@ body {
   }
 
   label {
-    font-size: 14px;
+    font-size: tokens.$type-body;
   }
   button {
     font-size: 15px;
   }
 
-  @include phone-landscape {
+  @include mixins.phone-landscape {
     font-size: 13px;
 
     h1,
@@ -67,7 +69,7 @@ body {
     }
   }
 
-  @include tablet {
+  @include mixins.tablet {
     font-size: 16px;
 
     h1 {
@@ -87,7 +89,7 @@ body {
     }
   }
 
-  @include laptop {
+  @include mixins.laptop {
     h1 {
       font-size: 50px;
     }
@@ -96,13 +98,13 @@ body {
     }
   }
 
-  @include desktop {
+  @include mixins.desktop {
     h2 {
       font-size: 50px;
     }
   }
 
-  @include desktop-large {
+  @include mixins.desktop-large {
     font-size: 20px;
 
     h3 {
@@ -169,4 +171,9 @@ li {
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   -webkit-appearance: none;
+}
+
+:focus-visible {
+  outline: tokens.$border-focus-width solid tokens.$color-focus;
+  outline-offset: 2px;
 }

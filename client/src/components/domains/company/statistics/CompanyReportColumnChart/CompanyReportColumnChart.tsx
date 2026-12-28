@@ -1,3 +1,4 @@
+import { convertWasteMass } from '@/utils/formatters'
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
 import 'chart.js/auto'
@@ -29,10 +30,7 @@ export const CompanyReportColumnChart: React.FC<CompanyGarbageProps> = ({
       }
     }
 
-    const convertGarbage = (value: number): number => {
-      const conversionFactor = 1 / 1000
-      return Number((value * conversionFactor).toFixed(2))
-    }
+    const convertGarbage = (value: number) => convertWasteMass(value, unit)
 
     return {
       metaleITworzywa: convertGarbage(metaleITworzywa),

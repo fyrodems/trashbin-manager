@@ -1,3 +1,4 @@
+import { formatDate } from '@/utils/formatters'
 import { App, Collapse, Result } from 'antd'
 import { useMutation } from '@apollo/client'
 import { InfoCircleTwoTone } from '@ant-design/icons'
@@ -60,15 +61,6 @@ export const CompanyDumpsterContractsCollapse: React.FC<
       : message.success('Zarchiwizowano kontrakt'))
   }
 
-  function formatDate(inputDate: string): string {
-    const date = new Date(inputDate)
-
-    const day = String(date.getDate()).padStart(2, '0')
-    const month = String(date.getMonth() + 1).padStart(2, '0')
-    const year = date.getFullYear()
-
-    return `${day}.${month}.${year}`
-  }
 
   const ContractActions: React.FC<ContractActionsProps> = ({ contract }) => (
     <div
