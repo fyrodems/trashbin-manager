@@ -17,10 +17,14 @@ async function main() {
     })
     // Failed and malformed discovery may never expose the login/registration form.
     for (const [status, json] of [[503, { enabled: false }], [200, {}]]) {
-      await page.route('**/api/demo', route => route.fulfill({ status, json }), { times: 1 })
+      let discoveryAttempts = 0
+      await page.route('**/api/demo', route => { discoveryAttempts++; return route.fulfill({ status, json }) })
       await page.goto(base + '/login')
       await wait(page, 'Nie udało się pobrać konfiguracji demo.')
+      await page.waitForLoadState('networkidle')
+      assert.equal(discoveryAttempts, 1, 'Failed discovery stays failed until explicit retry')
       assert.equal(await page.getByRole('button', { name: 'Zaloguj', exact: true }).count(), 0)
+      await page.unroute('**/api/demo')
       await page.getByRole('button', { name: 'Ponów' }).click()
       await wait(page, 'Wypróbuj Trashbin Manager')
     }

@@ -299,17 +299,17 @@ Vite manifest static dependency closure (unique emitted JS files, raw and Node z
 
 | Artifact | C base raw bytes | D final raw bytes |
 | --- | ---: | ---: |
-| Initial JS closure | 774,203 | 527,490 |
-| Largest initial chunk | 774,203 | 384,568 |
-| Total JS | 2,004,474 | 1,978,739 |
-| Landing closure | 776,325 | 532,350 |
-| Login closure | 986,382 | 981,333 |
-| Resident dashboard closure | 1,216,547 | 1,189,113 |
-| Official/superofficial dashboard closure | 1,109,203 | 1,111,041 |
-| Company/association dashboard closure | 1,360,891 | 1,333,558 |
-| Admin dashboard closure | 1,360,374 | 1,363,021 |
+| Initial JS closure | 774,203 | 527,508 |
+| Largest initial chunk | 774,203 | 384,586 |
+| Total JS | 2,004,474 | 1,978,757 |
+| Landing closure | 776,325 | 532,368 |
+| Login closure | 986,382 | 981,351 |
+| Resident dashboard closure | 1,216,547 | 1,189,131 |
+| Official/superofficial dashboard closure | 1,109,203 | 1,111,059 |
+| Company/association dashboard closure | 1,360,891 | 1,333,576 |
+| Admin dashboard closure | 1,360,374 | 1,363,039 |
 
-Initial gzip 217,640 → 137,337 bytes (−36.9%); initial raw −31.9%. Chunk count 80 → 93; slight growth in some authenticated full closures is the cost of accessible table/control changes, not claimed as a route speedup. Enforced entry budgets ≤700 kB raw, ≤500 kB largest, ≤175 kB gzip and separate measured representative route ceilings (landing 600 kB; other routes 1.1–1.5 MB). `node scripts/check-client-bundle.cjs` walks all static imports rather than only HTML references. The 32 kB WebP resident screenshot introduced in C remains appropriately sized with explicit dimensions. Heavy legacy landing assets are not emitted/referenced by active landing; do not delete reachable legacy-source assets only to change repository size. Inter is self-hosted as pinned OFL variable font (no third-party font request), swap display, browser chooses Latin and Latin-ext subsets. Combined observed font transfer ~131 kB on first navigation; baseline cross-origin font transfer could not be measured fairly, so do not claim a net reduction in font bytes. Repeat navigation transfers only revalidation headers. No unnecessary dependency or infrastructure migration.
+Initial gzip 217,640 → 137,343 bytes (−36.9%); initial raw −31.9%. Chunk count 80 → 93; slight growth in some authenticated full closures is the cost of accessible table/control changes, not claimed as a route speedup. Enforced entry budgets ≤700 kB raw, ≤500 kB largest, ≤175 kB gzip and separate measured representative route ceilings (landing 600 kB; other routes 1.1–1.5 MB). `node scripts/check-client-bundle.cjs` walks all static imports rather than only HTML references. The 32 kB WebP resident screenshot introduced in C remains appropriately sized with explicit dimensions. Heavy legacy landing assets are not emitted/referenced by active landing; do not delete reachable legacy-source assets only to change repository size. Inter is self-hosted as pinned OFL variable font (no third-party font request), swap display, browser chooses Latin and Latin-ext subsets. Combined observed font transfer ~131 kB on first navigation; baseline cross-origin font transfer could not be measured fairly, so do not claim a net reduction in font bytes. Repeat navigation transfers only revalidation headers. No unnecessary dependency or infrastructure migration.
 
 ### Controlled browser comparison
 
@@ -318,3 +318,5 @@ Initial gzip 217,640 → 137,337 bytes (−36.9%); initial raw −31.9%. Chunk c
 Lighthouse 13.9.1/Chromium 158, default simulated mobile and desktop preset, loopback `/login`, one navigation each, first D revision before direct-login parallel preload. Desktop performance 96 → 95, accessibility 100 → 100, FCP 0.44 → 0.21 s, LCP 1.34 → 1.49 s, CLS 0 → 0.006, TBT 0 → 0 ms. Mobile performance 64 → 66, accessibility 100 → 100, FCP 5.08 → 4.14 s, LCP 6.98 → 7.96 s, CLS 0.006 → 0.006, TBT 20 → 7 ms. Mobile LCP/performance targets remain unmet in this throttled sample; no universal speedup claim. Repeated hosted/physical-device measurements and authenticated Lighthouse are explicitly deferred to E. Do not equate local artifact improvements with mobile/field SLA.
 
 Reproduce: `npm run build --prefix client`, `node scripts/check-client-bundle.cjs`, optionally `BUNDLE_REPORT_ONLY=1 node scripts/check-client-bundle.cjs /path/to/old/dist` (build with `--manifest`). Run `SMOKE_URL=... NODE_PATH=... node scripts/test-stage7d-ui.cjs` and `node scripts/profile-stage7d.cjs` against disposable identical synthetic demo fixtures. Full PR/main CI, exact-SHA deploy verification and residual risk documentation remain required. Stage 7 remains open for E; no production readiness/certification claim.
+
+PR CI identified a race when the parallel demo-discovery request failed between the component render and effect execution. The effect now checks the current discovery snapshot before attempting a request, so failure remains fail-closed until an explicit retry. The A regression intercepts all failed discovery responses and requires exactly one request before retry; no write guard or server policy changes. The final direct-login prefetch revision (before this small race guard) measured desktop 95 / accessibility 100 / LCP 1.53 s / FCP 0.205 s / CLS 0 / TBT 0 ms; mobile 65 / accessibility 100 / LCP 7.86 s / FCP 4.26 s / CLS 0 / TBT 82 ms. Mobile target still unmet; no performance claim based on this timing variation.
