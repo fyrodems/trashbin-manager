@@ -3,11 +3,12 @@ import { DataSection } from '@/components/ui/DataSection'
 import { StatCard } from '@/components/ui/StatCard'
 import { convertWasteMass } from '@/utils/formatters'
 import { useQuery } from '@apollo/client'
-import { type CompanyGarbageProps, type CompanyData } from '../interfaces'
+import { type CompanyData } from '../interfaces'
 import styles from './CompanyReportSmall.module.scss'
 import { graphql } from '@/gql'
 import { useAuth } from '@/auth/authProvider'
 import { UserType } from '@/types/UserType'
+import { sumWaste } from '@/utils/collection'
 
 const findOccupantsQuery = graphql(`
   query CompanyOccupantsGets {
@@ -39,9 +40,7 @@ const findOccupantsQuery = graphql(`
   }
 `)
 
-export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
-  allGarbage,
-}) => {
+export function CompanyReportSmall({ allGarbage, garbageLoading }: { allGarbage?: CompanyData; garbageLoading: boolean }) {
   const { user } = useAuth()
   const { data, loading, error } = useQuery(findOccupantsQuery, {
     fetchPolicy: 'no-cache',
@@ -55,38 +54,7 @@ export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
   const companyDumpsters = user?.dumpsters
   const companyAddresses = user?.addressInfo
 
-  const allGarbageEverThrownAway = (dumpsterData: CompanyData) => {
-    let szklo = 0
-    let bio = 0
-    let mieszane = 0
-    let papier = 0
-    let plastik = 0
-    let sum = 0
-
-    for (const dumpster of dumpsterData) {
-      if (dumpster.garbage && typeof dumpster.garbage === 'object') {
-        szklo += dumpster.garbage.glass || 0
-        bio += dumpster.garbage.bio || 0
-        mieszane += dumpster.garbage.mixed || 0
-        papier += dumpster.garbage.paper || 0
-        plastik += dumpster.garbage.plastic || 0
-      }
-    }
-
-    const allGarbageTypes = {
-      glass: szklo,
-      bio: bio,
-      mixed: mieszane,
-      paper: papier,
-      plastic: plastik,
-    }
-
-    for (const weight of Object.values(allGarbageTypes)) {
-      sum += weight
-    }
-
-    return convertWasteMass(sum, 'kg')
-  }
+  const mass = allGarbage && convertWasteMass(Object.values(sumWaste(allGarbage)).reduce((sum, value) => sum + value, 0), 'kg')
 
   return (
     <DataSection title="Zasoby i odczyty">
@@ -98,7 +66,7 @@ export const CompanyReportSmall: React.FC<CompanyGarbageProps> = ({
         )}
         <StatCard className={styles.card} title="Posiadane karty dostępu" value={companyCards?.length} />
         <StatCard className={styles.card} title="Posiadane altany śmietnikowe" value={companyDumpsters?.length} />
-        <StatCard className={styles.card} title="Masa odpadów · cała historia" value={allGarbage && allGarbageEverThrownAway(allGarbage)} suffix="kg" precision={2} loading={!allGarbage} />
+        <StatCard className={styles.card} title="Masa odpadów · cała historia" value={mass ?? 'Brak danych'} suffix={mass === undefined ? undefined : 'kg'} precision={2} loading={garbageLoading} />
       </div>
     </DataSection>
   )

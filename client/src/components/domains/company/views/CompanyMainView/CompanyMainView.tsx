@@ -54,7 +54,7 @@ export const CompanyView: React.FC = () => {
   const chartData = period ? (!selected.loading && !selected.error ? selected.data?.company?.garbage?.get : undefined) : allGarbage
   return (
     <>
-      {allGarbage && <CompanyReportSmall allGarbage={allGarbage} />}
+      <CompanyReportSmall allGarbage={allGarbage ?? undefined} garbageLoading={loading} />
       <DataSection title="Statystyki odpadów">
         {allGarbage && (
           <Space wrap style={{ marginBottom: 16 }}>

@@ -132,3 +132,11 @@ identity use the [release runbook](DEPLOYMENT.md#release-runbook-stage-5).
 ### Portfolio demo fixtures (Stage 6.5)
 
 After the baseline seed, run `DEMO_MODE=true npm run demo:seed:portfolio` in `server` against an isolated synthetic database with owner credentials. To run the enriched smoke suite, set `SMOKE_EXPECT_PORTFOLIO=1` for `scripts/smoke-db.cjs`, `scripts/smoke-demo.mjs` and `scripts/smoke-ui.cjs`. CI first runs Stage 6 integration tests on the baseline, then tests enrichment and reruns the role smoke suite on the enriched database. See [Stage 6.5](STAGE6.5.md).
+
+## Stage 7 final frontend verification
+
+Run `node --experimental-strip-types --test scripts/test-stage7b-design.cjs scripts/test-stage7e-unit.cjs` for shared tokens, formatters, status presentation, filtered pagination and raw fraction aggregation. Existing unit and integration suites remain mandatory. Use the same pinned Playwright as above plus `@axe-core/playwright@4.10.2` for `node scripts/test-stage7d-ui.cjs`.
+
+`node scripts/test-stage7e-ui.cjs` covers all six roles, selected read workflows, desktop and mobile routes, history, filter controls, disabled writes and controlled read-failure recovery. It executes against the baseline before enrichment and again on the enriched profile in CI, with reader credentials. The public-host mode skips artificial request failures. Install dependencies in the isolated tools directory, not the application runtime. `SCREENSHOT_DIR=docs/screenshots` captures real JPEGs (1280×800 desktop, 390×844 mobile); use only fictional fixture data. CI stores a short-retention screenshot artifact.
+
+For exact comparable artifact measurements: `node scripts/check-client-bundle.cjs`. `node scripts/profile-stage7d.cjs` measures first/repeat navigation, transfer, GraphQL operations and browser lab metrics on an isolated seeded runtime. Lighthouse requires a separately pinned compatible CLI/browser; compare the same machine, fixture state and throttling preset. Do not claim real-device or field metrics from viewport emulation.

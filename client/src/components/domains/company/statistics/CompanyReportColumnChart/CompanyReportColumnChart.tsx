@@ -6,6 +6,7 @@ import '@/utils/registerCharts'
 import { Bar } from 'react-chartjs-2'
 import { type CompanyGarbageProps, type TotalGarbage } from '../interfaces'
 import { getGarbageLabel } from '@/utils/garbage'
+import { sumWaste } from '@/utils/collection'
 
 export const CompanyReportColumnChart: React.FC<CompanyGarbageProps> = ({
   allGarbage,
@@ -15,21 +16,7 @@ export const CompanyReportColumnChart: React.FC<CompanyGarbageProps> = ({
   if (!allGarbage) return null
 
   const allGarbageEverThrownAway = (): TotalGarbage => {
-    let szklo = 0
-    let bioodpady = 0
-    let zmieszane = 0
-    let papier = 0
-    let metaleITworzywa = 0
-
-    for (const dumpster of allGarbage) {
-      if (dumpster.garbage && typeof dumpster.garbage === 'object') {
-        szklo += dumpster.garbage.glass || 0
-        bioodpady += dumpster.garbage.bio || 0
-        zmieszane += dumpster.garbage.mixed || 0
-        papier += dumpster.garbage.paper || 0
-        metaleITworzywa += dumpster.garbage.plastic || 0
-      }
-    }
+    const { glass: szklo, bio: bioodpady, mixed: zmieszane, paper: papier, plastic: metaleITworzywa } = sumWaste(allGarbage)
 
     const convertGarbage = (value: number) => convertWasteMass(value, unit)
 

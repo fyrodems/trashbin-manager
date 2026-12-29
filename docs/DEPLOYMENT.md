@@ -114,3 +114,9 @@ main CI and smoke; rollback app to Stage 5 if necessary. See
 ## Optional portfolio enrichment (Stage 6.5)
 
 Follow the ordered and snapshot-protected procedure in [Stage 6.5](STAGE6.5.md). Deploy the compatible build before running the owner-only portfolio seed; never start the old Stage 6 build on an enriched database. The runtime remains strictly read-only.
+
+## Stage 7 final portfolio release
+
+No migration, seed write, snapshot or configuration change is needed for PR E. Use the existing Render service and reader credential. Confirm PR and exact `main` CI, then check whether the CI-gated auto deploy actually started. PRs A–D repeatedly required a manual trigger even though Render reports `autoDeploy=yes`, `autoDeployTrigger=checksPass`; root cause is not confirmed. Inspect Render deploy events and connected GitHub integration/check visibility when a maintainer next reviews it; do not reconnect credentials or alter settings implicitly. If the event is missed, trigger once after confirming exact main SHA and no active/queued deploy. Do not duplicate an active automatic deployment.
+
+Once Render is `live`, verify the exact health SHA, six API roles, demo guards and cross-role isolation. The manual `Hosted demo verification` workflow also executes `scripts/test-stage7e-ui.cjs` with Playwright for representative hosted UI read workflows (no injected failures or mutation requests); scheduled checks remain health-only, not a keep-alive. Perform hosted checks sequentially to respect the demo limiter. Record the merge SHA, CI run, deploy ID, health, API and UI tests in the final PR conversation, linked from STAGE7, along with any limitations. Deployment rollback target is the preceding verified D commit.

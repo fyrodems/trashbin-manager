@@ -73,3 +73,9 @@ read-only runtime grants and real-data gate remain mandatory.
 ## Stage 6.5 — synthetic fixture identities
 
 The startup check accepts only the six canonical public accounts and reserved, strictly identified synthetic fixture actors. Login and access-token validation still accept only the six canonical public identities; additional actors never authenticate. The portfolio seed is explicit, guarded, transactional and additive, executed by the owner separately from the runtime reader. No write permission, query budget or real-data gate is relaxed. See [Stage 6.5](STAGE6.5.md) for seed and rollback ordering.
+
+## Stage 7 — frontend and verification
+
+The role menu and disabled controls are presentation only. The demo chooser remains fail-closed on missing, failed or malformed configuration; the local credential form is deferred until explicit non-demo discovery. No server authorization or independent reader policy is relaxed. Session replacement and same-tab role isolation remain tested. Baseline and enriched tests use temporary databases; hosted tests use canonical synthetic identities, read operations and guarded negative requests only.
+
+2026-12-29 `npm audit`: client runtime 0 findings, client full 3 moderate; server runtime 1 high (`@graphql-tools/utils`, GHSA-c4qx-w738-7hr3), server full adds 2 moderate (`minimatch`/`nodemon`). The high finding's automatic suggestion is a transitive major-version downgrade, so retain the tested lockfile pending a compatible upstream fix and separate verification. These results are point-in-time package reports, not a security certification. See [Stage 7](STAGE7.md) for scope; optional Stage 8 and its real-data gate remain unapproved.

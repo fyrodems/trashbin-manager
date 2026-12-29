@@ -1,13 +1,13 @@
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useQuery } from '@apollo/client'
-import { useEffect, useState } from 'react'
 import Table, { type ColumnsType } from 'antd/es/table'
 import { Divider, Result } from 'antd'
 import { InfoCircleTwoTone } from '@ant-design/icons'
 import { CompanyCardsOrdersAdd } from '../CompanyCardsOrdersAdd/CompanyCardsOrdersAdd'
-import { type CompanyCardsType, type DataType } from '../interfaces'
+import { type DataType } from '../interfaces'
 import styles from './CompanyCardsOrdersPanel.module.scss'
 import { graphql } from '@/gql'
+import { QueryState } from '@/components/domains/common/QueryState'
 import {
   generateDateLabel,
 
@@ -31,14 +31,9 @@ const companyCardsQuery = graphql(`
 `)
 
 export const CompanyCardsOrdersPanel: React.FC = () => {
-  const { data } = useQuery(companyCardsQuery)
-  const [companyCards, setCompanyCards] = useState<CompanyCardsType[]>([])
-
-  useEffect(() => {
-    if (data) {
-      setCompanyCards(data?.company?.cards?.get || [])
-    }
-  }, [data])
+  const { data, loading, error, refetch } = useQuery(companyCardsQuery, { fetchPolicy: 'no-cache', notifyOnNetworkStatusChange: true })
+  if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
+  const companyCards = data?.company?.cards?.get ?? []
 
   const tableData = reverseArray(companyCards).map((card) => ({
     key: card.cardsBulkOrder_ID,

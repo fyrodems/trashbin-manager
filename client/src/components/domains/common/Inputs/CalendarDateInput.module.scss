@@ -1,0 +1,4 @@
+@use '@/styles/tokens' as tokens;
+.field { display: grid; gap: 6px; min-width: 0; color: tokens.$color-text; }
+.field input { box-sizing: border-box; max-width: 100%; min-width: 0; padding: 8px; border: 1px solid tokens.$color-border; border-radius: 6px; color: tokens.$color-text; background: tokens.$color-surface; }
+.field [role='alert'] { color: tokens.$color-danger; }

@@ -5,6 +5,7 @@ import { lazy, type ReactElement } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { AppRoute } from './AppRoute'
 import { AuthLayout } from '@/layouts/AuthLayout'
+import { GuestLoginLayout } from '@/layouts/AppLayout/GuestLoginLayout'
 import { useAuth } from '@/auth/authProvider'
 import { canAccessRoute, protectedRoutes, type ProtectedPath } from './navigation'
 import { RouteContent, RouteError } from './RouteContent'
@@ -13,8 +14,8 @@ const OfficialFoundUserView = lazy(() => import('../components/domains/official/
 const Root = lazy(() => import('./Root').then(module => ({ default: module.Root })))
 const loadLoginView = () => import('@/components/domains/guest/LoginView')
 const LoginView = lazy(() => loadLoginView().then(module => ({ default: module.LoginView })))
-// A direct login visit needs both the shell and chooser. Start the chooser and
-// fail-closed discovery in parallel, rather than waiting for the lazy shell.
+// A direct login visit needs the chooser. Start the chooser and
+// fail-closed discovery in parallel, rather than waiting for authentication.
 if (window.location.pathname === '/login') {
   void loadLoginView().catch(() => undefined)
   void discoverDemo()
@@ -75,6 +76,7 @@ const roleRoutes: RouteObject[] = (Object.keys(protectedRoutes) as ProtectedPath
 
 export const router = createBrowserRouter([
   { path: '/', element: <RouteContent><Root /></RouteContent>, errorElement: <RouteError /> },
+  { element: <GuestLoginLayout />, errorElement: <RouteError />, children: [{ element: <AuthLayout access="loggedOut" fallback="/home" />, children: [{ path: 'login', element: <RouteContent><LoginView /></RouteContent> }] }] },
   {
     path: '/',
     lazy: async () => ({ Component: (await import('../layouts/AppLayout')).AppLayout }),
@@ -83,7 +85,6 @@ export const router = createBrowserRouter([
       {
         element: <AuthLayout access="loggedOut" fallback="/home" />,
         children: [
-          { path: 'login', element: <RouteContent><LoginView /></RouteContent> },
           { path: 'register', element: <RegisterRoute /> },
           { path: 'forgot', element: <RouteContent><PasswordReminder /></RouteContent> },
         ],

@@ -1,6 +1,6 @@
 # Stage 7 — frontend quality and portfolio polish
 
-Status: PRs A–C merged; PR D implements 7.5–7.6. PR E and the Stage 7 release remain open. Planning baseline: 2026-12-28.
+Status: PRs A–D merged and deployed; PR E implements final testing, portfolio documentation and release verification. Final release status and exact-SHA evidence are recorded in the PR E conversation after CI/Render verification. Planning baseline: 2026-12-28.
 This stage is the final planned portfolio milestone; Stage 8 production/real-data readiness remains a separate optional decision.
 
 ## Starting point and evidence
@@ -65,12 +65,12 @@ P0 blocks stage completion; P1 is core work; P2 is cleanup/presentation. Evidenc
 
 ### 7.4 — UI/UX modernization
 
-- [ ] Modern, visually distinct municipal management dashboard, not a rewrite. Evaluate layout in AppLayout, AuthenticatedAppMenu, Hamburger and navigation metadata: clear active route, dashboard return, identity/role, consistent page title and demo notice.
-- [ ] Role chooser in LoginView: six meaningful role cards/descriptions, no credentials required; responsive, explicit synthetic read-only status, loading and retry.
-- [ ] Resident: waste reports/date controls, cards, contracts and applications. Official: application queues/archive, resident search/paging/details and shelters. Superofficial: same plus official list. Company: statistics, shelters/bin fill, contracts/rates/card orders. Association: statistics, occupants and card relationships. Admin: orders, shelters, owners and officials. Use only actual scoped returned data; do not invent KPIs.
-- [ ] Ensure writes are visibly unavailable, no mutation on disabled actions; if useful, read-only explanatory previews must not suggest submission/success. Preserve intentionally unavailable workflows.
-- [ ] Rebuild landing content around genuine portfolio value: hero with clear demo CTA, genuine product preview, capabilities, six roles, stack/architecture and GitHub link; remove fake video/player and claims not demonstrated.
-- [ ] Keep original role paths and authorization; keep Polish app copy unless separately agreed otherwise. Visual direction is a proposal, not a final approved mockup; confirm any major branding change before implementation.
+- [x] Modern, visually distinct municipal management dashboard, not a rewrite. Evaluate layout in AppLayout, AuthenticatedAppMenu, Hamburger and navigation metadata: clear active route, dashboard return, identity/role, consistent page title and demo notice.
+- [x] Role chooser in LoginView: six meaningful role cards/descriptions, no credentials required; responsive, explicit synthetic read-only status, loading and retry.
+- [x] Resident: waste reports/date controls, cards, contracts and applications. Official: application queues/archive, resident search/paging/details and shelters. Superofficial: same plus official list. Company: statistics, shelters/bin fill, contracts/rates/card orders. Association: statistics, occupants and card relationships. Admin: orders, shelters, owners and officials. Use only actual scoped returned data; do not invent KPIs.
+- [x] Ensure writes are visibly unavailable, no mutation on disabled actions; if useful, read-only explanatory previews must not suggest submission/success. Preserve intentionally unavailable workflows.
+- [x] Rebuild landing content around genuine portfolio value: hero with clear demo CTA, genuine product preview, capabilities, six roles, stack/architecture and GitHub link; remove fake video/player and claims not demonstrated.
+- [x] Keep original role paths and authorization; keep Polish app copy unless separately agreed otherwise. Visual direction is a proposal, not a final approved mockup; confirm any major branding change before implementation.
 
 ### 7.5 — Responsive and accessibility
 
@@ -89,17 +89,17 @@ P0 blocks stage completion; P1 is core work; P2 is cleanup/presentation. Evidenc
 
 ### 7.7 — Frontend tests and quality assurance
 
-- [ ] Introduce focused Vitest/React Testing Library unit/component integration tests if compatible; retain existing Playwright tooling and all backend tests.
-- [ ] Unit/component: date/unit formatting, monthly waste sums/fractional values, category and status mapping, application counts/filtering, paging, debounce, route metadata, query states, demo discovery/write guard, rapid/deferred/rejected/partial results.
-- [ ] E2E resident: charts/period, cards, contracts, applications; official: search/paging, selected resident, queues/archive/shelters; superofficial: official list plus shared workflows; company: report periods, owned shelters/bin/contract/rate and orders; association: occupants and scoped card relationships; admin: orders, shelters, owners and officials.
-- [ ] Desktop and mobile six-role paths, denied routes, logout/failed logout/held response/same-tab switching/reload/back-forward regressions; stale selected resident on route/param change; failed requests and empty/large data; no demo mutations and no false write successes; keyboard/a11y, overflow and no uncaught errors or unexpected 5xx.
-- [ ] Run critical UI/API against both baseline and enriched fixture profiles in isolated DBs; no writes to the hosted service. Maintain baseline backend integrity/reader checks and extended fixture validation.
-- [ ] Add checks to CI in a reproducible manner. Add targeted tests in every earlier PR rather than waiting until PR E.
+- [x] Use the existing Node test runner for focused pure unit tests and pinned Playwright for real component/browser integration. Avoid a redundant Vitest/RTL stack; retain all backend tests.
+- [x] Focused Node/browser tests: date/unit formatting, raw fraction aggregation, calendar range validation, status mapping, pagination, application filters/debounce, route metadata, query states, demo discovery/write guard, held/rejected/partial results. Existing report service tests cover monthly/category aggregation.
+- [x] Representative E2E resident: charts/period, cards, contracts, applications; official: search/paging, selected resident, queues/archive/shelters; superofficial: official list plus shared workflows; company: report periods, owned shelters/bin/contract/rate and orders; association: occupants and scoped card relationships; admin: orders, shelters, owners and officials.
+- [x] Desktop and mobile six-role paths, denied routes, logout/failed logout/held response/same-tab switching/reload/back-forward regressions; stale selected resident on route/param change; failed requests and empty/large data; no demo mutations and no false write successes; keyboard/a11y, overflow and no uncaught errors or unexpected 5xx.
+- [x] Run critical UI/API against both baseline and enriched fixture profiles in isolated DBs; no writes to the hosted service. Maintain baseline backend integrity/reader checks and extended fixture validation.
+- [x] Add checks to CI in a reproducible manner. Add targeted tests in every earlier PR rather than waiting until PR E.
 
 ### 7.8 — Portfolio documentation and release
 
-- [ ] Update README, ARCHITECTURE, DEVELOPMENT, DEPLOYMENT, WORKFLOWS, STABILITY, SECURITY and this plan with current stack, real demo behavior, actual before/after measurements, decisions, risks and results. Distinguish portfolio scope from legacy historical workflows.
-- [ ] Capture real screenshots of all roles and mobile, diagram architecture, link live/GitHub, summarize engineering decisions and verified improvements; no fabricated screenshots or claims.
+- [x] Update README, ARCHITECTURE, DEVELOPMENT, DEPLOYMENT, WORKFLOWS, STABILITY, SECURITY and this plan with current stack, real demo behavior, actual before/after measurements, decisions, risks and results. Distinguish portfolio scope from legacy historical workflows.
+- [x] Capture real screenshots of all roles and mobile, diagram architecture, link live/GitHub, summarize engineering decisions and verified improvements; no fabricated screenshots or claims.
 - [ ] Run clean local verification and PR CI, review and merge, post-merge main CI, exact-SHA Render release and health/API/hosted UI checks per Stage 5 runbook. Record SHA, runs, deployment and results; manual fallback if auto-deploy fails. No schema/seed/config changes planned.
 
 ## Pull request breakdown and delivery order
@@ -320,3 +320,46 @@ Lighthouse 13.9.1/Chromium 158, default simulated mobile and desktop preset, loo
 Reproduce: `npm run build --prefix client`, `node scripts/check-client-bundle.cjs`, optionally `BUNDLE_REPORT_ONLY=1 node scripts/check-client-bundle.cjs /path/to/old/dist` (build with `--manifest`). Run `SMOKE_URL=... NODE_PATH=... node scripts/test-stage7d-ui.cjs` and `node scripts/profile-stage7d.cjs` against disposable identical synthetic demo fixtures. Full PR/main CI, exact-SHA deploy verification and residual risk documentation remain required. Stage 7 remains open for E; no production readiness/certification claim.
 
 PR CI identified a race when the parallel demo-discovery request failed between the component render and effect execution. The effect now checks the current discovery snapshot before attempting a request, so failure remains fail-closed until an explicit retry. The A regression intercepts all failed discovery responses and requires exactly one request before retry; no write guard or server policy changes. The final direct-login prefetch revision (before this small race guard) measured desktop 95 / accessibility 100 / LCP 1.53 s / FCP 0.205 s / CLS 0 / TBT 0 ms; mobile 65 / accessibility 100 / LCP 7.86 s / FCP 4.26 s / CLS 0 / TBT 82 ms. Mobile target still unmet; no performance claim based on this timing variation.
+
+
+## PR E — Testing, Portfolio & Release (7.7–7.8), 2026-12-29
+
+Base: D merge `dc6065928a5432625b69ddce5d5801d0db53f90f`, [main CI 52415555696](https://github.com/fyrodems/trashbin-manager/actions/runs/52415555696) green, Render deploy `dep-dcpn2avb9u1s7383mlf0` live and exact-SHA API/guards verified. No changes to server code, dependency lockfiles, migration, seed, live DB, reader permissions or Render settings.
+
+### Implementation and regression coverage
+
+- Isolate the demo chooser and guest header from the authenticated Ant Design shell and legacy local credential form. Local login is lazy and available only after explicit non-demo discovery. Preserve the idle-logout explanation and authentication/document boundary. Tests ensure malformed/failed discovery remains fail-closed and explicit local configuration renders the local form without submitting credentials.
+- Resident applications, company addresses/orders and cooperative occupants distinguish loading/error/empty from successful reads, with no copied query state or stale error data. Address paging now counts filtered addresses, clamps the page and resets on category changes. Fix company-profile heading order. Keep known scoped statistics visible while the report loads; reserve dashboard regions to reduce layout movement. Share raw waste fraction aggregation before rounding. Report date controls use native labeled calendar-day inputs with inclusive ISO dates and no local-time conversion; the disabled historical write forms retain their legacy date contract.
+- New `test-stage7e-unit.cjs` tests filtered paging, raw fractions and inclusive valid calendar ranges. Existing Node tests cover formatters, status, token consistency, backend report scope, query budgets and integrity. Real components tested by pinned Playwright rather than introducing a duplicate Vitest/RTL harness. `test-stage7e-ui.cjs` exercises all six roles, selected workflows, date request variables, filters, selected resident back/forward, contract panels, disabled writes, error/retry and desktop/mobile navigation. It asserts no GraphQL mutation requests, page exceptions or unexpected 5xx. Existing smoke tests retain denied routes, logout/failed logout, held responses, same-tab role replacement and reload; Stage 7D retains axe and keyboard/overflow checks. Scope: representative demo reads, not exhaustive legacy write/modal coverage.
+- CI now runs critical reader DB/API/UI checks on the baseline before enrichment, scope/integrity tests and idempotent enrichment, then existing and expanded API/UI tests on the enriched profile with independently granted read-only runtime credentials. Screenshot artifacts use a temporary runner path, seven-day retention. Manual hosted workflow adds representative UI reads after the exact-SHA health/API gates. The scheduled job remains a sampled health check.
+- Actual 1280×800 desktop screenshots for guest landing, chooser and six dashboards, plus 390×844 resident mobile, are in `docs/screenshots/`. Captured from isolated enriched synthetic data in Chromium 158, visually reviewed; final date-input change does not affect the captured dashboard state. README includes the live link, architecture diagram, role previews and measured engineering decisions; all eight documentation areas updated.
+
+### Performance and accessibility findings
+
+Final build, Node 24.24/Vite 7.3.8, Vite manifest unique transitive static JS closure, gzip via Node zlib:
+
+| Artifact | D raw bytes | E raw bytes |
+| --- | ---: | ---: |
+| Initial JS | 527,508 | 530,172 |
+| Largest initial chunk | 384,586 | 387,250 |
+| Landing closure | 532,368 | 533,125 |
+| Public demo login closure | 981,351 | 535,234 |
+| Resident dashboard | 1,189,131 | 1,189,793 |
+| Official/superofficial dashboard | 1,111,059 | 1,111,807 |
+| Company/association dashboard | 1,333,576 | 1,175,709 |
+| Admin dashboard | 1,363,039 | 1,363,610 |
+| Total JS | 1,978,757 | 1,960,130 |
+
+Login −45.5% raw closure and company/association −11.8%; initial raw remains −31.5% relative to C. Initial gzip 138,699 B; login gzip 141,359 B. Enforced login raw budget 650 kB and company dashboard 1.25 MB (previously 1.1 MB and 1.48 MB respectively). The budget calculation excludes the now-deferred legacy local credential form and authenticated shell from the public chooser; it includes static imports actually reached by each route. No Vite chunk warning. Other authenticated closures are slightly larger; no universal speedup claim.
+
+Local Chromium 158, enriched PostgreSQL 19 beta (CI PostgreSQL 16), loopback, 390/1440 CSS px, one first and one repeat navigation per role/guest path (32 observations each for D and an E revision before the native date input). Same data and browser conditions; no CPU/network throttle in this profile. Landing-followed-by-login incremental JS transfer 459,331 → 6,115 B on both widths. Cold dashboard operation counts identical (resident 4, officials 6, company 2, cooperative 3, admin 4 including CurrentUser). First mobile CLS resident 0.163→0.021, company and cooperative 0.195→0.006, admin 0.202→0.158; first desktop admin 0.503→0.062, cooperative 0.189→0.004. Desktop resident (0.139), superofficial (0.101) and mobile admin (0.158) still exceed 0.1 in the sample. Timing varies, and these are lab samples, not field SLA. No claim that all dashboard shifts are solved.
+
+Lighthouse 13.9.1/Chromium 158 at loopback `/login`, simulated mobile and desktop presets, two runs per preset of E before the date control change (guest route unchanged in substance). Mobile performance 82/82, accessibility 100/100, FCP 1.78/1.79 s, LCP 4.82/4.81 s, CLS 0/0, TBT 48/58 ms. Desktop performance 99/99, accessibility 100/100, FCP 0.41/0.37 s, LCP 0.99/0.95 s, CLS 0/0, TBT 41/0 ms. D recorded mobile performance 65 and LCP 7.86 s, desktop 95; E meets the mobile score goal, though throttled mobile LCP still exceeds 2.5 s. Loopback repeat login LCP 100–128 ms (unthrottled) is not evidence that warm hosted/mobile LCP meets target. Physical-device, repeated hosted throttled benchmarks and formal WCAG conformance remain outside this portfolio release. Stage D's automated 50 checks repeated on E: zero serious or critical violations and zero moderate findings in that tested sample. Final CI reruns the same checks after date changes.
+
+### Dependency and operational exceptions
+
+2026-12-29 audit: client runtime 0, full 3 moderate; server runtime 1 high, full 1 high and 2 moderate. Automatic server audit fix dry run proposes transitive `@graphql-tools/utils` 12.0.1 → 10.10.0 plus a new dependency, not a forward patch; no forced downgrade. Client codegen suggestion is a major downgrade. No change to lockfiles; maintain trusted inputs and reader boundary. Compatible forward patches and independent review remain future maintenance. Render CI-gated automatic deployment missed A–D despite enabled configuration; integration root cause not confirmed. Exact-SHA manual fallback documented; do not silently change infrastructure or credentials.
+
+### Release gate
+
+PR E completes the planned implementation for portfolio scope with the documented provisional performance target exceptions. Keep Stage 8 separate. The final PR conversation is the release ledger (exact merged SHA, PR/main CI, Render deploy ID, public exact-SHA health, all role API and hosted UI checks, and any remaining exceptions). A green PR alone is not a deployed Stage 7 release. No production or real-data certification.

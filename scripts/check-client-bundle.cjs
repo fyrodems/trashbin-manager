@@ -34,9 +34,9 @@ const route = suffix => Object.keys(manifest).find(key => key.endsWith(suffix))
 const shell = route('/AppLayout.tsx') || route('/AppLayout/index.ts')
 const initialRoutes = ['Root/index.ts', 'LoginView/index.ts', 'UserMainView/index.ts', 'OfficialMainView/index.ts', 'CompanyMainView/CompanyMainView.tsx', 'AdminView/index.ts']
 const routes = Object.fromEntries(initialRoutes.map(suffix => {
-  const key = route(suffix) || route(suffix.replace('/index.ts', '/' + suffix.split('/')[0] + '.tsx'))
+  const key = route(suffix) || route(suffix.replace('/index.ts', '/' + suffix.split('/')[0] + '.tsx')) || (suffix === 'LoginView/index.ts' && Object.keys(manifest).find(k => manifest[k].dynamicImports?.some(dep => dep.endsWith('/LocalLoginView.tsx'))))
   // Route imports can point to an index barrel or component; report actual emitted closure.
-  return [suffix, key ? metrics(closure([...entries, ...(shell && !suffix.startsWith('Root/') ? [shell] : []), key])) : null]
+  return [suffix, key ? metrics(closure([...entries, ...(shell && !suffix.startsWith('Root/') && !suffix.startsWith('LoginView/') ? [shell] : []), key])) : null]
 }))
 console.log(JSON.stringify({ initial, all, routes }, null, 2))
 if (process.env.BUNDLE_REPORT_ONLY !== '1') {
@@ -45,6 +45,6 @@ if (process.env.BUNDLE_REPORT_ONLY !== '1') {
   assert.ok(initial.gzip <= 175_000, `Initial compressed JavaScript budget exceeded: ${initial.gzip}`)
   assert.ok(all.chunks > initial.chunks, 'Expected deferred route chunks')
   assert.ok(Object.values(routes).every(Boolean), 'Expected all measured route chunks')
-  const routeBudgets = { 'Root/index.ts': 600_000, 'LoginView/index.ts': 1_100_000, 'UserMainView/index.ts': 1_320_000, 'OfficialMainView/index.ts': 1_230_000, 'CompanyMainView/CompanyMainView.tsx': 1_480_000, 'AdminView/index.ts': 1_500_000 }
+  const routeBudgets = { 'Root/index.ts': 600_000, 'LoginView/index.ts': 650_000, 'UserMainView/index.ts': 1_320_000, 'OfficialMainView/index.ts': 1_230_000, 'CompanyMainView/CompanyMainView.tsx': 1_250_000, 'AdminView/index.ts': 1_500_000 }
   for (const [name, budget] of Object.entries(routeBudgets)) assert.ok(routes[name].raw <= budget, `${name} static closure exceeded: ${routes[name].raw} > ${budget}`)
 }

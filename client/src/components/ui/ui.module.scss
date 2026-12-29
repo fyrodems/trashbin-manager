@@ -44,3 +44,8 @@
 }
 
 @media (max-width: 479px) { .dataSection { padding: 12px; } }
+
+// Keep following dashboard panels stable while asynchronous data is loading.
+.dataSection[data-reserve='chart'] { min-height: 390px; }
+.dataSection[data-reserve='table'] { min-height: 440px; }
+@media (max-width: 700px) { .dataSection[data-reserve='chart'] { min-height: 580px; } }

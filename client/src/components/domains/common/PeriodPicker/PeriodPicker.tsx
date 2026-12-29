@@ -2,8 +2,8 @@ import React from 'react'
 import { Button } from 'antd'
 import { Form } from 'react-final-form'
 import { type FetchDateType } from '../../user/statistics/interfaces/StatisticInterfaces'
-import { DateInput } from '../Inputs/DateInput'
-import useValidateForms from '../../user/hooks/useValidateForms'
+import { CalendarDateInput } from '../Inputs/CalendarDateInput'
+import { isCalendarRange } from '@/utils/calendarRange'
 import styles from './PeriodPicker.module.scss'
 import { validationMessages } from '@/utils/validationMessages'
 
@@ -20,12 +20,10 @@ interface PeriodPickerProps {
 const validate = (values: SearchFormValues) => {
   const { required, wrongDateOrder } = validationMessages
 
-  const { checkDateOrder } = useValidateForms()
-
   const errors: Partial<Record<keyof SearchFormValues, string>> = {
     startDate: values.startDate ? undefined : required,
     endDate: values.endDate
-      ? checkDateOrder(values.startDate, values.endDate)
+      ? isCalendarRange(values.startDate, values.endDate)
         ? undefined
         : wrongDateOrder
       : required,
@@ -49,12 +47,10 @@ export const PeriodPicker: React.FC<PeriodPickerProps> = ({
         <form onSubmit={handleSubmit}>
           <div className={styles.inputsWrapper}>
             <div>
-              <div className={styles.dateInputLabel}>Od</div>
-              <DateInput name={'startDate'} placeholder={'Od'} />
+              <CalendarDateInput name="startDate" label="Od" />
             </div>
             <div>
-              <div className={styles.dateInputLabel}>Do</div>
-              <DateInput name={'endDate'} placeholder={'Do'} />
+              <CalendarDateInput name="endDate" label="Do" />
             </div>
           </div>
           <div className={styles.buttonWrapper}>

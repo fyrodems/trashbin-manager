@@ -93,7 +93,7 @@ export const UserView: React.FC = () => {
   const cards = userCardsInfo?.user?.card?.cardsAndDumpsters
   return (
     <>
-      <DataSection title="Ostatnie 30 dni">
+      <DataSection title="Ostatnie 30 dni" reserve="chart">
         {garbageLoading || garbageError || !garbageData ? (
           <QueryState loading={garbageLoading} error={garbageError} empty="Brak odczytów w tym okresie" />
         ) : (

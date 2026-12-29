@@ -1,5 +1,5 @@
 import { useQuery } from '@apollo/client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import {
   Descriptions,
   Divider,
@@ -10,12 +10,14 @@ import {
 import { CompanyAddressDelete } from '../CompanyAddressDelete/CompanyAddressDelete'
 import { CompanyAddressAdd } from '../CompanyAddressAdd/CompanyAddressAdd'
 import { CompanyAddressEdit } from '../CompanyAddressEdit/CompanyAddressEdit'
-import { type Address, type CompanyAddressPanelProps } from './interfaces'
+import { type CompanyAddressPanelProps } from './interfaces'
 import styles from './CompanyAddressPanel.module.scss'
 import { graphql } from '@/gql'
 import { useAuth } from '@/auth/authProvider'
 import { UserType } from '@/types/UserType'
 import { AddressType } from '@/types/AddressType'
+import { QueryState } from '@/components/domains/common/QueryState'
+import { paginate } from '@/utils/collection'
 
 const { Item } = Descriptions
 
@@ -41,23 +43,14 @@ const findAddressesQuery = graphql(`
 `)
 
 export const CompanyAddressPanel: React.FC<CompanyAddressPanelProps> = () => {
-  const { data, refetch } = useQuery(findAddressesQuery)
+  const { data, loading, error, refetch } = useQuery(findAddressesQuery, { fetchPolicy: 'no-cache', notifyOnNetworkStatusChange: true })
   const { user } = useAuth()
   const [currentPage, setCurrentPage] = useState(1)
-  const [addresses, setAddresses] = useState<Address[]>([])
   const [selectedTypeId, setSelectedTypeId] = useState<string>('24')
   const isHousingAssosiation = user?.userType === UserType.HOUSING_ASSOCIATION
   const pageSize = 3
 
-  useEffect(() => {
-    if (data?.company?.addresses?.get) {
-      setAddresses(
-        data.company.addresses.get.filter(
-          (address): address is NonNullable<typeof address> => address != null
-        )
-      )
-    }
-  }, [data])
+  const addresses = !loading && !error ? data?.company?.addresses?.get?.filter(address => address != null) ?? [] : []
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page)
@@ -67,12 +60,11 @@ export const CompanyAddressPanel: React.FC<CompanyAddressPanelProps> = () => {
     (address) => address?.usersAddress_typeID === Number(selectedTypeId)
   )
 
-  const startIdx = (currentPage - 1) * pageSize
-  const endIdx = currentPage * pageSize
-  const paginatedAddresses = displayedAddresses.slice(startIdx, endIdx)
+  const { items: paginatedAddresses, page, total } = paginate(displayedAddresses, currentPage, pageSize)
 
   const onChange = (e: RadioChangeEvent) => {
     setSelectedTypeId(e.target.value as string)
+    setCurrentPage(1)
   }
 
   const sortOptions = [
@@ -82,7 +74,7 @@ export const CompanyAddressPanel: React.FC<CompanyAddressPanelProps> = () => {
   return (
     <>
       <div className={styles.addressHeaders}>
-        <h3>Adresy użytkownika</h3>
+        <h2>Adresy użytkownika</h2>
         <Radio.Group
           className={styles.groupRadio}
           options={sortOptions}
@@ -94,7 +86,7 @@ export const CompanyAddressPanel: React.FC<CompanyAddressPanelProps> = () => {
         />
       </div>
 
-      {paginatedAddresses.length > 0 ? (
+      {loading || error ? <QueryState loading={loading} error={error} retry={refetch} /> : paginatedAddresses.length > 0 ? (
         paginatedAddresses.map((a) => (
           <div key={a.usersAddress_ID} style={{ marginBottom: '1rem' }}>
             {paginatedAddresses.length > 1 && !isHousingAssosiation && (
@@ -165,10 +157,10 @@ export const CompanyAddressPanel: React.FC<CompanyAddressPanelProps> = () => {
       )}
 
       {!isHousingAssosiation && <CompanyAddressAdd refetch={refetch} />}
-      {!isHousingAssosiation && (
+      {!isHousingAssosiation && !loading && !error && total > pageSize && (
         <Pagination
-          current={currentPage}
-          total={addresses.length}
+          current={page}
+          total={total}
           pageSize={pageSize}
           onChange={handlePageChange}
           showSizeChanger={false}

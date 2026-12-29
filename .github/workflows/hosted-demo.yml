@@ -17,7 +17,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       SMOKE_URL: https://trashbin-manager-demo-elss.onrender.com
       EXPECTED_RELEASE_SHA: ${{ inputs.expected_sha }}
@@ -30,3 +30,13 @@ jobs:
       - name: Verify all role APIs and demo guards after a release
         if: github.event_name == 'workflow_dispatch'
         run: node scripts/smoke-demo.mjs
+      - name: Install pinned hosted UI verification tools
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/trashbin-smoke" --no-audit --no-fund --save-exact playwright@1.62.1
+          "$RUNNER_TEMP/trashbin-smoke/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify representative hosted role workflows (no mutations)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          NODE_PATH: ${{ runner.temp }}/trashbin-smoke/node_modules
+        run: node scripts/test-stage7e-ui.cjs
