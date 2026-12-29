@@ -1,7 +1,8 @@
+import { ChartDataTable } from '@/components/ui/ChartDataTable'
 import { convertWasteMass } from '@/utils/formatters'
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable @typescript-eslint/restrict-plus-operands */
-import 'chart.js/auto'
+import '@/utils/registerCharts'
 import { Bar } from 'react-chartjs-2'
 import { type CompanyGarbageProps, type TotalGarbage } from '../interfaces'
 import { getGarbageLabel } from '@/utils/garbage'
@@ -54,12 +55,14 @@ export const CompanyReportColumnChart: React.FC<CompanyGarbageProps> = ({
     zmieszane: '#2f2f2f',
   }
 
-  return <Bar
+  return <><Bar
     aria-label="Masa odpadów według rodzaju"
     data={{
       labels: chartData.map(item => getGarbageLabel(item.garbageType)),
       datasets: [{ data: chartData.map(item => item.value), backgroundColor: chartData.map(item => garbageColors[item.garbageType]) }],
     }}
-    options={{ plugins: { legend: { display: false }, tooltip: { callbacks: { label: item => `${item.parsed.y} ${unit}` } } }, scales: { y: { beginAtZero: true, title: { display: true, text: unit } } } }}
+    options={{ animation: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: item => `${item.parsed.y} ${unit}` } } }, scales: { y: { beginAtZero: true, title: { display: true, text: unit } } } }}
   />
+  <ChartDataTable title="Masa odpadów według rodzaju" rowLabel="Frakcja" labels={chartData.map(item => getGarbageLabel(item.garbageType))} series={[{ label: 'Masa', data: chartData.map(item => item.value) }]} unit={unit} />
+  </>
 }

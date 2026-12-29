@@ -1,0 +1,8 @@
+@use '@/styles/tokens' as t;
+.details { margin-block: t.$space-md; font-size: t.$type-body; }
+.details summary { cursor: pointer; min-height: 32px; color: t.$color-text-strong; font-weight: 600; }
+.scroll { max-width: 100%; overflow-x: auto; }
+.scroll table { width: 100%; border-collapse: collapse; }
+.scroll caption { text-align: left; padding-block: t.$space-sm; }
+.scroll th, .scroll td { padding: t.$space-sm; border-bottom: 1px solid t.$color-border; text-align: left; }
+.scroll td { font-variant-numeric: tabular-nums; }

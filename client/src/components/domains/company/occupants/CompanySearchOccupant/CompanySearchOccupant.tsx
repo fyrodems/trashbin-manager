@@ -115,6 +115,7 @@ export const CompanySearchOccupant: React.FC<CompanySearchOccupantProps> = ({
           <form onSubmit={handleSubmit}>
             <div className={styles.inputWrapper}>
               <Input
+                aria-label="Szukaj użytkownika"
                 withGradient
                 name="users_name"
                 placeholder={

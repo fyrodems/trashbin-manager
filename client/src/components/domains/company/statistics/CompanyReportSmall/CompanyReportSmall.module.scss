@@ -3,7 +3,7 @@
 
 .cardWrapper {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   gap: tokens.$space-lg;
 
   @include mixins.laptop {
@@ -11,7 +11,8 @@
   }
 
   .card {
-    [class='ant-statistic-title'] {
+    :global(.ant-statistic-title) {
+      color: tokens.$color-muted;
       min-height: 50px;
     }
     [class='ant-skeleton-title'] {

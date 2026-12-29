@@ -1,3 +1,4 @@
+import { ChartDataTable } from '@/components/ui/ChartDataTable'
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -106,5 +107,5 @@ export const UserReportYearlyGarbageChart: React.FC<MonthlyWeightsProps> = ({
     ],
   }
 
-  return <Bar options={options} data={chartData} />
+  return <><Bar aria-label="Roczna masa odpadów według rodzaju" options={options} data={chartData} /><ChartDataTable title="Roczna masa odpadów według rodzaju" rowLabel="Miesiąc" labels={chartData.labels} series={chartData.datasets} unit="kg" /></>
 }

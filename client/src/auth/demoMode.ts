@@ -28,6 +28,8 @@ export function discoverDemo(): Promise<void> {
 export const writesAllowed = () => mode === 'local'
 export function useDemoMode() {
   const state = useSyncExternalStore(subscribe, snapshot)
-  useEffect(() => { if (state === 'loading') void discoverDemo() }, [state])
+  // A prefetch can fail between render and the effect. Do not retry an already
+  // failed discovery automatically; only the explicit retry button may do that.
+  useEffect(() => { if (state === 'loading' && snapshot() === 'loading') void discoverDemo() }, [state])
   return state
 }

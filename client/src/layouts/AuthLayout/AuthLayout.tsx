@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Navigate, Outlet } from 'react-router-dom'
-import { Spin } from 'antd'
+import { RouteLoading } from '@/components/ui/RouteLoading'
 import { useAuth } from '../../auth/authProvider'
 
 interface AuthLayoutProps {
@@ -41,7 +41,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   if (loading)
     return (
       <div style={{ height: '80vh', display: 'grid', placeItems: 'center' }}>
-        <Spin size="large" />
+        <RouteLoading />
       </div>
     )
 

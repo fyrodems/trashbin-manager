@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Input as AntdInput, InputNumber as AntdNumberInput } from 'antd'
 import { useField } from 'react-final-form'
 import classNames from 'classnames'
@@ -13,6 +13,7 @@ interface InputProps {
   withGradient?: boolean
   autocompleteDisabled?: boolean
   showLabel?: boolean
+  'aria-label'?: string
 }
 
 export const Input: React.FC<InputProps> = ({
@@ -23,7 +24,9 @@ export const Input: React.FC<InputProps> = ({
   withGradient,
   autocompleteDisabled = true,
   showLabel = true,
+  'aria-label': ariaLabel,
 }) => {
+  const id = useId()
   const { input, meta } = useField<string>(name)
 
   const showError = Boolean(meta.error) && meta.touched
@@ -55,6 +58,8 @@ export const Input: React.FC<InputProps> = ({
             onChange={input.onChange}
             value={input.value}
             name={name}
+            id={id}
+            aria-label={ariaLabel ?? (typeof placeholder === 'string' ? placeholder : undefined)}
             type={type}
             placeholder={showLabel ? ' ' : placeholder?.toString()}
             autoComplete={autocompleteDisabled ? 'new-password' : undefined}
@@ -68,6 +73,8 @@ export const Input: React.FC<InputProps> = ({
             onChange={input.onChange}
             value={input.value}
             name={name}
+            id={id}
+            aria-label={ariaLabel ?? (typeof placeholder === 'string' ? placeholder : undefined)}
             type={type}
             placeholder={showLabel ? ' ' : placeholder?.toString()}
             autoComplete={autocompleteDisabled ? 'new-password' : undefined}
@@ -75,7 +82,7 @@ export const Input: React.FC<InputProps> = ({
           />
         )}
         {placeholder && showLabel && (
-          <label className={styles.label}>{placeholder}</label>
+          <label className={styles.label} htmlFor={id}>{placeholder}</label>
         )}
 
         <ValidationError error={error} />

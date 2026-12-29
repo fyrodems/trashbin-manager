@@ -115,7 +115,7 @@ export const LoginView: React.FC = () => {
               <ReadOnlyNotice />
               {demoError && <p role="alert">Nie udało się otworzyć panelu. Wybierz rolę ponownie.</p>}
               {demoRole !== null && <p role="status">Otwieranie panelu…</p>}
-              <ul className={styles.roleGrid}>
+              <ul role="list" className={styles.roleGrid}>
                 {demoRoles.map(({ id, name, description }) => (
                   <li key={id}>
                     <button

@@ -93,7 +93,6 @@ export const OfficialPanelAddress: React.FC<OfficialPanelAddressProps> = ({
       return (
         <div key={address?.usersAddress_ID}>
           <Descriptions
-            labelStyle={{ width: window.innerWidth < 576 ? '100px' : '170px' }}
             column={2}
             className={styles.firstDescription}
           >

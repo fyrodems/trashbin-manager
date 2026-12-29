@@ -25,6 +25,6 @@
   "space": { "xs": 4, "sm": 8, "md": 12, "lg": 20, "xl": 30, "section": 50 },
   "radius": { "control": 5, "card": 8, "pill": 20 },
   "border": { "width": 1, "focus-width": 2 },
-  "type": { "family": "Inter, sans-serif", "body": 14, "small": 12, "heading": 20, "weight-medium": 500, "weight-semibold": 600 },
+  "type": { "family": "Inter Variable, Inter, sans-serif", "body": 14, "small": 12, "heading": 20, "weight-medium": 500, "weight-semibold": 600 },
   "breakpoint": { "s": 577, "m": 769, "l": 993, "xl": 1201, "xxl": 1501 }
 }

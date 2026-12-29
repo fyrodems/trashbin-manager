@@ -138,9 +138,6 @@ const AdminOfficialCreateFormImplementation: React.FC = () => {
               <h3>Dane lokalizacyjne (adres gminy/adres firmy)</h3>
 
               <Descriptions
-                labelStyle={{
-                  width: window.innerWidth < 576 ? '100px' : '170px',
-                }}
                 column={1}
                 className={styles.firstDescription}
               >

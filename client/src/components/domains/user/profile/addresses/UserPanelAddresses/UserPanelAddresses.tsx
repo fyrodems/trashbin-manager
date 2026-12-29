@@ -29,12 +29,9 @@ export const UserPanelAddresses: React.FC<UserPanelAddressProps> = ({
           (address) => address.usersAddress_typeID === Number(selectedTypeId)
         )
         .map((address) => (
-          <div key={address?.usersAddress_ID}>
+          <li key={address?.usersAddress_ID}>
             <Descriptions
-              labelStyle={{
-                width: window.innerWidth < 576 ? '100px' : '170px',
-              }}
-              column={2}
+              column={{ xs: 1, sm: 2 }}
               className={styles.firstDescription}
             >
               <Item>
@@ -110,7 +107,7 @@ export const UserPanelAddresses: React.FC<UserPanelAddressProps> = ({
                 />
               ) : null}
             </div>
-          </div>
+          </li>
         ))
     : []
 
@@ -127,7 +124,7 @@ export const UserPanelAddresses: React.FC<UserPanelAddressProps> = ({
   return (
     <div className={styles.section}>
       <div className={styles.addressHeaders}>
-        <h3>Twoje adresy</h3>
+        <h2>Twoje adresy</h2>
 
         <Radio.Group
           className={styles.groupRadio}
@@ -147,7 +144,7 @@ export const UserPanelAddresses: React.FC<UserPanelAddressProps> = ({
         <div>Brak danych adresowych!</div>
       )}
 
-      <ul>
+      <ul role="list">
         {addressesList.length > 0 ? (
           addressesList
         ) : (

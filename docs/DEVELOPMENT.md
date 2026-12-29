@@ -117,7 +117,7 @@ After server schema generation, run `npm run codegen --prefix client` and commit
 
 ## Stage 4 architecture checks
 
-GraphQL client code uses the generated operation types from `client/src/gql/graphql.ts`; the former hand-maintained DocumentNode directories were removed. Keep named operations in named `graphql` template-literal calls so codegen and the Vite optimizer can locate them. Run `node --test scripts/test-demo-traffic.cjs scripts/test-waste-reports.cjs` after the backend build and `node scripts/check-client-bundle.cjs` after the client build. The bundle check measures HTML-referenced JavaScript, not all lazy assets. Use Node 22.22+ (CLI 8/preset 7 require at least 22.18).
+GraphQL client code uses the generated operation types from `client/src/gql/graphql.ts`; the former hand-maintained DocumentNode directories were removed. Keep named operations in named `graphql` template-literal calls so codegen and the Vite optimizer can locate them. Run `node --test scripts/test-demo-traffic.cjs scripts/test-waste-reports.cjs` after the backend build and `node scripts/check-client-bundle.cjs` after the client build. The Stage 7D bundle check reads Vite’s manifest and walks transitive static imports, measures raw and gzip bytes, and gates entry, largest initial chunk and representative route closures. For a historical build produced with `--manifest`, use `BUNDLE_REPORT_ONLY=1 node scripts/check-client-bundle.cjs path/to/dist`. Route closure is not network transfer. Use Node 22.22+ (CLI 8/preset 7 require at least 22.18).
 
 ## Stage 5 regression checks
 
