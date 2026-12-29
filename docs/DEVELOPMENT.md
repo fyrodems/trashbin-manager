@@ -142,3 +142,7 @@ Run `node --experimental-strip-types --test scripts/test-stage7b-design.cjs scri
 For exact comparable artifact measurements: `node scripts/check-client-bundle.cjs`. `node scripts/profile-stage7d.cjs` measures first/repeat navigation, transfer, GraphQL operations and browser lab metrics on an isolated seeded runtime. Lighthouse requires a separately pinned compatible CLI/browser; compare the same machine, fixture state and throttling preset. Do not claim real-device or field metrics from viewport emulation.
 
 For upcoming sandbox/write tests, use disposable databases only and follow [Stage 8](STAGE8.md). The public read-only smoke tests retain their existing purpose until a coordinated release.
+
+## Stage 8A audit coverage
+
+Run `node --test scripts/test-stage8a-audit.cjs` from the repository root to reconcile the mutation/query source inventory against [the living workflow register](WORKFLOWS.md#stage-8a--audited-operation-register). It needs only Node, not a running service or database. It checks inventory coverage and the unexported duplicate; it does not prove permissions or runtime behavior. Update the register and the planned test contract as commands evolve in B–D; keep the existing full regression suite mandatory before deployment.

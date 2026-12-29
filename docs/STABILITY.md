@@ -2,7 +2,7 @@
 
 ## Current baseline
 
-Stages 1–7 are complete for the synthetic **read-only** portfolio scope. The next approved work is [Stage 8 — Interactive Demo & Functional Restoration](STAGE8.md). No Stage 8 implementation or permission change has occurred. The current app is not ready for real personal data.
+Stages 1–7 are complete for the synthetic **read-only** portfolio scope. The next approved work is [Stage 8 — Interactive Demo & Functional Restoration](STAGE8.md). PR A completed the static functional/security audit; no runtime Stage 8 implementation or permission change has occurred. See the [operation register](WORKFLOWS.md#stage-8a--audited-operation-register) and [write-release blockers](SECURITY.md#stage-8a--security-review-and-write-release-blockers). The current app is not ready for real personal data.
 
 The last verified application release (2026-12-29) is [PR #12](https://github.com/fyrodems/trashbin-manager/pull/12#issuecomment-8180998026), merge SHA `fff40d53effb0f80953e8e9854d29c3e1fd0bacd`. [Main CI](https://github.com/fyrodems/trashbin-manager/actions/runs/52489107466) and [hosted verification](https://github.com/fyrodems/trashbin-manager/actions/runs/52490702935) passed; Render deploy `dep-dcpnn42vcj2c73c7jl50` was live. Hosted checks covered six API roles, guards, cross-role isolation and six representative desktop/mobile browser workflows without mutations or unexpected 5xx. This is a release record, not a guarantee of current uptime.
 

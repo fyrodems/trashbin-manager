@@ -1,6 +1,6 @@
 # Stage 8 — Interactive Demo & Functional Restoration
 
-**Status: approved plan, implementation not started (2026-12-29).**
+**Status: PR A static audit completed (2026-12-29); runtime implementation not started.**
 
 ## 1. Goal and boundaries
 
@@ -91,10 +91,17 @@ Each PR has a bounded scope, tests and review. Keep feature gates closed by defa
 
 ## 7. Progress
 
-- [ ] PR A — audit
+- [x] PR A — audit (static inventory and restoration contracts; public gates unchanged)
 - [ ] PR B — sandbox infrastructure
 - [ ] PR C — resident & municipal workflows
 - [ ] PR D — organization & administration
 - [ ] PR E — release
 
 Implementation-specific decisions and evidence belong in the PR and living docs. Do not accumulate separate per-PR state documents. Historical stages 1–7 are indexed in [Stability](STABILITY.md).
+
+### PR A outcome and handoff to B (2026-12-29)
+
+- [Workflow register](WORKFLOWS.md#stage-8a--audited-operation-register): 70 mutation source files (69 registered leaves, one orphan duplicate), 35 query resolver files, 75 textual client mutation declarations (74 match input types, one commented outdated PIN declaration), six role views, UI gates and HTTP routes reconciled. The matrix defines target actor, relationship, validation, transition, transactional effects, and positive/negative acceptance for each group and leaf.
+- [Security review](SECURITY.md#stage-8a--security-review-and-write-release-blockers): 14 prioritized findings, migration plan, ten shared acceptance test categories, and dependency decision. No candidate leaf is enabled or certified. Deferred legacy password, PIN, recovery and public registration must stay unavailable; synthetic-only contact fields and generated non-login domain actors preserve the six canonical identities. Missing organization-owned contract/rate, shelter/bin and revoke workflows need dedicated scoped commands rather than broader official rights.
+- Static verification: `node --test scripts/test-stage8a-audit.cjs` passed 3/3 tests against the retrieved baseline resolver files and audited documentation. Local Git clone was unavailable; source was retrieved via GitHub API. No database or application tests were executed in this audit, and the known advisory was evaluated using the lockfile and vendor advisory, not a fresh installed-dependency audit. The existing release and read-only protections are unchanged.
+- B is next: settle isolated database/schema choice via disposable two-slot proof, persistent leases/generation fencing, request-specific context including identity helpers, atomic reset and fixture fingerprint, separate credentials, aggregate pool/resources, strict single-command allowlist and CSRF. Resolve the identified high GraphQL Tools advisory with a tested supported dependency change prior to write exposure. Do not provision or mutate hosted services until the exact synthetic targets and plan are authorized. Do not begin C/D before B's isolation gate passes.
