@@ -79,7 +79,7 @@ The frontend bundle runs via Vite, while `npm run typecheck` independently check
 
 See [architecture](ARCHITECTURE.md) for the code map and [workflows](WORKFLOWS.md) for functional scenarios.
 
-## Stage 2 regression tests
+## API and browser regression tests
 
 The CI job uses a temporary PostgreSQL 16 service, migrates it, seeds it
 twice (to check that the synthetic fixtures are idempotent), starts the
@@ -109,17 +109,17 @@ Set `SMOKE_URL` if the isolated application uses a different origin, and
 The default target is `http://127.0.0.1:4000`. These regression checks do not
 certify production write workflows or replace a full authorization audit.
 
-## Stage 3 local runtime
+## Local read-only runtime
 
 Use Node 22.22+ and npm. For a disposable demo create and seed with an owner connection, then provision `trashbin_demo_reader` using [the deployment guide](DEPLOYMENT.md). Set DATABASE_URL to the reader URL before starting the server or invoking `node scripts/smoke-db.cjs`. Startup rejects writable credentials. Do not use any hosted database for DB regression tests.
 
 After server schema generation, run `npm run codegen --prefix client` and commit the regenerated GraphQL artifacts. CI checks the artifacts against regeneration. Run `node --test scripts/test-demo-traffic.cjs` after the server build.
 
-## Stage 4 architecture checks
+## Architecture and build checks
 
 GraphQL client code uses the generated operation types from `client/src/gql/graphql.ts`; the former hand-maintained DocumentNode directories were removed. Keep named operations in named `graphql` template-literal calls so codegen and the Vite optimizer can locate them. Run `node --test scripts/test-demo-traffic.cjs scripts/test-waste-reports.cjs` after the backend build and `node scripts/check-client-bundle.cjs` after the client build. The Stage 7D bundle check reads Vite’s manifest and walks transitive static imports, measures raw and gzip bytes, and gates entry, largest initial chunk and representative route closures. For a historical build produced with `--manifest`, use `BUNDLE_REPORT_ONLY=1 node scripts/check-client-bundle.cjs path/to/dist`. Route closure is not network transfer. Use Node 22.22+ (CLI 8/preset 7 require at least 22.18).
 
-## Stage 5 regression checks
+## Session and release regression checks
 
 The same `scripts/smoke-ui.cjs` now tests failed logout recovery, pending
 requests, cookie removal and role switching within the same tab, plus
@@ -127,16 +127,18 @@ reload and anonymous protected-route checks. Run it with the pinned
 Playwright version above; CI performs the isolated browser checks even if
 the local browser is unavailable. The server unit suite also checks
 sanitized HTTP and GraphQL telemetry. For hosted health and exact release
-identity use the [release runbook](DEPLOYMENT.md#release-runbook-stage-5).
+identity use the [release runbook](DEPLOYMENT.md#release-runbook).
 
-### Portfolio demo fixtures (Stage 6.5)
+### Portfolio demo fixtures
 
-After the baseline seed, run `DEMO_MODE=true npm run demo:seed:portfolio` in `server` against an isolated synthetic database with owner credentials. To run the enriched smoke suite, set `SMOKE_EXPECT_PORTFOLIO=1` for `scripts/smoke-db.cjs`, `scripts/smoke-demo.mjs` and `scripts/smoke-ui.cjs`. CI first runs Stage 6 integration tests on the baseline, then tests enrichment and reruns the role smoke suite on the enriched database. See [Stage 6.5](STAGE6.5.md).
+After the baseline seed, run `DEMO_MODE=true npm run demo:seed:portfolio` in `server` against an isolated synthetic database with owner credentials. To run the enriched smoke suite, set `SMOKE_EXPECT_PORTFOLIO=1` for `scripts/smoke-db.cjs`, `scripts/smoke-demo.mjs` and `scripts/smoke-ui.cjs`. CI first runs Stage 6 integration tests on the baseline, then tests enrichment and reruns the role smoke suite on the enriched database. The seed adds reserved fictional IDs and preserves existing timestamps and rows on rerun; it is not a reset. Fresh histories are anchored at seeding time. The enriched profile contains 156 synthetic users (six selectable), five communities, 44 shelters, 219 cards, 810 rates and 4,812 readings. Run `node scripts/test-demo-portfolio.cjs` as part of isolated CI to verify exact counts, idempotency and relationships. See [historical fixture detail](https://github.com/fyrodems/trashbin-manager/blob/fff40d53effb0f80953e8e9854d29c3e1fd0bacd/docs/STAGE6.5.md).
 
-## Stage 7 final frontend verification
+## Frontend verification
 
 Run `node --experimental-strip-types --test scripts/test-stage7b-design.cjs scripts/test-stage7e-unit.cjs` for shared tokens, formatters, status presentation, filtered pagination and raw fraction aggregation. Existing unit and integration suites remain mandatory. Use the same pinned Playwright as above plus `@axe-core/playwright@4.10.2` for `node scripts/test-stage7d-ui.cjs`.
 
 `node scripts/test-stage7e-ui.cjs` covers all six roles, selected read workflows, desktop and mobile routes, history, filter controls, disabled writes and controlled read-failure recovery. It executes against the baseline before enrichment and again on the enriched profile in CI, with reader credentials. The public-host mode skips artificial request failures. Install dependencies in the isolated tools directory, not the application runtime. `SCREENSHOT_DIR=docs/screenshots` captures real JPEGs (1280×800 desktop, 390×844 mobile); use only fictional fixture data. CI stores a short-retention screenshot artifact.
 
 For exact comparable artifact measurements: `node scripts/check-client-bundle.cjs`. `node scripts/profile-stage7d.cjs` measures first/repeat navigation, transfer, GraphQL operations and browser lab metrics on an isolated seeded runtime. Lighthouse requires a separately pinned compatible CLI/browser; compare the same machine, fixture state and throttling preset. Do not claim real-device or field metrics from viewport emulation.
+
+For upcoming sandbox/write tests, use disposable databases only and follow [Stage 8](STAGE8.md). The public read-only smoke tests retain their existing purpose until a coordinated release.

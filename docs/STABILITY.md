@@ -1,69 +1,38 @@
-# Stage 2 — stability and security
+# Stability, verification and release history
 
-This work builds on the deployed stage 1 portfolio demo. The acceptance target is a reproducible **synthetic, read-only** demonstration, not production readiness for real municipal data.
+## Current baseline
 
-## Workstreams
+Stages 1–7 are complete for the synthetic **read-only** portfolio scope. The next approved work is [Stage 8 — Interactive Demo & Functional Restoration](STAGE8.md). No Stage 8 implementation or permission change has occurred. The current app is not ready for real personal data.
 
-1. Frontend: eliminate the 138 TypeScript errors; retain working dashboard, form, chart and GraphQL interactions. Make typechecking mandatory in CI.
-2. Backend: harden demo requests, JWTs, cookies and role/relationship scopes; reject writes independently at HTTP and database-client layers; stop exposing PINs; replace SQL Server-only dashboard reads with PostgreSQL-compatible Prisma queries.
-3. Dependencies: remove unused packages, update compatible versions and lockfiles, audit runtime dependencies; do not force incompatible upgrades merely to reduce an audit count.
-4. Verification: build both applications, migrate a disposable PostgreSQL database and seed it twice, exercise permitted and denied API requests for every role, then smoke-test dashboard navigation and logout in Chromium. Run the same checks in GitHub Actions before merging.
+The last verified application release (2026-12-29) is [PR #12](https://github.com/fyrodems/trashbin-manager/pull/12#issuecomment-8180998026), merge SHA `fff40d53effb0f80953e8e9854d29c3e1fd0bacd`. [Main CI](https://github.com/fyrodems/trashbin-manager/actions/runs/52489107466) and [hosted verification](https://github.com/fyrodems/trashbin-manager/actions/runs/52490702935) passed; Render deploy `dep-dcpnn42vcj2c73c7jl50` was live. Hosted checks covered six API roles, guards, cross-role isolation and six representative desktop/mobile browser workflows without mutations or unexpected 5xx. This is a release record, not a guarantee of current uptime.
 
-## Local verification
+## Regression contract
 
-- Frontend: 0 TypeScript errors; Vite production build passes. Vite still warns about large chunks and ignored router module-level directives; bundle optimization is out of scope.
-- Backend: production build passes; disposable PostgreSQL 16 migrations and two consecutive seed runs pass.
-- API: all six roles pass representative reads, cross-role/community denials, malformed and mutation requests. The compiled Prisma runtime rejects direct writes and raw SQL.
-- Chromium: all six roles pass login, dashboard, fixture content, restricted-route redirect, logout and reload checks with no uncaught browser errors or HTTP 5xx. Fixed a logout regression caused by expected auth errors on Apollo active-query refetches.
+- Reproducible lockfile installs, both builds, codegen consistency and the frontend bundle budget.
+- Disposable PostgreSQL migration, baseline seed idempotency, enriched fixture integrity and idempotency, independent reader DB privileges, authorization and request budget tests. Run both baseline and enriched profiles before release.
+- Six role browser/API flows, deny unrelated community/role resources, fail-closed invalid discovery, failed/partial queries, filters, route history and logout/reload/role switch including held requests.
+- Responsive layout at 320–1920 CSS px, keyboard navigation, chart text alternatives and automated axe checks. See [Development](DEVELOPMENT.md) for commands, [Security](SECURITY.md) for controls and [Deployment](DEPLOYMENT.md) for exact-SHA release gates.
 
-## Dependency findings
+## Remaining issues
 
-Snapshot from npm audit on 2026-12-27; advisory counts can change and include transitive dependents of the same underlying issue.
+- Latest measured initial JS ~530 kB and login closure ~535 kB (raw built bytes). Local Lighthouse login mobile 82 / desktop 99 (two runs each); mobile LCP ~4.81 s vs 2.5 s goal. Some dashboard CLS samples >0.1. No field SLA, physical-device or full WCAG certification.
+- Latest recorded audit (2026-12-29): client runtime 0, full 3 moderate; server runtime 1 high, full 1 high and 2 moderate. Apollo transitive `@graphql-tools/utils` advisory GHSA-c4qx-w738-7hr3; automatic fix selects an older major and is not a safe forward patch. Keep trusted codegen inputs; re-audit compatible updates, especially before enabling writes.
+- Render CI-gated auto-deploy repeatedly missed releases despite being enabled. Exact-SHA manual fallback is documented; root cause remains unconfirmed.
+- Legacy mutation ownership, state transitions, card links/rental history and account/PIN handling require audit. Do not loosen permissions to make legacy writes work. Real-data readiness is out of scope.
 
-| Scope | Before | After | Critical after |
-| --- | ---: | ---: | ---: |
-| Client, production dependency tree | 65 | 3 (high) | 0 |
-| Server, production dependency tree | 32 | 5 (4 high, 1 moderate) | 0 |
-| Root, including development dependencies | — | 0 | 0 |
+## Completed milestones and immutable references
 
-React Router is upgraded to 7, and GraphQL and several server libraries are updated. The client chart package remains on a compatible G2Plot 2.4.35; the audit-suggested downgrade fails the Vite build because the legacy plots package imports a missing chart export. Its transitive `fmin` / old Rollup chain remains flagged. Plan a chart-library migration separately. The remaining server advisories concern Apollo and transitive GraphQL tooling; the audit-suggested major Apollo upgrade requires changes to Node, GraphQL and Express integrations beyond this stability pass. The full client audit (including development dependencies) was also completed: 64 findings (2 critical, 52 high, 6 moderate, 4 low). The critical findings affect Vite 4 and `shell-quote` via GraphQL Code Generator; they are outside the production dependency tree but still matter for development and build safety. Do not expose the Vite development server or process untrusted codegen inputs. Prioritize a supported Vite/plugin and codegen migration, with fresh build and browser verification, before expanding the demo. These counts are not a blanket claim of security.
+Historical working plans and measurements are no longer duplicated in the current docs tree. They remain intact at the Stage 7 release commit; PRs contain the detailed implementation and verification records.
 
-## Decisions and limits
+| Milestone | PR | Historical document |
+| --- | --- | --- |
+| 1 — restore portfolio build | [#1](https://github.com/fyrodems/trashbin-manager/pull/1) | — |
+| 2 — stability and security | [#2](https://github.com/fyrodems/trashbin-manager/pull/2) | [Historical stability](https://github.com/fyrodems/trashbin-manager/blob/fff40d53effb0f80953e8e9854d29c3e1fd0bacd/docs/STABILITY.md) |
+| 3 — modernize and harden | [#3](https://github.com/fyrodems/trashbin-manager/pull/3) | [Stage 3](https://github.com/fyrodems/trashbin-manager/blob/fff40d53effb0f80953e8e9854d29c3e1fd0bacd/docs/STAGE3.md) |
+| 4 — architecture and performance | [#4](https://github.com/fyrodems/trashbin-manager/pull/4) | [Stage 4](https://github.com/fyrodems/trashbin-manager/blob/fff40d53effb0f80953e8e9854d29c3e1fd0bacd/docs/STAGE4.md) |
+| 5 — sessions and releases | [#5](https://github.com/fyrodems/trashbin-manager/pull/5) | [Stage 5](https://github.com/fyrodems/trashbin-manager/blob/fff40d53effb0f80953e8e9854d29c3e1fd0bacd/docs/STAGE5.md) |
+| 6 — backend integrity | [#6](https://github.com/fyrodems/trashbin-manager/pull/6) | [Stage 6](https://github.com/fyrodems/trashbin-manager/blob/fff40d53effb0f80953e8e9854d29c3e1fd0bacd/docs/STAGE6.md) |
+| 6.5 — enriched fixtures | [#7](https://github.com/fyrodems/trashbin-manager/pull/7) | [Stage 6.5](https://github.com/fyrodems/trashbin-manager/blob/fff40d53effb0f80953e8e9854d29c3e1fd0bacd/docs/STAGE6.5.md) |
+| 7 — frontend modernization and verification | [#8](https://github.com/fyrodems/trashbin-manager/pull/8), [#9](https://github.com/fyrodems/trashbin-manager/pull/9), [#10](https://github.com/fyrodems/trashbin-manager/pull/10), [#11](https://github.com/fyrodems/trashbin-manager/pull/11), [#12](https://github.com/fyrodems/trashbin-manager/pull/12) | [Stage 7](https://github.com/fyrodems/trashbin-manager/blob/fff40d53effb0f80953e8e9854d29c3e1fd0bacd/docs/STAGE7.md) |
 
-- The public demo is deliberately read-only. Legacy password recovery and the broad housing-association resident search are disabled with explicit UI notices until a safe, scoped replacement exists.
-- Representative route and API smoke tests do not certify every business workflow or real-data isolation. No real data, live database configuration or live service is modified by this branch.
-- Keep the existing deployment until the stage 2 PR passes CI and is reviewed. See [SECURITY.md](SECURITY.md) for the residual risks and real-data prerequisites.
-- Next stage: modernize the critical development toolchain, chart and server dependency stacks, implement a least-privilege demo DB credential, add bounded pagination, rate limiting, monitoring and scoped write-workflow tests before considering production use.
-
-## Stage 3 follow-up
-
-See [STAGE3.md](STAGE3.md) for the next implementation and its verification. Stage 2 audit counts above remain historical.
-
-## Stage 4 follow-up
-
-See [STAGE4.md](STAGE4.md) for the architecture refactoring, code splitting, GraphQL migration, report service and residual technical debt.
-
-## Stage 5 follow-up
-
-See [STAGE5.md](STAGE5.md) for session boundaries, dependency investigation,
-telemetry and the release acceptance criteria. The
-[deployment runbook](DEPLOYMENT.md#release-runbook-stage-5) gates rollout on
-the exact successful main CI commit; completion requires actual hosted
-verification.
-
-## Stage 6 follow-up
-
-See [STAGE6.md](STAGE6.md) for backend scope/services, nested address
-pagination, fail-closed query budgets, PostgreSQL migration and local
-query plan measurements. Stage 6 requires an authorized live migration
-before merging/deploying; the public demo remains synthetic and read-only.
-
-## Stage 6.5 — portfolio demo data
-
-Before Stage 7, enrich the live demo with the optional additive synthetic data profile documented in [Stage 6.5](STAGE6.5.md). Keep the original six login identities, validate all role views and the existing Stage 6 budgets on both profiles, and verify an exact live release before any owner-only data write. This milestone does not supersede Stage 7 or open the production gate.
-
-## Stage 7 — frontend quality and portfolio polish
-
-See [STAGE7.md](STAGE7.md) for the implemented frontend milestone, measured bundle and accessibility changes, ordered PRs A–E, acceptance coverage, release evidence and documented exceptions. Earlier warning and dependency counts are historical. The synthetic read-only demo boundary remains mandatory.
-
-Stage 7E adds both-profile UI/API verification, controlled error recovery and real screenshot artifacts. The 2026-12-29 audit reports client runtime 0, client full 3 moderate; server runtime 1 high, server full 1 high and 2 moderate (package findings, not independent exploit counts). The high finding is the Apollo transitive `@graphql-tools/utils`; the offered fix downgrades 12.0.1 to 10.10.0 and adds a dependency, not an ordinary forward patch. Do not apply a forced downgrade without separately evaluating compatibility and upstream fixes. Client development codegen remediation proposes a major downgrade; keep trusted inputs. See SECURITY for constraints.
+Keep the current architecture, development, deployment, security and workflow guides accurate. Record new implementation decisions in the active plan and release evidence in the corresponding PR.

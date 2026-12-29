@@ -53,7 +53,7 @@ These scenarios are a proposed regression checklist, not evidence that automated
 
 See [full English documentation](../documentationEN.md) or [Polish documentation](../documentationPL.md).
 
-## Verified demo workflows (Stage 7)
+## Verified current demo workflows
 
 | Role | Read-only acceptance paths |
 | --- | --- |
@@ -65,3 +65,7 @@ See [full English documentation](../documentationEN.md) or [Polish documentation
 | Administrator | Card orders, shelters, owners and officials; write controls disabled |
 
 `smoke-ui`, `test-stage7a-ui`, `test-stage7d-ui`, and `test-stage7e-ui` provide overlapping regression coverage across these paths, error/empty states, role changes and responsive views. Not every legacy dialog is exercised or every fixture relation asserted in UI; the backend integration tests independently enforce representative scopes and integrity.
+
+## Planned restoration
+
+[Stage 8](STAGE8.md) is the active plan to restore these historical business workflows through isolated sandbox sessions, preserving all six roles. The current live demo does not perform those writes.

@@ -13,13 +13,13 @@ One free Render Web Service serves both the Vite bundle and Express GraphQL API 
 5. Enter the **reader** PostgreSQL connection string as DATABASE_URL on Render; use the standard PostgreSQL connection URL with SSL required. Render generates separate token secrets. Confirm the service plan is Free. Startup refuses writable credentials and no longer performs migrations or seeds.
 6. Verify /api/health and select each role at /login. Run node scripts/smoke-demo.mjs locally against an explicitly authorized demo.
 
-For an existing Stage 2 deployment, pause automatic deploys before changing configuration. Prepare the reader first, then deploy Stage 3 with the reader credential and runtime-only start command together. Do not start Stage 2 using the reader (its old startup runs migrations/seeding). Reapply the grants as migration owner after future migrations and verify startup. To roll back, coordinate the previous build and its configuration; never put the owner credential into a Stage 3 runtime.
+Reapply the grants as migration owner after migrations and verify startup. Coordinate credential, configuration and compatible app revisions before rollout; never put the owner credential into the runtime.
 
 Render Free may sleep after inactivity; the first visit may take roughly a minute. Neon Free has storage and usage limits. Neither service is guaranteed unlimited or indefinitely free.
 
 ## Security and scope
 
-DEMO_MODE=true is required for public production startup. The database must contain exactly the six synthetic role accounts. Demo sessions are signed, cookies are HttpOnly and Secure in production, and GraphQL mutations are rejected at the HTTP boundary, with an independent read-only Prisma runtime guard. There is deliberately no public reset or shared-data write endpoint. Visitors browse real application views backed by a separate PostgreSQL database. The legacy authorization and password recovery code has not been fully audited for production use; do not enable production mode with real data.
+DEMO_MODE=true is required for public production startup. The database must contain the six canonical public role identities and may contain only the reserved synthetic fixture actors; additional actors never authenticate. Demo sessions are signed, cookies are HttpOnly and Secure in production, and GraphQL mutations are rejected at the HTTP boundary, with an independent read-only Prisma runtime guard. There is deliberately no public reset or shared-data write endpoint. Visitors browse real application views backed by a separate PostgreSQL database. The legacy authorization and password recovery code has not been fully audited for production use; do not enable production mode with real data.
 
 The original SQL Server schema/migrations remain in server/prisma for reference. The active demo schema and baseline are under server/prisma/postgresql. Existing SQL Server records are not migrated.
 
@@ -35,7 +35,7 @@ Use node scripts/smoke-demo.mjs with the server running. The check covers health
 
 For browser smoke tests, install Playwright in an isolated development environment and run `node scripts/smoke-ui.cjs` while the app is running. Set `SMOKE_URL` to test a hosted deployment, and `CHROMIUM_PATH` to point to a compatible local Chromium if needed.
 
-## Release runbook (Stage 5)
+## Release runbook
 
 For the existing synthetic demo only; do not change the runtime reader URL,
 secrets, plan or database as part of this release.
@@ -73,11 +73,9 @@ secrets, plan or database as part of this release.
    live UI coverage from an API run.
 5. On failed deploy or smoke, keep the previous known-good service if Render
    has preserved it. If necessary use Render's rollback/redeploy of the last
-   verified live SHA; confirm its deploy ID, health and API smoke. Stage 4
-   did not emit the SHA header: verify rollback SHA directly in Render and
-   omit EXPECTED_RELEASE_SHA for smoke on that older release. Keep the
-   reader credential; never roll back to the old migration-at-start Stage 2
-   process using owner credentials. Record failure, recovery and follow-up
+   verified live SHA; confirm its deploy ID, health and API smoke. Keep the
+   reader credential and rollback only to a compatible verified build. Never
+   use owner credentials for serving public requests. Record failure, recovery and follow-up
    before another release.
 6. In Render review health events, deployment-failure alerts and logs for
    fixed `demo_request` categories, 5xx/429 and latency. Review
@@ -91,32 +89,24 @@ secrets, plan or database as part of this release.
 Release evidence: merged SHA and CI URL; Render settings and deploy ID;
 actual deployed SHA; health/API result (including all six roles); browser
 coverage and any observed limitations; rollback target. Do not check off
-Stage 5 without collecting the evidence.
+a release without collecting the evidence.
 
-## Migration prerequisite (Stage 6)
+## Schema migrations
 
-Unlike Stage 5, Stage 6 requires a database schema upgrade. Do not merge
-while Render auto-deploy can publish a build against the old schema:
-startup rejects missing integrity constraints. On the authorized isolated
-synthetic Neon branch, first verify the target and backup/restore point,
-check for mismatched contract communities, address owners and ambiguous
-rates, then run `npm run db:deploy --prefix server` with the migration
-owner URL in a private environment. Reapply
-`server/prisma/postgresql/demo-runtime.sql` as owner and confirm reader
-privileges. Use the existing reader URL only for runtime; the app adds
-PostgreSQL timeout options itself, verifies their effective values at
-startup, and limits its connection pool. Provider support for the options
-must be confirmed by actual deployment health. Do not proceed if migration
-or verification fails. Follow the Stage 5 runbook for exact-SHA deploy,
-main CI and smoke; rollback app to Stage 5 if necessary. See
-[STAGE6.md](STAGE6.md) for details.
+Pause automatic deploy before a migration/configuration transition that would allow incompatible code to start. Verify the isolated synthetic target and backup/restore point; test upgrade and rollback on a disposable database first. Check inconsistent contract communities, address owners and ambiguous rate parents before the integrity migration. Run `npm run db:deploy --prefix server` privately with the migration owner URL, reapply `server/prisma/postgresql/demo-runtime.sql`, verify reader privileges, integrity constraints and effective PostgreSQL timeouts. Do not proceed on failure. Coordinate exact-SHA rollout and rollback with the schema version; keep the owner credential outside Render. [Historical migration detail](https://github.com/fyrodems/trashbin-manager/blob/fff40d53effb0f80953e8e9854d29c3e1fd0bacd/docs/STAGE6.md).
 
-## Optional portfolio enrichment (Stage 6.5)
+## Portfolio fixture enrichment
 
-Follow the ordered and snapshot-protected procedure in [Stage 6.5](STAGE6.5.md). Deploy the compatible build before running the owner-only portfolio seed; never start the old Stage 6 build on an enriched database. The runtime remains strictly read-only.
+1. On a dedicated, migrated and baseline-seeded synthetic DB, run baseline CI plus enriched integrity/idempotency, scope and browser tests.
+2. Deploy compatible code and verify exact SHA and all six roles before adding enriched fixture identities. Older pre-enrichment builds reject those identities.
+3. Take a verified backup/restore point within the free quota; rehearse on an isolated DB. Using the owner credential, run `DEMO_MODE=true npm run demo:seed:portfolio --prefix server`. The seed is guarded, transactional and additive, not a reset. Never put owner credentials on Render.
+4. Verify counts, rerun safely if necessary, use `SMOKE_EXPECT_PORTFOLIO=1 node scripts/smoke-demo.mjs`, inspect six dashboards and cross-scope denials. Runtime grants remain read-only.
+5. Rollback uses a compatible build or separately authorized restore before reverting to a pre-enrichment startup guard. No ad hoc deletion.
 
-## Stage 7 final portfolio release
+## Operational notes
 
-No migration, seed write, snapshot or configuration change is needed for PR E. Use the existing Render service and reader credential. Confirm PR and exact `main` CI, then check whether the CI-gated auto deploy actually started. PRs A–D repeatedly required a manual trigger even though Render reports `autoDeploy=yes`, `autoDeployTrigger=checksPass`; root cause is not confirmed. Inspect Render deploy events and connected GitHub integration/check visibility when a maintainer next reviews it; do not reconnect credentials or alter settings implicitly. If the event is missed, trigger once after confirming exact main SHA and no active/queued deploy. Do not duplicate an active automatic deployment.
+Render has repeatedly missed CI-gated automatic deploys with `autoDeployTrigger=checksPass`. Inspect events and integration/check visibility; do not reconnect credentials or alter settings implicitly. Trigger the exact verified SHA only when there is no active/queued deploy. Manual Hosted demo verification includes representative browser reads; run hosted checks sequentially to respect the limiter. Record the CI/deploy/health/API/UI evidence and rollback target in the release PR. [Last verified release](STABILITY.md).
 
-Once Render is `live`, verify the exact health SHA, six API roles, demo guards and cross-role isolation. The manual `Hosted demo verification` workflow also executes `scripts/test-stage7e-ui.cjs` with Playwright for representative hosted UI read workflows (no injected failures or mutation requests); scheduled checks remain health-only, not a keep-alive. Perform hosted checks sequentially to respect the demo limiter. Record the merge SHA, CI run, deploy ID, health, API and UI tests in the final PR conversation, linked from STAGE7, along with any limitations. Deployment rollback target is the preceding verified D commit.
+## Planned sandbox deployment
+
+[Stage 8](STAGE8.md) will need a separate approved provisioning, migration and rollback procedure for the writable sandbox pool. Until those controls pass, operate this read-only topology unchanged. Do not repurpose the current reader or connect the seed/migration owner to the public API.

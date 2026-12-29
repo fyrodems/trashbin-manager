@@ -15,7 +15,7 @@ flowchart LR
     P --> D[(PostgreSQL demo DB)]
 ```
 
-The same-origin topology is deployed as one Render web service and a dedicated Neon synthetic database; exact release evidence is tracked in [STAGE7.md](STAGE7.md).
+The same-origin topology is deployed as one Render web service and a dedicated Neon synthetic database; exact release evidence is tracked in [Stability](STABILITY.md).
 
 ## Technology stack
 
@@ -81,3 +81,7 @@ These are conceptual groups, not a substitute for the schema's actual foreign ke
 - Apollo owns server data; route-local selection and filters remain React state. Session replacement discards stale observers and cache. Query state distinguishes pending, failed, empty and successful reads.
 - Shared design tokens from `client/src/styles/designTokens.json`, typed route metadata, chart data tables, accessible read-only notice and a responsive shell.
 - Build artifact budgets follow Vite manifest static imports; actual timings vary by device, network and Free-tier wake-up.
+
+## Planned evolution
+
+[Stage 8](STAGE8.md) introduces a bounded pool of isolated writable demo workspaces while preserving the existing read-only master, stack and role-scoped API. This is a target architecture, not current behavior.

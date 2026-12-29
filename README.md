@@ -2,7 +2,7 @@
 
 A full-stack municipal waste shelter management portfolio project with six role-specific dashboards, waste statistics, access cards, contracts and administrative applications.
 
-**[Try the live demo](https://trashbin-manager-demo-elss.onrender.com/)** · [Source and architecture](docs/ARCHITECTURE.md) · [Verification and release](docs/STAGE7.md)
+**[Try the live demo](https://trashbin-manager-demo-elss.onrender.com/)** · [Source and architecture](docs/ARCHITECTURE.md) · [Verification and release](docs/STABILITY.md)
 
 Choose a role without entering credentials. All public demo data is synthetic, and business operations that change data are disabled. The free hosting plan may take a moment to wake up.
 
@@ -60,7 +60,7 @@ Follow [Development](docs/DEVELOPMENT.md) to create and seed a **disposable** Po
 - [Deployment](docs/DEPLOYMENT.md) — Render/Neon and exact-commit release runbook
 - [Stability](docs/STABILITY.md) and [Security](docs/SECURITY.md) — evidence and residual risks
 - [Workflows](docs/WORKFLOWS.md) — current read-only demo vs historical write scenarios
-- [Stage 7](docs/STAGE7.md) — performance, accessibility, tests and release evidence
+- [Stage 8](docs/STAGE8.md) — approved plan for isolated writable sandboxes and functional restoration; not yet implemented
 - Original functional documentation: [English](documentationEN.md) · [Polish](documentationPL.md)
 
-This is a portfolio demonstration, not production-ready or certified for real personal data. No production authorization or write-workflow certification is claimed; Stage 8 is a separate optional project.
+This is a portfolio demonstration, not production-ready or certified for real personal data. No production authorization or write-workflow certification is claimed; Stage 8 plans an interactive synthetic sandbox, not real-data production use.

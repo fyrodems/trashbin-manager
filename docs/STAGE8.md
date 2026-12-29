@@ -1,0 +1,100 @@
+# Stage 8 — Interactive Demo & Functional Restoration
+
+**Status: approved plan, implementation not started (2026-12-29).**
+
+## 1. Goal and boundaries
+
+Restore the actual business operations of all six roles, with genuine PostgreSQL writes, without allowing visitors to damage the default demo or other visitors' data. The existing public deployment remains synthetic and read-only until the sandbox is implemented, audited, tested and released. Stage 7 is complete for its portfolio scope; see [Stability](STABILITY.md) for the verified baseline.
+
+Keep React/TypeScript/Vite, Apollo/GraphQL/Nexus, Express, Prisma and PostgreSQL. Reuse the current UI and business model, not a localStorage imitation or a full multi-tenant rewrite. The current Render Free service remains the only web service. Keep the existing Neon Free project as a protected read-only master/fallback and provision a second Neon Free project for a bounded, reusable pool of isolated sandbox databases or schemas. Decide the precise isolation/storage/reset implementation in PR B based on a proof of concept; do not create a Neon branch per visitor. No real data, original SQL Server integration, paid service, automatic paid upgrade, or live external side effect is in scope. Real-data production readiness is a separate, unapproved project.
+
+## 2. Target experience
+
+- Start an independent anonymous demo workspace, select one of the six canonical synthetic identities without credentials, and use the normal forms and actions. Role switches and reloads stay in that workspace and keep committed changes.
+- Example: resident submits a card request, official in the same workspace reviews it, resident returns and sees the decision. A separate visitor sees the unchanged starting state.
+- Clearly show active/read-only mode, time remaining, start/reset demo and role selection; no claim of success on failed or unavailable writes. Reset requires confirmation and only affects the current workspace.
+- New/reused workspaces restore the same versioned enriched fixtures, including all six login identities, relationships and business data. Freeze the fixture reference/anchor for a given release (or explicitly define deterministic relative-date handling); do not use the additive seed alone as a reset.
+- Keep existing responsive UI, accessibility, scoped reads, GraphQL codegen, query budgets and role/menu behavior. Previously disabled workflows become available only when their backend capability is approved.
+
+## 3. Sandbox architecture
+
+```mermaid
+flowchart LR
+    A[Browser] --> R[Existing Render Free API and UI]
+    R --> S[Server-side session and lease manager]
+    S --> M[(Read-only master / browse fallback)]
+    S --> P[Bounded sandbox pool in separate Neon Free project]
+    P --> D1[(Slot 1)]
+    P --> D2[(Slot 2)]
+    P --> DN[(Up to 5 slots initially)]
+    F[Versioned synthetic fixture and reset process] --> P
+```
+
+A session is distinct from the chosen role. Persist leases and expiration in PostgreSQL so Render sleep/restarts do not lose the workspace. Bind the signed role token to the active lease/generation, derive the DB target server-side, and never trust a client-supplied slot/database/schema name. Refactor request context/auth and audit direct global Prisma imports; all workspace reads and writes must use the same validated request-specific target. No global mutable client selector.
+
+Use preprovisioned isolated slots with independent least-privilege runtime credentials; demonstrate cross-slot denial directly at the DB layer. Use separate owner/migration and reset privileges, never an owner credential for normal request execution or the master reader. Restrict reset to fixed validated synthetic slots; no arbitrary SQL/DDL endpoint. Scope admin access to the assigned workspace. Keep canonical demo identity selection server-controlled; created accounts are synthetic and not new public login identities. Protect canonical roles and reference data required to operate the demo.
+
+Atomic slot acquisition and lease generation prevent duplicate allocations and stale-token reuse. Reset/expiry must fence or drain in-flight work, invalidate old tokens and clear Apollo/identity state before a slot is reassigned. A reset failure quarantines the slot; do not return it to the pool until integrity and fixture fingerprint checks pass. Master access remains read-only at HTTP, Prisma and DB levels. Use bounded connection pools across all slots, transaction deadlines, lock/statement timeouts, admission limits and existing safe logging; verify aggregate resource use rather than multiplying the current per-process budgets.
+
+### Initial capacity and cost targets
+
+| Setting | Initial target (validate in PR B) |
+| --- | --- |
+| Concurrent writable workspaces | 5 |
+| Absolute session lifetime | 2 hours |
+| Inactivity expiry | 45 minutes |
+| Reset | On user request or before expired slot reuse |
+| Reclamation | Opportunistic on real requests, no paid worker or keep-alive |
+| Limits | Per-client allocation rate, bounded leases, record/mutation quotas, input sizes, bounded total connections and storage |
+| Pool exhausted / sandbox unavailable | Clearly labeled read-only master fallback; allow retry, never silently share a writable slot |
+
+Server-side expiry is authoritative; passive polling must not keep leases alive indefinitely. Keep only necessary anonymous session metadata and fictional inputs; expire visitor changes at reset/reclaim. Avoid external email, account recovery, integrations and notifications; simulate only when clearly labeled. Avoid storing actual personal information and disclose temporary retention.
+
+Budget: **0 PLN/month**; one existing Render Free service, two Neon Free projects, GitHub Actions within included limits. Provider quotas are not unlimited: [Neon plans](https://neon.com/docs/introduction/plans) and [Render Free](https://render.com/docs/free). At planning time Neon Free documents 1 GB storage and 100 CU-hours per project/month, 10 branches/project and 5 GB public transfer/project/month. Validate actual plan and headroom before provisioning; measure real storage, reset overhead, CPU, pooling, cold start and egress. Lower capacity or fall back to browse mode rather than incur charges. Never upgrade or add paid infrastructure without separate owner approval.
+
+## 4. Functional scope
+
+Audit against [workflows](WORKFLOWS.md), original functional documentation, actual schema/resolvers and existing UI; do not enable legacy mutations wholesale.
+
+| Role | Target restoration |
+| --- | --- |
+| Resident | Submit/cancel card, address, shelter and personal-data applications; manage own cards (including blocking) and allowed profile fields |
+| Official | Review/approve/reject applications, scoped resident management and eligible shelter/card changes |
+| Superofficial | Official functionality plus creating/managing officials in authorized municipality |
+| Company | Manage its shelters, bins, cards, contracts, rates, profile and card orders |
+| Housing cooperative | Organization functions plus authorized occupant relationships and card lending/return |
+| Administrator | Manage shelters, owners, superofficials and bulk card orders within workspace |
+
+For every operation define allowed actor, object/relationship scope, field validation, state transition, transactional atomicity, conflict/idempotency behavior, UI feedback and test coverage. Audit legacy ID generation, serialized card/shelter links, PIN/password handling and FK integrity. Mark any operation not safely restorable with an explicit reason and approved replacement/deferral. Broad unscoped resident search and real password recovery are not enabled.
+
+## 5. Delivery plan (ordered PRs)
+
+| PR | Scope | Acceptance gate |
+| --- | --- | --- |
+| A — Functional & Security Audit | Inventory every historical workflow, mutation, route, resolver and UI control; map roles, ownership, prerequisites and side effects; plan schema fixes, feature gates and tests. Evaluate outstanding dependency advisory before exposing writes. | Complete traceable operation matrix; threats/authorization and acceptance cases documented; no public write access or infra changes. |
+| B — Sandbox Infrastructure | Prototype and select isolated databases/schemas, fixed pool, fixture restoration, session/lease model, DB credentials, request context, role switch binding, reset/expiry/fallback and resource limits. | Two simultaneous sessions demonstrably isolated at API and DB layers; reset/expiry/stale-token and in-flight failure cases pass; restart survival; measured free-tier headroom; existing master remains read-only. No unaudited public mutations. |
+| C — Resident & Municipal Workflows | Restore audited resident, official and superofficial flows with transactional writes, validation, typed GraphQL and truthful UI feedback. | Authorized cross-role end-to-end application lifecycle works after refresh and role switch; object-level denials, invalid transitions, rollback and concurrency covered. |
+| D — Organization & Administration | Restore audited company, housing cooperative and administrator flows with integrity/ownership checks and synthetic-only account safeguards. | End-to-end card lending/return, card order review and shelter/contract/rate management; negative cross-role/community/workspace checks, conflict and integrity tests. |
+| E — Demo UX, Verification & Release | Session panel and countdown/reset/capacity management; polish all six roles; regression and security testing, resource measurements, docs and controlled release. | All acceptance gates below pass; exact PR/main CI, approved Free-tier provisioning, exact deployed SHA and controlled hosted verification; documented rollback and known limitations. |
+
+Each PR has a bounded scope, tests and review. Keep feature gates closed by default until the relevant controls and workflows pass. Production DB/Render changes require an explicit release plan and authorization covering the exact synthetic targets; do not loosen the current reader to enable writes. For PRs A–D use disposable CI/local environments and keep public defaults read-only until the final coordinated rollout.
+
+## 6. Final acceptance
+
+- All six roles can perform the approved write workflows, with actual committed PostgreSQL changes after reload and cross-role switch; rejected operations never fake success.
+- New visitors see identical versioned starting data. Two separate sessions cannot read, mutate or reset each other's data, even with guessed IDs, captured stale tokens, or administrative roles.
+- Master fixture data and other slots remain unchanged; reset and expiry are deterministic, atomic, idempotent and safe under concurrent requests. Crash/restart and reset failure do not expose prior data.
+- Verify all allowlisted mutations and deny non-allowlisted mutations; maintain object-level authorization, secure cookies, rate/complexity limits, redaction, bounded DB privileges, schema constraints, sanitized errors and no real external side effects. Include CSRF/origin handling and replay/concurrency tests.
+- Existing six-role API/UI, bundle, accessibility, codegen, database integrity, permission and session regressions pass on disposable baseline and enriched fixtures. Add full cross-role E2E and sandbox capacity/expiry/reset tests.
+- Confirm free-tier usage with realistic measured load; explain capacity/expiry, cold starts and fallback. No new paid obligations.
+- Release using [Deployment](DEPLOYMENT.md): reviewed PR, exact main CI, migrations/provisioning and rollback rehearsal, verified live SHA and hosted sandbox tests on isolated throwaway workspaces only. Record evidence in PR E and update the living docs; no claim of production readiness.
+
+## 7. Progress
+
+- [ ] PR A — audit
+- [ ] PR B — sandbox infrastructure
+- [ ] PR C — resident & municipal workflows
+- [ ] PR D — organization & administration
+- [ ] PR E — release
+
+Implementation-specific decisions and evidence belong in the PR and living docs. Do not accumulate separate per-PR state documents. Historical stages 1–7 are indexed in [Stability](STABILITY.md).
