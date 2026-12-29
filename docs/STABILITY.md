@@ -64,4 +64,6 @@ Before Stage 7, enrich the live demo with the optional additive synthetic data p
 
 ## Stage 7 — frontend quality and portfolio polish
 
-See [STAGE7.md](STAGE7.md) for the agreed, not-yet-implemented plan, priorities, baseline evidence, ordered substeps 7.1–7.8, PRs A–E, test strategy and acceptance criteria. The synthetic read-only demo boundary remains mandatory.
+See [STAGE7.md](STAGE7.md) for the implemented frontend milestone, measured bundle and accessibility changes, ordered PRs A–E, acceptance coverage, release evidence and documented exceptions. Earlier warning and dependency counts are historical. The synthetic read-only demo boundary remains mandatory.
+
+Stage 7E adds both-profile UI/API verification, controlled error recovery and real screenshot artifacts. The 2026-12-29 audit reports client runtime 0, client full 3 moderate; server runtime 1 high, server full 1 high and 2 moderate (package findings, not independent exploit counts). The high finding is the Apollo transitive `@graphql-tools/utils`; the offered fix downgrades 12.0.1 to 10.10.0 and adds a dependency, not an ordinary forward patch. Do not apply a forced downgrade without separately evaluating compatibility and upstream fixes. Client development codegen remediation proposes a major downgrade; keep trusted inputs. See SECURITY for constraints.

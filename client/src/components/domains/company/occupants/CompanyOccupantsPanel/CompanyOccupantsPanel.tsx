@@ -118,7 +118,7 @@ export const CompanyOccupantsPanel: React.FC<CompanyOccupantsPanelProps> = ({
           columns={columns}
           dataSource={tableData}
         />
-      ) : null}
+      ) : <p>Brak lokatorów w Twojej spółdzielni.</p>}
 
       <Divider>Wyszukaj nowego lokatora</Divider>
 

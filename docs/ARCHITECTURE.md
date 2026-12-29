@@ -15,20 +15,20 @@ flowchart LR
     P --> D[(PostgreSQL demo DB)]
 ```
 
-The diagram represents the intended application layers visible in the repository, not a verified running deployment.
+The same-origin topology is deployed as one Render web service and a dedicated Neon synthetic database; exact release evidence is tracked in [STAGE7.md](STAGE7.md).
 
 ## Technology stack
 
 | Layer | Technologies |
 | --- | --- |
 | UI | React 18, TypeScript, Ant Design, SCSS |
-| Navigation | React Router 6 |
-| Data access | Apollo Client, GraphQL |
+| Navigation | React Router 7 |
+| Data access | Apollo Client 3, GraphQL 16 |
 | Forms and charts | React Final Form, Chart.js |
-| Backend | Node.js, TypeScript, Express, Apollo Server 4, Nexus |
+| Backend | Node.js, TypeScript, Express, Apollo Server 5, Nexus |
 | Persistence | Prisma 5, PostgreSQL (demo); original SQL Server schema retained |
 | Authentication | JWT, cookies, bcrypt |
-| Tooling | Vite, GraphQL Code Generator, nodemon |
+| Tooling | Vite 7, GraphQL Code Generator 8 / client preset 7, nodemon |
 
 ## Code map
 
@@ -47,7 +47,7 @@ The diagram represents the intended application layers visible in the repository
 ## Request lifecycle
 
 1. React renders the relevant role-specific view.
-2. Apollo Client requests GraphQL data or submits a mutation.
+2. Apollo Client requests typed GraphQL reads; public-demo business mutations are disabled in UI and independently refused by the server and database reader.
 3. The server context reads the access-token cookie and resolves the user when present.
 4. Nexus field authorization can reject unauthorized requests with a FORBIDDEN GraphQL error.
 5. The domain resolver performs business operations through Prisma.
@@ -74,3 +74,10 @@ These are conceptual groups, not a substitute for the schema's actual foreign ke
 - [Development guide](DEVELOPMENT.md)
 - [Product workflows](WORKFLOWS.md)
 - [English functional documentation](../documentationEN.md)
+
+## Frontend quality boundary
+
+- Lazy guest login shell and role route chunks; the historical local credential form and authenticated Ant Design shell are not in the demo chooser’s static closure. Demo discovery must succeed before a role or local form appears.
+- Apollo owns server data; route-local selection and filters remain React state. Session replacement discards stale observers and cache. Query state distinguishes pending, failed, empty and successful reads.
+- Shared design tokens from `client/src/styles/designTokens.json`, typed route metadata, chart data tables, accessible read-only notice and a responsive shell.
+- Build artifact budgets follow Vite manifest static imports; actual timings vary by device, network and Free-tier wake-up.

@@ -1,61 +1,49 @@
 # Trashbin Manager
 
-**Municipal waste shelter management platform**
+A full-stack municipal waste shelter management portfolio project with six role-specific dashboards, waste statistics, access cards, contracts and administrative applications.
 
-A full-stack web application connecting residents, municipal officials, companies, housing cooperatives and administrators. It brings waste records, access cards, shelter management, contracts and administrative applications into a single system.
+**[Try the live demo](https://trashbin-manager-demo-elss.onrender.com/)** · [Source and architecture](docs/ARCHITECTURE.md) · [Verification and release](docs/STAGE7.md)
 
-![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![GraphQL](https://img.shields.io/badge/GraphQL-E10098?logo=graphql)
-![Prisma](https://img.shields.io/badge/Prisma-5-2D3748?logo=prisma)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-demo-4169E1?logo=postgresql&logoColor=white)
+Choose a role without entering credentials. All public demo data is synthetic, and business operations that change data are disabled. The free hosting plan may take a moment to wake up.
 
-## Features
+## Product preview
 
-| Area | Capabilities |
+![Trashbin Manager landing page, actual synthetic demo](docs/screenshots/landing.jpg)
+
+| Resident | Municipal official |
 | --- | --- |
-| Residents | Waste records, access cards, contracts and applications |
-| Municipal staff | Application review and municipal user management |
-| Organizations | Shelter access, contracts, rates and statistics |
-| Housing cooperatives | Occupant management and card lending |
-| Administration | Shelter ownership, official accounts and bulk card orders |
+| ![Resident dashboard](docs/screenshots/resident.jpg) | ![Official dashboard](docs/screenshots/official.jpg) |
+| Waste reports, cards, contracts, applications | Application queues, residents and shelters |
+| **Superofficial** | **Company** |
+| ![Superofficial dashboard](docs/screenshots/superofficial.jpg) | ![Company dashboard](docs/screenshots/company.jpg) |
+| Scoped official accounts and municipal workflows | Organization resources, bins, contracts and rates |
+| **Housing cooperative** | **Administrator** |
+| ![Association dashboard](docs/screenshots/association.jpg) | ![Admin dashboard](docs/screenshots/admin.jpg) |
+| Occupants, assigned access cards and statistics | Card orders, shelters, owners and officials |
+
+[Role chooser](docs/screenshots/role-chooser.jpg) · [Mobile resident dashboard (390 CSS px)](docs/screenshots/resident-mobile.jpg). Screenshots from the actual application running against isolated enriched fictional fixtures, not mockups; online seed dates and values can differ.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    A[React / TypeScript] -->|GraphQL| B[Apollo Server / Nexus]
-    B --> C[Prisma]
-    C --> D[(PostgreSQL)]
+    B[Browser: React 18 / TypeScript] -->|same-origin GraphQL + cookies| R[Render: Express 4 / Apollo Server 5]
+    R --> N[Nexus schema and scoped resolvers]
+    N --> P[Prisma 5 / read-only runtime]
+    P --> D[(Neon PostgreSQL synthetic data)]
+    CI[GitHub Actions: build and regression] --> R
 ```
 
-The client uses React Router, Apollo Client, Ant Design and SCSS. The server organizes GraphQL operations around business domains and uses Prisma for persistence.
+React Router 7, Vite 7, Apollo Client 3, Ant Design 5, Chart.js 4 and Sass power the client. The public guest experience does not load the authenticated shell. GraphQL Code Generator provides typed operations; isolated PostgreSQL reader grants independently block database writes in the hosted demo.
 
-## Documentation
+## Engineering highlights
 
-| Guide | Description |
-| --- | --- |
-| [Architecture](docs/ARCHITECTURE.md) | Technology stack, code map, request lifecycle and data model |
-| [Development](docs/DEVELOPMENT.md) | Dependencies, environment variables, scripts and known startup limitations |
-| [Stability report](docs/STABILITY.md) | Stage 2 scope, verification, dependency findings and next steps |
-| [Security](docs/SECURITY.md) | Demo safeguards and outstanding production requirements |
-| [Product workflows](docs/WORKFLOWS.md) | Roles, business scenarios and suggested acceptance checks |
-| [English functional documentation](documentationEN.md) | Original application and role descriptions |
-| [Polska dokumentacja funkcjonalna](documentationPL.md) | Oryginalny opis aplikacji i ról |
-
-## Repository layout
-
-```text
-trashbin-manager/
-├── client/      # React application
-├── server/      # GraphQL backend and Prisma schema
-├── docs/        # Technical documentation
-└── package.json # Shared development scripts
-```
+- Six role-scoped dashboards and independent browser sessions; session changes replace the document to discard prior-role Apollo state.
+- Shared design tokens, responsive navigation and accessible charts with textual alternatives; automated checks at 320–1920 CSS px.
+- Initial static JavaScript reduced from 774 kB (PR C) to approximately 530 kB (PR E), and direct demo login closure from 981 kB (PR D) to approximately 535 kB (PR E). These are raw built bytes, not a promise of field load times.
+- CI enforces bundle budgets, schema/codegen consistency, database integrity, permission barriers, and representative six-role browser/API workflows on baseline and enriched synthetic fixtures.
 
 ## Getting started
-
-Install dependencies from the repository root:
 
 ```sh
 npm ci --legacy-peer-deps
@@ -63,15 +51,16 @@ npm ci --prefix client --legacy-peer-deps
 npm ci --prefix server
 ```
 
-Before starting the application, configure the development database and token environment variables, and follow the [development guide](docs/DEVELOPMENT.md).
+Follow [Development](docs/DEVELOPMENT.md) to create and seed a **disposable** PostgreSQL database, set the runtime reader credentials, build both applications and execute the tests. Never use a real municipal database.
 
-## Project status
+## Documentation
 
-The repository contains an existing application implementation and historical functional documentation. The Vite bundle, backend build, local PostgreSQL demo API smoke tests and all six dashboard entry points in a headless browser have passed. The Render-hosted demo is live; its health endpoint and all six role API smoke tests passed against Neon PostgreSQL. Stage 2 adds a clean frontend typecheck, expanded API and browser regression coverage, dependency updates and stronger demo safety controls. See the [stability report](docs/STABILITY.md) for verification and remaining limitations. This is a synthetic-data portfolio demo, not a fully hardened production system. Historical demo credentials are not production credentials; do not reuse them.
+- [Architecture](docs/ARCHITECTURE.md) — stack, code map and request lifecycle
+- [Development](docs/DEVELOPMENT.md) — reproducible build and local tests
+- [Deployment](docs/DEPLOYMENT.md) — Render/Neon and exact-commit release runbook
+- [Stability](docs/STABILITY.md) and [Security](docs/SECURITY.md) — evidence and residual risks
+- [Workflows](docs/WORKFLOWS.md) — current read-only demo vs historical write scenarios
+- [Stage 7](docs/STAGE7.md) — performance, accessibility, tests and release evidence
+- Original functional documentation: [English](documentationEN.md) · [Polish](documentationPL.md)
 
-
-## Portfolio demo
-
-The project now includes a passwordless, read-only demo with six selectable roles and synthetic PostgreSQL data. The [deployment guide](docs/DEPLOYMENT.md) explains the Render Free and Neon Free setup. **[Open the live demo](https://trashbin-manager-demo-elss.onrender.com/)** — choose a role on the login screen, without entering credentials. Free hosting may have a cold start.
-
-Public demo mode is separate from historical production data and does not permit database-changing GraphQL operations.
+This is a portfolio demonstration, not production-ready or certified for real personal data. No production authorization or write-workflow certification is claimed; Stage 8 is a separate optional project.

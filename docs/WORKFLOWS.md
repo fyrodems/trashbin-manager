@@ -13,7 +13,11 @@ Trashbin Manager organizes waste shelter management around municipalities, resid
 | Housing cooperative | Organization workflows plus tenant relationships and lending access cards |
 | Administrator | Manage shelters, owners, superOfficials and bulk card orders |
 
-## Resident application
+## Historical product workflows (not enabled in public demo)
+
+The diagrams and write scenarios below describe legacy domain intent. The current public application only allows the role-scoped read workflows in the table further down. Disabled controls do not submit mutations.
+
+### Resident application
 
 ```mermaid
 flowchart TD
@@ -48,3 +52,16 @@ Residents and organizations can inspect relevant waste records or statistics. Co
 These scenarios are a proposed regression checklist, not evidence that automated tests already exist.
 
 See [full English documentation](../documentationEN.md) or [Polish documentation](../documentationPL.md).
+
+## Verified demo workflows (Stage 7)
+
+| Role | Read-only acceptance paths |
+| --- | --- |
+| Resident | Dashboard charts and contracts, yearly/period report controls, access cards, profile, application list and status filtering |
+| Official | Queue category/filter, search and paging, selected resident and history navigation, scoped shelters and archive |
+| Superofficial | Shared official views and scoped official list |
+| Company | Report period controls, address categories, assigned shelters, bins, contract expansion where present, cards and orders |
+| Housing cooperative | Shared organization views plus occupants, card relationships and contract details |
+| Administrator | Card orders, shelters, owners and officials; write controls disabled |
+
+`smoke-ui`, `test-stage7a-ui`, `test-stage7d-ui`, and `test-stage7e-ui` provide overlapping regression coverage across these paths, error/empty states, role changes and responsive views. Not every legacy dialog is exercised or every fixture relation asserted in UI; the backend integration tests independently enforce representative scopes and integrity.

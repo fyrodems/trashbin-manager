@@ -4,19 +4,18 @@ import { useState } from 'react'
 import { App, Button } from 'antd'
 import styles from './CompanyGarbageSearchForm.module.scss'
 import { FormModal } from '@/components/domains/common/FormModal'
-import { DateInput } from '@/components/domains/common/Inputs/DateInput'
+import { CalendarDateInput } from '@/components/domains/common/Inputs/CalendarDateInput'
+import { isCalendarRange } from '@/utils/calendarRange'
 
 export const CompanyGarbageSearchForm = ({ setPeriod }: { setPeriod: (period: { dateFrom: string; dateTo: string }) => void }) => {
   const { message } = App.useApp()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const handleSearch = async (values: { dateFrom?: string; dateTo?: string }) => {
-    const from = new Date(values.dateFrom ?? '')
-    const to = new Date(values.dateTo ?? '')
-    if (!Number.isFinite(+from) || !Number.isFinite(+to) || from > to) {
+    if (!values.dateFrom || !values.dateTo || !isCalendarRange(values.dateFrom, values.dateTo)) {
       await message.error('Błędne dane - uzupełnij poprawnie pola')
       return
     }
-    setPeriod({ dateFrom: from.toISOString(), dateTo: to.toISOString() })
+    setPeriod({ dateFrom: values.dateFrom, dateTo: values.dateTo })
     setIsModalOpen(false)
   }
 
@@ -26,12 +25,10 @@ export const CompanyGarbageSearchForm = ({ setPeriod }: { setPeriod: (period: { 
         <form onSubmit={handleSubmit}>
           <div className={styles.inputsWrapper}>
             <div>
-              <div className={styles.dateInputLabel}>Od</div>
-              <DateInput name={'dateFrom'} placeholder={'Od'} />
+              <CalendarDateInput name="dateFrom" label="Od" />
             </div>
             <div>
-              <div className={styles.dateInputLabel}>Do</div>
-              <DateInput name={'dateTo'} placeholder={'Do'} />
+              <CalendarDateInput name="dateTo" label="Do" />
             </div>
           </div>
           <div className={styles.actionWraper}>

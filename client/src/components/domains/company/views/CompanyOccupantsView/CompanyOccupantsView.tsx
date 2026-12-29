@@ -1,6 +1,7 @@
 import { useQuery } from '@apollo/client'
 import { CompanyOccupantsPanel } from '../../occupants/CompanyOccupantsPanel/CompanyOccupantsPanel'
 import { graphql } from '@/gql'
+import { QueryState } from '@/components/domains/common/QueryState'
 
 const findOccupantsQuery = graphql(`
   query CompanyOccupantsGets {
@@ -33,7 +34,8 @@ const findOccupantsQuery = graphql(`
 `)
 
 export const CompanyOccupantsView = () => {
-  const { data, refetch } = useQuery(findOccupantsQuery)
+  const { data, refetch, loading, error } = useQuery(findOccupantsQuery, { fetchPolicy: 'no-cache', notifyOnNetworkStatusChange: true })
+  if (loading || error) return <QueryState loading={loading} error={error} retry={refetch} />
   const occupants =
     data?.company?.occupants?.get?.filter(
       (occupant): occupant is NonNullable<typeof occupant> => occupant != null

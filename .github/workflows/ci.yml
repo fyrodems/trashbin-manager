@@ -38,7 +38,7 @@ jobs:
       - run: node --test scripts/test-demo-traffic.cjs scripts/test-waste-reports.cjs scripts/test-backend-boundaries.cjs
       - run: npm run codegen --prefix client
       - run: git diff --exit-code -- client/src/gql
-      - run: node --experimental-strip-types --test scripts/test-stage7b-design.cjs
+      - run: node --experimental-strip-types --test scripts/test-stage7b-design.cjs scripts/test-stage7e-unit.cjs
       - run: npm run typecheck --prefix client
       - run: npm run build --prefix client
       - run: node scripts/check-client-bundle.cjs
@@ -56,13 +56,31 @@ jobs:
         env:
           BACKEND_DB_TEST: "true"
         run: node --test scripts/test-backend-boundaries.cjs
-      - name: Enrich synthetic portfolio and verify seed integrity
-        run: node scripts/test-demo-portfolio.cjs
       - name: Provision isolated read-only runtime role
         run: |
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "CREATE ROLE trashbin_demo_reader LOGIN PASSWORD 'ci-reader-only'"
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f server/prisma/postgresql/demo-runtime.sql
-          echo 'DATABASE_URL=postgresql://trashbin_demo_reader:ci-reader-only@localhost:5432/trashbin_demo' >> "$GITHUB_ENV"
+      - name: Baseline demo acceptance (before enrichment)
+        env:
+          DATABASE_URL: postgresql://trashbin_demo_reader:ci-reader-only@localhost:5432/trashbin_demo
+          NODE_PATH: ${{ runner.temp }}/trashbin-smoke/node_modules
+          SMOKE_URL: http://127.0.0.1:4001
+        run: |
+          node scripts/smoke-db.cjs
+          (cd server && PORT=4001 exec node start.cjs) > /tmp/server-baseline.log 2>&1 &
+          server_pid=$!
+          trap 'result=$?; kill "$server_pid" 2>/dev/null || true; if [ "$result" -ne 0 ]; then cat /tmp/server-baseline.log; fi; exit "$result"' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4001/api/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:4001/api/health
+          node scripts/smoke-demo.mjs
+          node scripts/test-stage7e-ui.cjs
+      - name: Enrich synthetic portfolio and verify seed integrity
+        run: node scripts/test-demo-portfolio.cjs
+      - name: Use reader credentials for enriched demo runtime
+        run: echo 'DATABASE_URL=postgresql://trashbin_demo_reader:ci-reader-only@localhost:5432/trashbin_demo' >> "$GITHUB_ENV"
       - run: node scripts/smoke-db.cjs
         env:
           SMOKE_EXPECT_PORTFOLIO: "1"
@@ -99,3 +117,24 @@ jobs:
           curl -fsS http://127.0.0.1:4002/api/health
           node scripts/test-stage7b-ui.cjs
           node scripts/test-stage7d-ui.cjs
+      - name: Final role workflows and screenshot artifact (enriched demo)
+        env:
+          NODE_PATH: ${{ runner.temp }}/trashbin-smoke/node_modules
+          SMOKE_EXPECT_PORTFOLIO: "1"
+          SMOKE_URL: http://127.0.0.1:4003
+          SCREENSHOT_DIR: ${{ runner.temp }}/portfolio-screenshots
+        run: |
+          (cd server && PORT=4003 exec node start.cjs) > /tmp/server-final.log 2>&1 &
+          server_pid=$!
+          trap 'result=$?; kill "$server_pid" 2>/dev/null || true; if [ "$result" -ne 0 ]; then cat /tmp/server-final.log; fi; exit "$result"' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4003/api/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:4003/api/health
+          node scripts/test-stage7e-ui.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-screenshots
+          path: ${{ runner.temp }}/portfolio-screenshots
+          retention-days: 7

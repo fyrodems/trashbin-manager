@@ -6,10 +6,10 @@ import { AdminCardsOrders } from '../AdminCardsOrders/AdminCardsOrders'
 export const AdminView: React.FC = () => {
   return (
     <>
-      <DataSection title="Wnioski o pakiety kart">
+      <DataSection title="Wnioski o pakiety kart" reserve="table">
         <AdminCardsOrders />
       </DataSection>
-      <DataSection title="Altany i właściciele">
+      <DataSection title="Altany i właściciele" reserve="table">
         <AdminDumpstersList />
       </DataSection>
       <DataSection title="Konta i urzędnicy">

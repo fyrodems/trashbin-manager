@@ -1,11 +1,10 @@
 import { useQuery } from '@apollo/client'
-import { useState, useEffect } from 'react'
 import { UserPersonalDataApplicationList } from '../UserPersonalDataApplictionList/UserPersonalDataApplictionList'
 import { UserCardsApplictionList } from '../UserCardsApplictionList/UserCardsApplictionList'
 import { UserDumpsterApplictionList } from '../UserDumpsterApplictionList/UserDumpsterApplictionList'
 import { UserAddressApplictionList } from '../UserAddressApplictionList/UserAddressApplictionList'
-import { type UserApplications } from '../applicationsInterfaces'
 import { graphql } from '@/gql'
+import { QueryState } from '@/components/domains/common/QueryState'
 
 const findApplicationsQuery = graphql(`
   query UserApplicationsGet {
@@ -57,15 +56,9 @@ const findApplicationsQuery = graphql(`
 `)
 
 export const UserPanelApplications: React.FC = () => {
-  const { data } = useQuery(findApplicationsQuery)
-  const [applications, setApplications] = useState<UserApplications | null>(
-    null
-  )
-  useEffect(() => {
-    if (data?.user?.applications?.get) {
-      setApplications(data?.user?.applications?.get)
-    }
-  }, [data])
+  const { data, loading, error, refetch } = useQuery(findApplicationsQuery, { fetchPolicy: 'no-cache', notifyOnNetworkStatusChange: true })
+  const applications = data?.user?.applications?.get
+  if (loading || error || !applications) return <QueryState loading={loading} error={error} retry={refetch} />
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
       <UserDumpsterApplictionList applicationList={applications?.dumpsters} />
