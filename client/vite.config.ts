@@ -12,6 +12,13 @@ export default defineConfig({
       }]],
     },
   })],
+  build: {
+    manifest: true,
+    rollupOptions: { output: { manualChunks(id) {
+      // React is shared by every route and stable across feature releases.
+      if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-runtime'
+    } } },
+  },
   resolve: { alias: { '@': resolve(__dirname, 'src') } },
   server: {
     proxy: {

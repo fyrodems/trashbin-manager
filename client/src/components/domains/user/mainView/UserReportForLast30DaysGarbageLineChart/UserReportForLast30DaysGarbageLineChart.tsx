@@ -1,7 +1,8 @@
+import { ChartDataTable } from '@/components/ui/ChartDataTable'
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 /* eslint-disable import/no-extraneous-dependencies */
 import { type FC, useState } from 'react'
-import 'chart.js/auto'
+import '@/utils/registerCharts'
 import { Bar } from 'react-chartjs-2'
 import { Radio, type RadioChangeEvent } from 'antd'
 import {
@@ -118,7 +119,8 @@ export const UserReportForLast30DaysGarbageLineChart: FC<
       <Bar aria-label="Masa odpadów w ostatnich 30 dniach" data={{
         labels: prepData.map(item => `${item.week}. tydzień (${item.id.split('-')[0]})`),
         datasets: [{ data: prepData.map(item => item.value), backgroundColor: '#5F8D4E' }],
-      }} options={{ plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: getDisplayUnit() } } } }} />
+      }} options={{ animation: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, title: { display: true, text: getDisplayUnit() } } } }} />
+      <ChartDataTable title="Masa odpadów w ostatnich 30 dniach" rowLabel="Tydzień" labels={prepData.map(item => `${item.week}. tydzień (${item.id.split('-')[0]})`)} series={[{ label: 'Masa', data: prepData.map(item => item.value) }]} unit={getDisplayUnit()} />
     </div>
   )
 }

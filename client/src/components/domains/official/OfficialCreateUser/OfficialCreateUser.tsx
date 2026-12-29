@@ -81,9 +81,6 @@ const OfficialCreateUserImplementation: React.FC = () => {
                 <form onSubmit={handleSubmit}>
                   <div className={styles.userDetailsWrapper}>
                     <Descriptions
-                      labelStyle={{
-                        width: window.innerWidth < 576 ? '100px' : '170px',
-                      }}
                       column={3}
                       className={styles.firstDescription}
                     >
@@ -166,9 +163,6 @@ const OfficialCreateUserImplementation: React.FC = () => {
                       <h3>Adres zameldowania</h3>
 
                       <Descriptions
-                        labelStyle={{
-                          width: window.innerWidth < 576 ? '100px' : '170px',
-                        }}
                         column={3}
                         className={styles.firstDescription}
                       >

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Collapse, Divider, Pagination, Select } from 'antd'
+import { Collapse, Divider, Pagination } from 'antd'
 import styles from './CollapsedPanel.module.scss'
 
 interface CollapsedPanelProps<T extends object> {
@@ -58,13 +58,10 @@ export const CollapsedPanel = <T extends object>({
   return (
     <div>
       {title ? <Divider>{title}</Divider> : null}
-      <Select
-        className={styles.filterSelect}
-        defaultValue={defaultValue ?? 'Filtruj'}
-        style={{ width: 150 }}
-        onChange={handleSelectChange}
-        options={options}
-      />
+      <select aria-label={defaultValue ? 'Rodzaj umowy' : 'Filtruj według statusu'} className={styles.filterSelect} value={filterOption} onChange={event => handleSelectChange(event.target.value)}>
+        {!options.some(option => option.value === filterOption) && <option value={filterOption}>Filtruj</option>}
+        {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
       <Collapse accordion ghost={true} expandIconPosition="start">
         {children}
       </Collapse>

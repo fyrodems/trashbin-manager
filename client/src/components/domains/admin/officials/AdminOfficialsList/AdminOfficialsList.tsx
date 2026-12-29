@@ -117,7 +117,7 @@ export const AdminOfficialsList: React.FC = () => {
       ),
     },
     {
-      title: <AdminOfficialCreateForm />,
+      title: <>Działania <AdminOfficialCreateForm /></>,
       key: 'users_action',
       render: (_, record) => (
         <Space size="middle" direction="horizontal">
@@ -141,6 +141,7 @@ export const AdminOfficialsList: React.FC = () => {
           >
             <div className={styles.inputWrapper}>
               <Input
+                aria-label="Szukaj użytkownika"
                 withGradient
                 name="users_name"
                 placeholder={

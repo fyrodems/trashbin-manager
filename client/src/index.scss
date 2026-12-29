@@ -2,7 +2,6 @@
 @use '@/styles/tokens' as tokens;
 
 @import 'normalize.css';
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
 
 *,
 *::before,
@@ -160,4 +159,9 @@ input::-webkit-inner-spin-button {
 :focus-visible {
   outline: tokens.$border-focus-width solid tokens.$color-focus;
   outline-offset: 2px;
+}
+
+.route-loading { padding: 20px; color: #386723; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }

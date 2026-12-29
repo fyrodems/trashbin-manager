@@ -25,6 +25,7 @@ export const CompanyDumpsterCardBins: React.FC<
       <div key={wasteType} className={styles.bin}>
         {totalBins > 0 ? (
           <Progress
+            aria-label={`${label}: zapełnione pojemniki ${fullBins} z ${totalBins}`}
             percent={Number((fullBins / totalBins).toFixed(2)) * 100}
             steps={totalBins}
             strokeColor={'#515151'}
@@ -33,7 +34,7 @@ export const CompanyDumpsterCardBins: React.FC<
         ) : (
           <CloseOutlined className={styles.noBinsIcon} />
         )}
-        <span className={styles.wasteLabel}>{label}</span>
+        <span className={styles.wasteLabel}>{label} · {totalBins ? `${fullBins}/${totalBins}` : 'brak pojemników'}</span>
       </div>
     )
   }

@@ -71,3 +71,11 @@
   .header, .main { padding-inline: t.$space-md; }
   .page[data-authenticated='true'] .brand span { display: none; }
 }
+
+@media (max-width: 479px) {
+  .navigationDetails { min-width: 0; overflow-wrap: anywhere; flex: 1; }
+  .main { padding-inline: 8px; }
+  .main :global(.ant-pagination) { display: flex; flex-wrap: wrap; gap: 4px; }
+  .main :global(.ant-descriptions-view) { overflow-x: auto; }
+  .main :global(.ant-radio-group) { display: flex; flex-wrap: wrap; }
+}

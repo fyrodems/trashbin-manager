@@ -1,53 +1,7 @@
-@use '@/styles/colors' as colors;
-
-.tableContainer {
-  * {
-    text-align: center !important;
-  }
-
-  &::-webkit-scrollbar {
-    width: 20px;
-    height: 8px;
-  }
-
-  &::-webkit-scrollbar-track {
-    border-radius: 52px;
-    background: #e0e0e0;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: #5f8d4e !important;
-    border-radius: 52px;
-  }
-
-  thead tr td,
-  thead tr th,
-  [data-row-key] > td:first-of-type {
-    background: colors.$BAL-main-color !important;
-    color: colors.$white !important;
-  }
-}
-
-.total::after {
-  background: #c9c9c9;
-}
-
-.papier::after {
-  background: #717ec5;
-}
-
-.bioodpady::after {
-  background: #4e2129;
-}
-
-.metaleITworzywa::after {
-  background: #f1ff4c;
-}
-
-.szklo::after {
-  background: #257233;
-}
-
-.zmieszane::after {
-  background: #2f2f2f;
-}
+@use '@/styles/tokens' as t;
+.tableContainer { max-width: 100%; overflow-x: auto; }
+.tableContainer table { width: 100%; min-width: 1050px; border-collapse: collapse; }
+.tableContainer caption { text-align: left; padding: t.$space-sm; }
+.tableContainer th, .tableContainer td { padding: t.$space-sm; text-align: left; border: 1px solid t.$color-border; }
+.tableContainer thead th { background: t.$color-success; color: white; }
+.tableContainer tbody th { background: t.$color-surface-soft; color: t.$color-text-strong; }

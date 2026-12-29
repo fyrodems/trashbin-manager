@@ -16,8 +16,7 @@ export const CompanyProfileData = () => {
   return (
     <div className={styles.userDetailsWrapper}>
       <Descriptions
-        labelStyle={{ width: window.innerWidth < 576 ? '100px' : '170px' }}
-        column={2}
+        column={{ xs: 1, sm: 2 }}
         className={styles.firstDescription}
       >
         <Item>
@@ -50,7 +49,6 @@ export const CompanyProfileData = () => {
         </Item>
       </Descriptions>
       <Descriptions
-        labelStyle={{ width: window.innerWidth < 576 ? '100px' : '170px' }}
         column={1}
         className={styles.secondDescription}
       >

@@ -36,7 +36,7 @@ export function AuthenticatedAppMenu({ demo }: { demo: boolean }) {
     }}>
       <div className={styles.toggle}><HamburgerMenu ref={trigger} open={open} onToggle={() => setOpen(!open)} /></div>
       <nav id="app-navigation" aria-label="Nawigacja panelu" className={styles.nav} data-open={open}>
-        <ul>
+        <ul role="list">
           <li><NavLink to="/home" end onClick={() => setOpen(false)}>Pulpit</NavLink></li>
           {menuForRole(user?.userType).filter(item => !demo || item.link !== '/create-user').map(item => (
             <li key={item.link}>

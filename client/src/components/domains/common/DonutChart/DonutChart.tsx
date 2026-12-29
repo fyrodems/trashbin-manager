@@ -1,6 +1,6 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import React, { useState } from 'react'
-import 'chart.js/auto'
+import '@/utils/registerCharts'
 import { Doughnut } from 'react-chartjs-2'
 import { Radio, type RadioChangeEvent } from 'antd'
 import {
@@ -64,7 +64,7 @@ export const DonutChart: React.FC<DonutChartProps> = ({ chartData }) => {
         <Doughnut aria-label="Udział poszczególnych rodzajów odpadów" data={{
         labels: data.map(item => item.type),
         datasets: [{ data: data.map(item => item.value), backgroundColor: colorsMap }],
-      }} options={{ maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom' } } }} />
+      }} options={{ animation: false, maintainAspectRatio: false, cutout: '60%', plugins: { legend: { position: 'bottom' } } }} />
       </div>
       <p style={{ textAlign: 'center' }}>Suma: {formatNumber(garbageUnitConverter(unit, chartData.total), 2)} {unit}</p>
       <details>

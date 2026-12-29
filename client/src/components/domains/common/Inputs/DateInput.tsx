@@ -72,6 +72,7 @@ export const DateInput: React.FC<InputProps> = ({
               <DatePicker
                 locale={locale}
                 name={name}
+                aria-label={typeof placeholder === 'string' ? placeholder : name}
                 className={styles.input}
                 value={selectedDate ? dayjs(selectedDate) : null}
                 format={'DD-MM-YYYY'}

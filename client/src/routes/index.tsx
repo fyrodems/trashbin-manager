@@ -3,7 +3,6 @@ import { DataSection } from '@/components/ui/DataSection'
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import { lazy, type ReactElement } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
-import { AppLayout } from '../layouts/AppLayout'
 import { AppRoute } from './AppRoute'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { useAuth } from '@/auth/authProvider'
@@ -12,7 +11,14 @@ import { RouteContent, RouteError } from './RouteContent'
 
 const OfficialFoundUserView = lazy(() => import('../components/domains/official/view/OfficialFoundUserView/OfficialFoundUserView').then(module => ({ default: module.OfficialFoundUserView })))
 const Root = lazy(() => import('./Root').then(module => ({ default: module.Root })))
-const LoginView = lazy(() => import('@/components/domains/guest/LoginView').then(module => ({ default: module.LoginView })))
+const loadLoginView = () => import('@/components/domains/guest/LoginView')
+const LoginView = lazy(() => loadLoginView().then(module => ({ default: module.LoginView })))
+// A direct login visit needs both the shell and chooser. Start the chooser and
+// fail-closed discovery in parallel, rather than waiting for the lazy shell.
+if (window.location.pathname === '/login') {
+  void loadLoginView().catch(() => undefined)
+  void discoverDemo()
+}
 const RegisterView = lazy(() => import('@/components/domains/guest/RegisterView').then(module => ({ default: module.RegisterView })))
 const UserProfileView = lazy(() => import('@/components/domains/user/views/UserProfileView/UserProfileView').then(module => ({ default: module.UserProfileView })))
 const UserCardsView = lazy(() => import('@/components/domains/user/views/UserCardsView/UserCardsView').then(module => ({ default: module.UserCardsView })))
@@ -71,7 +77,7 @@ export const router = createBrowserRouter([
   { path: '/', element: <RouteContent><Root /></RouteContent>, errorElement: <RouteError /> },
   {
     path: '/',
-    element: <AppLayout />,
+    lazy: async () => ({ Component: (await import('../layouts/AppLayout')).AppLayout }),
     errorElement: <RouteError />,
     children: [
       {

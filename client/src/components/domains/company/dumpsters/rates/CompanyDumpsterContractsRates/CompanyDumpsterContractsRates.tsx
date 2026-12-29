@@ -23,17 +23,11 @@ export const CompanyDumpsterContractsRates: React.FC<
                 rate_value: number
               }) => (
                 <Col
-                  span={
-                    window.innerWidth < 710
-                      ? 24
-                      : window.innerWidth < 1024
-                      ? 12
-                      : 8
-                  }
+                  xs={24} md={12} xl={8}
                   order={rate.rate_typeID}
                   key={rate.rate_ID}
                 >
-                  <Card size="small" hoverable style={{ width: 280 }}>
+                  <Card size="small" hoverable style={{ width: '100%', minWidth: 0 }}>
                     <Card.Meta
                       title={`
                         ${formatNumber(rate.rate_value, 2)} zł/kg`}

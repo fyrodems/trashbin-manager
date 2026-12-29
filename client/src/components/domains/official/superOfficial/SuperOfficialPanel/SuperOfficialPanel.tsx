@@ -146,7 +146,7 @@ export const SuperOfficialPanel: React.FC = () => {
       ),
     },
     {
-      title: <SuperOfficialCreateOfficial refetch={refetch} />,
+      title: <>Działania <SuperOfficialCreateOfficial refetch={refetch} /></>,
       key: 'users_action',
       render: (_, record) => (
         <Space size="middle" direction="horizontal">
@@ -190,6 +190,7 @@ export const SuperOfficialPanel: React.FC = () => {
           >
             <div className={styles.inputWrapper}>
               <Input
+                aria-label="Szukaj użytkownika"
                 withGradient
                 name="users_name"
                 placeholder={

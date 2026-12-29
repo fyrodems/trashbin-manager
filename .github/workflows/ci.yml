@@ -44,7 +44,7 @@ jobs:
       - run: node scripts/check-client-bundle.cjs
       - name: Install pinned browser smoke tools
         run: |
-          npm install --prefix "$RUNNER_TEMP/trashbin-smoke" --no-audit --no-fund --save-exact playwright@1.62.1
+          npm install --prefix "$RUNNER_TEMP/trashbin-smoke" --no-audit --no-fund --save-exact playwright@1.62.1 @axe-core/playwright@4.10.2
           "$RUNNER_TEMP/trashbin-smoke/node_modules/.bin/playwright" install --with-deps chromium
       - name: Migrate and seed isolated demo twice
         run: |
@@ -98,3 +98,4 @@ jobs:
           kill -0 "$server_pid"
           curl -fsS http://127.0.0.1:4002/api/health
           node scripts/test-stage7b-ui.cjs
+          node scripts/test-stage7d-ui.cjs

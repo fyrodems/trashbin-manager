@@ -110,7 +110,7 @@ export const CompanyAddressPanel: React.FC<CompanyAddressPanelProps> = () => {
             )}
             <Descriptions
               labelStyle={{
-                width: window.innerWidth < 576 ? '130px' : '200px',
+                width: 'min(200px, 100%)',
               }}
               size="small"
               column={2}

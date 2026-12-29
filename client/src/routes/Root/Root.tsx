@@ -34,7 +34,7 @@ export function Root() {
         </section>
         <section className={styles.section}>
           <h2>Sześć ról w demo</h2>
-          <ul className={styles.roles}>
+          <ul role="list" className={styles.roles}>
             {demoRoles.map(role => <li key={role.id}><h3>{role.name}</h3><p>{role.description}</p></li>)}
           </ul>
         </section>

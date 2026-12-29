@@ -1,14 +1,16 @@
+import { ChartDataTable } from '@/components/ui/ChartDataTable'
 /* eslint-disable @typescript-eslint/padding-line-between-statements */
 import { useState } from 'react'
 // eslint-disable-next-line import/no-extraneous-dependencies
-import 'chart.js/auto'
+import '@/utils/registerCharts'
 import { Line } from 'react-chartjs-2'
 import { Radio, type RadioChangeEvent } from 'antd'
 import {
   type ActualYearGarbagesWeight,
   type ActualMonthGarbagesWeight,
 } from '../../interfaces/userInterfaces'
-import { circularMapStartingAtIndex, isMobile } from '@/utils/functions'
+import { circularMapStartingAtIndex } from '@/utils/functions'
+import { useMediaQuery } from '@/utils/useMediaQuery'
 import { currentMonthNumber, months } from '@/utils/months'
 
 enum GarbageCategory {
@@ -40,6 +42,7 @@ export const UserReportYearlyGarbageLineChart: React.FC<
   UserReportYearlyGarbageLineChartType
 > = ({ actualYearWeights }) => {
   const [unit, setUnit] = useState('kg')
+  const narrow = useMediaQuery('(max-width: 768px)')
   const onChange = ({ target: { value } }: RadioChangeEvent) => {
     setUnit(value as string)
   }
@@ -152,7 +155,8 @@ export const UserReportYearlyGarbageLineChart: React.FC<
           />
         </div>
       )}
-      <Line aria-label="Roczna masa odpadów według rodzaju" data={{ labels, datasets }} options={{ plugins: { legend: { position: isMobile() ? 'top' : 'right' } }, scales: { y: { beginAtZero: true, title: { display: true, text: unit } } } }} />
+      <Line aria-label="Roczna masa odpadów według rodzaju" data={{ labels, datasets }} options={{ animation: false, plugins: { legend: { position: narrow ? 'top' : 'right' } }, scales: { y: { beginAtZero: true, title: { display: true, text: unit } } } }} />
+      <ChartDataTable title="Roczna masa odpadów według rodzaju" rowLabel="Miesiąc" labels={labels} series={datasets} unit={unit} />
     </div>
   )
 }

@@ -1,3 +1,5 @@
 @use '@/styles/applicationPanel' as panels;
 
 @include panels.filters;
+
+.filterSelect { max-width: 100%; min-height: 36px; border: 1px solid #747474; border-radius: 5px; background: white; color: #2f2f2f; padding: 4px 8px; }

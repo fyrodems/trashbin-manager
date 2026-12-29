@@ -118,10 +118,10 @@ export const AdminDumpstersList: React.FC = () => {
     },
     {
       title: (
-        <AdminDumpsterCreateForm
+        <>Działania <AdminDumpsterCreateForm
           isModalOpen={isCreateDumpsterModalOpen}
           setIsModalOpen={setIsCreateDumpsterModalOpen}
-        />
+        /></>
       ),
       key: 'users_action',
       render: (_, record) => (

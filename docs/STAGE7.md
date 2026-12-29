@@ -1,6 +1,6 @@
 # Stage 7 — frontend quality and portfolio polish
 
-Status: PR A and B merged; PR C covers 7.4. PRs D–E and the Stage 7 release remain open. Planning baseline: 2026-12-28.
+Status: PRs A–C merged; PR D implements 7.5–7.6. PR E and the Stage 7 release remain open. Planning baseline: 2026-12-28.
 This stage is the final planned portfolio milestone; Stage 8 production/real-data readiness remains a separate optional decision.
 
 ## Starting point and evidence
@@ -74,18 +74,18 @@ P0 blocks stage completion; P1 is core work; P2 is cleanup/presentation. Evidenc
 
 ### 7.5 — Responsive and accessibility
 
-- [ ] Test 320–479 px mobile, 768 px tablet, 1024–1440 px laptop and 1920 px desktop; use CSS media queries/reactive matchMedia only when behavior needs JS.
-- [ ] Responsive menus, layouts, tables, filters, forms, charts and modals; controlled local table scroll without page overflow; no hidden important content or global scrollbar hiding.
-- [ ] Improve legible type/contrast, semantic headings/landmarks, names and labels, keyboard navigation, visible focus, Escape and focus return, reduced motion and alternative chart/table data.
-- [ ] Automated axe-core plus manual keyboard/viewport review targeting important WCAG 2.2 AA criteria; not a formal accessibility certification.
+- [x] Test 320–479 px mobile, 768 px tablet, 1024–1440 px laptop and 1920 px desktop; use CSS media queries/reactive matchMedia only when behavior needs JS.
+- [x] Responsive menus, layouts, tables, filters, forms, charts and modals; controlled local table scroll without page overflow; no hidden important content or global scrollbar hiding.
+- [x] Improve legible type/contrast, semantic headings/landmarks, names and labels, keyboard navigation, visible focus, Escape and focus return, reduced motion and alternative chart/table data.
+- [x] Automated axe-core plus manual keyboard/viewport review targeting important WCAG 2.2 AA criteria; not a formal accessibility certification.
 
 ### 7.6 — Performance
 
-- [ ] Profile largest chunks including static-dependency closure of entry and per-role routes. Review Ant Design/icon imports, explicit Chart.js registration instead of chart.js/auto where beneficial, route-level splitting and unnecessary dependencies. Avoid over-splitting.
-- [ ] Optimize heavy SVG/raster assets to appropriate efficient formats (WebP/AVIF where appropriate), responsive size, explicit dimensions and lazy loading below fold; verify font delivery and actual transfer. Remove proven unused resources.
-- [ ] Verify GraphQL deduplication/debounce, no unnecessary refetch and selectively defer heavy reads without weakening query limits, correctness or isolation.
-- [ ] Improve `scripts/check-client-bundle.cjs` to enforce meaningful measured budgets and preserve route deferral. Record before/after on same conditions, distinguish full route transfer from raw artifact size and Free-tier cold starts.
-- [ ] Proposed provisional targets (finalize after 7.1, justify any revisions): initial JS raw <=700 kB; largest initial chunk <=500 kB; warm LCP <=2.5 s, FCP <=1.8 s, CLS <=0.1, TBT <=200 ms; Lighthouse performance desktop >=90, mobile >=80, accessibility >=95. Lab targets, not field SLA or guarantees.
+- [x] Profile largest chunks including static-dependency closure of entry and per-role routes. Review Ant Design/icon imports, explicit Chart.js registration instead of chart.js/auto where beneficial, route-level splitting and unnecessary dependencies. Avoid over-splitting.
+- [x] Optimize heavy SVG/raster assets to appropriate efficient formats (WebP/AVIF where appropriate), responsive size, explicit dimensions and lazy loading below fold; verify font delivery and actual transfer. Remove proven unused resources.
+- [x] Verify GraphQL deduplication/debounce, no unnecessary refetch and selectively defer heavy reads without weakening query limits, correctness or isolation.
+- [x] Improve `scripts/check-client-bundle.cjs` to enforce meaningful measured budgets and preserve route deferral. Record before/after on same conditions, distinguish full route transfer from raw artifact size and Free-tier cold starts.
+- [ ] Proposed provisional targets (not all attained; see PR D evidence) (finalize after 7.1, justify any revisions): initial JS raw <=700 kB; largest initial chunk <=500 kB; warm LCP <=2.5 s, FCP <=1.8 s, CLS <=0.1, TBT <=200 ms; Lighthouse performance desktop >=90, mobile >=80, accessibility >=95. Lab targets, not field SLA or guarantees.
 
 ### 7.7 — Frontend tests and quality assurance
 
@@ -282,3 +282,39 @@ Owner approved merging [PR #9](https://github.com/fyrodems/trashbin-manager/pull
 - Resident reports, cards and contracts use independent query states. Official roles keep the existing five application reads and display the selected category using a labeled control. Company and association reports identify their period and separate scoped resources and historical totals. The unsupported positive technical-status message was removed. Administration prioritizes orders, followed by shelters/owners and accounts. Secondary views use a common surface and horizontal overflow stays local to tables.
 - Regression coverage extends the existing design suite with landing image and CTA, six-role desktop/mobile navigation, keyboard dismissal, landmarks, page overflow and no client mutation requests. Existing scope and session regressions remain active.
 - **D / P1:** audit remaining legacy controls, chart alternatives and contrast across secondary workflows, expand real-device viewport coverage, measure network transfer and optimize the large initial chunk. **E / P1:** broaden visual and error-state coverage and complete portfolio/release documentation. **E / P2:** investigate missed Render auto-deploy events. No production-readiness claim.
+
+## PR D — Accessibility & Performance (7.5–7.6), 2026-12-29
+
+Base: PR C merge `97e4fb2181f2689439855549c64542405b508852`. No server, schema, seed, authorization, session, infrastructure or live database changes. Existing read-only and scope boundaries are unchanged.
+
+### Accessibility and responsiveness
+
+- Retain the approved municipal design; use responsive description/table/card grids rather than viewport snapshots. At 320–479 px, allow controls to wrap and constrain long content to its container. Keep list semantics, skip navigation and focus-return behavior. Reduced-motion CSS and non-animated report charts avoid unnecessary movement.
+- Native labeled status/contract selects replace the old rc-select controls that produced critical missing/invalid ARIA attributes. Input labels are associated with unique IDs. Progress indicators identify the waste fraction and full/total bins in text, not just color. More legible primary buttons, statistic descriptions and table headings; preserve disabled writes. A yearly report now uses a semantic, keyboard-scrollable data table with textual fraction labels. Line/bar charts expose the actual plotted series and units in expandable tables; donut retains its existing values list. No added data requests.
+- Local Chromium 158, axe-core via `@axe-core/playwright@4.10.2`, isolated enriched synthetic database and independent reader role. `scripts/test-stage7d-ui.cjs` passed 50 page/viewport checks: landing and login, every role dashboard at 320, 479, 768, 1024, 1440, 1920 CSS px, and selected secondary paths at 320 px. Zero critical/serious axe violations on tested views, no page overflow or page exceptions, no mutation requests, keyboard skip-to-main, menu Escape/focus return and chart table expansion pass. One moderate heading-order item on company profile remains. Tests use viewport emulation, not physical devices or a full WCAG certification. Unopened legacy forms, expanded secondary modals and complete assistive-technology testing are outside this sample. CI retains previous role, session and scope coverage and adds D's exact reproducible regression.
+
+### Bundle, assets and transfer
+
+Vite manifest static dependency closure (unique emitted JS files, raw and Node zlib gzip). Same Node 24.24/Vite 7.3.8, lockfile builds. The shell is lazy for non-landing routes, React runtime is a stable shared chunk, Chart.js registers only needed chart types/elements/plugins, and direct login initiates discovery/chooser loading alongside the shell. No change to HTTP or GraphQL request semantics. Login preload is limited to direct `/login` paths, and errors continue to fail closed. Auth/session isolation unchanged. No chunk-size warning after D.
+
+| Artifact | C base raw bytes | D final raw bytes |
+| --- | ---: | ---: |
+| Initial JS closure | 774,203 | 527,490 |
+| Largest initial chunk | 774,203 | 384,568 |
+| Total JS | 2,004,474 | 1,978,739 |
+| Landing closure | 776,325 | 532,350 |
+| Login closure | 986,382 | 981,333 |
+| Resident dashboard closure | 1,216,547 | 1,189,113 |
+| Official/superofficial dashboard closure | 1,109,203 | 1,111,041 |
+| Company/association dashboard closure | 1,360,891 | 1,333,558 |
+| Admin dashboard closure | 1,360,374 | 1,363,021 |
+
+Initial gzip 217,640 → 137,337 bytes (−36.9%); initial raw −31.9%. Chunk count 80 → 93; slight growth in some authenticated full closures is the cost of accessible table/control changes, not claimed as a route speedup. Enforced entry budgets ≤700 kB raw, ≤500 kB largest, ≤175 kB gzip and separate measured representative route ceilings (landing 600 kB; other routes 1.1–1.5 MB). `node scripts/check-client-bundle.cjs` walks all static imports rather than only HTML references. The 32 kB WebP resident screenshot introduced in C remains appropriately sized with explicit dimensions. Heavy legacy landing assets are not emitted/referenced by active landing; do not delete reachable legacy-source assets only to change repository size. Inter is self-hosted as pinned OFL variable font (no third-party font request), swap display, browser chooses Latin and Latin-ext subsets. Combined observed font transfer ~131 kB on first navigation; baseline cross-origin font transfer could not be measured fairly, so do not claim a net reduction in font bytes. Repeat navigation transfers only revalidation headers. No unnecessary dependency or infrastructure migration.
+
+### Controlled browser comparison
+
+`node scripts/profile-stage7d.cjs` with external pinned Playwright and local Chromium, same PostgreSQL 19 beta embedded test fixtures (CI uses PostgreSQL 16), same read-only app process, same 390/1440 viewports and reduced motion, fresh browser context per role + second navigation with warm browser cache. 32 observations each for C and D (intermediate D before final direct-login prefetch; exact final entry sizes above). Loopback, no network/CPU throttling; no inference about Render cold starts or field performance. Transfer bytes include response headers; `longTaskBlockingMs` is not Lighthouse TBT. Landing cold JS transfer 776,925 → 533,769 B (both widths); login following landing requires 216,679 → 459,331 B of additional JS because shell was deliberately deferred; full login closure is slightly smaller. Dashboard cold JS transfer moves roughly with full closures. GraphQL operations on cold dashboards including CurrentUser unchanged: resident 4, official/superofficial 6, company 2, association 3, admin 4. No query budget or cache-isolation weakening; no blanket cache changes. Example first-navigation mobile LCP 224 → 92 ms on landing; admin 180 → 128 ms, company 280 → 292 ms, showing mixed route results. Some dashboard cumulative shifts still exceed 0.1 (resident ~0.16, company ~0.20, admin ~0.20 mobile and ~0.32 desktop); skeleton/layout reservation and repeat authenticated Lighthouse remain E follow-up rather than concealing misses.
+
+Lighthouse 13.9.1/Chromium 158, default simulated mobile and desktop preset, loopback `/login`, one navigation each, first D revision before direct-login parallel preload. Desktop performance 96 → 95, accessibility 100 → 100, FCP 0.44 → 0.21 s, LCP 1.34 → 1.49 s, CLS 0 → 0.006, TBT 0 → 0 ms. Mobile performance 64 → 66, accessibility 100 → 100, FCP 5.08 → 4.14 s, LCP 6.98 → 7.96 s, CLS 0.006 → 0.006, TBT 20 → 7 ms. Mobile LCP/performance targets remain unmet in this throttled sample; no universal speedup claim. Repeated hosted/physical-device measurements and authenticated Lighthouse are explicitly deferred to E. Do not equate local artifact improvements with mobile/field SLA.
+
+Reproduce: `npm run build --prefix client`, `node scripts/check-client-bundle.cjs`, optionally `BUNDLE_REPORT_ONLY=1 node scripts/check-client-bundle.cjs /path/to/old/dist` (build with `--manifest`). Run `SMOKE_URL=... NODE_PATH=... node scripts/test-stage7d-ui.cjs` and `node scripts/profile-stage7d.cjs` against disposable identical synthetic demo fixtures. Full PR/main CI, exact-SHA deploy verification and residual risk documentation remain required. Stage 7 remains open for E; no production readiness/certification claim.
