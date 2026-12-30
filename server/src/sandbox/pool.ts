@@ -20,6 +20,7 @@ const internal = new AsyncLocalStorage<'fence' | 'probe' | 'command'>()
 
 class Slot {
   ready = false
+  phase = 'direct'
   readonly runtime: PrismaClient
   readonly control: PrismaClient
   readonly reset: PrismaClient
@@ -37,33 +38,42 @@ class Slot {
   async check() {
     // All clients are directed to a fixed database; demonstrate exact role and database.
     for (const kind of ['runtime', 'control', 'reset'] as const) {
+      this.phase = `direct-${kind}`
       const client = this[kind]
-      const rows = await internal.run('fence', async () => await client.$queryRaw<{ db: string; role: string }[]>`
-        SELECT current_database() AS db, current_user AS role
+      const rows = await internal.run('fence', async () => await client.$queryRaw<{ db: string; role: string; cross: boolean }[]>`
+        SELECT current_database() AS db, current_user AS role,
+          has_database_privilege(current_user,${`trashbin_sandbox_slot${3-this.config.id}`}::text,'CONNECT') AS cross
       `)
       if (rows[0]?.db !== `trashbin_sandbox_slot${this.config.id}` ||
-          rows[0]?.role !== `trashbin_slot${this.config.id}_${kind}`) throw new Error('Invalid isolated slot identity')
+          rows[0]?.role !== `trashbin_slot${this.config.id}_${kind}` || rows[0]?.cross !== false) throw new Error('Invalid isolated slot identity')
     }
+    // PrismaPromise is lazy: await INSIDE AsyncLocalStorage.run so the
+    // middleware sees the fence. Run this same check in the local CI path.
+    this.phase = 'runtime-grants'
+    const [rights] = await internal.run('fence',async () => await this.runtime.$queryRaw<{command:boolean;delete:boolean;secret:boolean;reset:boolean}[]>`SELECT has_function_privilege(current_user,'sandbox_control.begin_command(text,integer,integer,integer)','EXECUTE') AS command,has_table_privilege(current_user,'public."Users"','DELETE') AS delete,has_column_privilege(current_user,'public."Users"','users_password','UPDATE') AS secret,has_function_privilege(current_user,'sandbox_control.restore_fixture(integer,text)','EXECUTE') AS reset`)
+    if (!rights?.command || rights.delete || rights.secret || rights.reset) throw new Error('Invalid command grants')
     if (this.config.hosted) {
       // Direct connection is the runtime path; independently exercise the pooled
       // endpoint in interactive transactions without writing any business data.
+      this.phase = 'fixture-version'
       const [version] = await this.control.$queryRaw<{version:string}[]>`SELECT version FROM sandbox_control.fixture_meta`
       if (version?.version !== 'stage8cde-v1') throw new Error('Unsupported slot version')
       for (const kind of ['runtime','control','reset'] as const) {
+        this.phase = `pooled-${kind}`
         const url = new URL(this.config[kind]); url.hostname = url.hostname.replace('.', '-pooler.')
         url.searchParams.delete('options'); url.searchParams.set('pgbouncer','true')
         const pooled = new PrismaClient({datasourceUrl:url.toString()})
         try {
           await pooled.$transaction(async tx => {
-            const [row] = await tx.$queryRaw<{db:string;role:string;cross:boolean}[]>`SELECT current_database() AS db,current_user AS role,has_database_privilege(current_user,${`trashbin_sandbox_slot${3-this.config.id}`},'CONNECT') AS cross`
-            if (row?.db !== `trashbin_sandbox_slot${this.config.id}` || row.role !== `trashbin_slot${this.config.id}_${kind}` || row.cross) throw new Error('Invalid pooled slot identity')
+            const [row] = await tx.$queryRaw<{db:string;role:string;cross:boolean}[]>`SELECT current_database() AS db,current_user AS role,has_database_privilege(current_user,${`trashbin_sandbox_slot${3-this.config.id}`}::text,'CONNECT') AS cross`
+            if (row?.db !== `trashbin_sandbox_slot${this.config.id}` || row.role !== `trashbin_slot${this.config.id}_${kind}` || row.cross !== false) throw new Error('Invalid pooled slot identity')
           }, {maxWait:10000,timeout:15000})
         } finally { await pooled.$disconnect() }
       }
-      const [rights] = await internal.run('fence',()=> this.runtime.$queryRaw<{command:boolean;delete:boolean;secret:boolean;reset:boolean}[]>`SELECT has_function_privilege(current_user,'sandbox_control.begin_command(text,integer,integer,integer)','EXECUTE') AS command,has_table_privilege(current_user,'public."Users"','DELETE') AS delete,has_column_privilege(current_user,'public."Users"','users_password','UPDATE') AS secret,has_function_privilege(current_user,'sandbox_control.restore_fixture(integer,text)','EXECUTE') AS reset`)
-      if (!rights?.command || rights.delete || rights.secret || rights.reset) throw new Error('Invalid command grants')
     }
+    this.phase = 'fixture-identities'
     await assertDemoIdentities(this.runtime, true)
+    this.phase = 'ready'
   }
   async lookup(hash: string) {
     const rows = await this.control.$queryRaw<LeaseRow[]>`
@@ -150,7 +160,13 @@ export class SandboxPool {
     // the master reader offline. Recovery requires restarting after repair.
     await Promise.all(this.slots.map(async slot => {
       try { await slot.check(); slot.ready = true }
-      catch { slot.ready = false; await slot.disconnect().catch(() => undefined) }
+      catch (error) {
+        const code = error instanceof Prisma.PrismaClientKnownRequestError ? error.code :
+          error instanceof Prisma.PrismaClientInitializationError ? error.errorCode : undefined
+        console.warn(JSON.stringify({event:'sandbox_preflight_failed',slot:slot.config.id,phase:slot.phase,
+          code: typeof code === 'string' && /^P[0-9]{4}$/.test(code) ? code : 'CHECK_FAILED'}))
+        slot.ready = false; await slot.disconnect().catch(() => undefined)
+      }
     }))
     const hosted = this.slots.some(slot => slot.config.hosted)
     const ready = this.slots.filter(slot => slot.ready).length
