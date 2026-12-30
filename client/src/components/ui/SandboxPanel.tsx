@@ -88,6 +88,25 @@ const forms: Record<string, [string, string[]]> = {
   EDIT_OFFICIAL: ['Zmień nazwę urzędnika', ['id', 'text']],
   RESTORE_OFFICIAL: ['Przywróć urzędnika', ['id']],
   UPDATE_CONTACT: ['Zmień fikcyjny numer telefonu', ['text']],
+  REVIEW_RESIDENT: ['Rozpatrz nowego mieszkańca', ['id', 'accept']],
+  EDIT_RESIDENT_NAME: ['Zmień dane mieszkańca', ['id', 'text']],
+  BLOCK_RESIDENT: ['Zablokuj mieszkańca', ['id']],
+  ADD_RESIDENT_CONTRACT: [
+    'Dodaj umowę mieszkańca',
+    ['id', 'communityId', 'from', 'to'],
+  ],
+  EDIT_RESIDENT_CONTRACT: [
+    'Zmień okres umowy mieszkańca',
+    ['id', 'from', 'to'],
+  ],
+  ARCHIVE_RESIDENT_CONTRACT: ['Archiwizuj umowę mieszkańca', ['id']],
+  SET_RESIDENT_RATE: [
+    'Ustal stawkę umowy mieszkańca',
+    ['id', 'typeId', 'value'],
+  ],
+  RETIRE_RESIDENT_RATE: ['Wycofaj stawkę mieszkańca', ['id']],
+  RETIRE_OWNER: ['Wycofaj właściciela altany', ['id']],
+  RETIRE_SHELTER: ['Wycofaj altanę i powiązania', ['id']],
 }
 const labels: Record<string, string> = {
   id: 'Rekord',

@@ -1,4 +1,5 @@
-import { writeOnly } from '@/auth/WriteOnly'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
 import { useMutation } from '@apollo/client'
 import { App } from 'antd'
 import { type HousingAssociationOperationsProps } from '../interfaces'
@@ -62,4 +63,7 @@ const HousingAssociationDeleteOccupantAccessImplementation: React.FC<
   )
 }
 
-export const HousingAssociationDeleteOccupantAccess = writeOnly(HousingAssociationDeleteOccupantAccessImplementation)
+export function HousingAssociationDeleteOccupantAccess(props: HousingAssociationOperationsProps) {
+  const local = useWriteAllowed()
+  return local ? <HousingAssociationDeleteOccupantAccessImplementation {...props} /> : props.userID ? <SandboxInlineAction kind="RETURN_CARD" label="Usuń dostęp użytkownikowi" title="Zwrócić wypożyczoną kartę?" fields={{id:props.cardID}} after={props.refetchUserData} /> : null
+}

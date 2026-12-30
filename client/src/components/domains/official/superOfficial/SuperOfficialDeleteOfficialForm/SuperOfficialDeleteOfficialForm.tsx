@@ -1,4 +1,5 @@
-import { writeOnly } from '@/auth/WriteOnly'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { DeleteFilled } from '@ant-design/icons'
@@ -57,4 +58,7 @@ const SuperOfficialDeleteOfficialFormImplementation: React.FC<DeleteOfficialValu
   )
 }
 
-export const SuperOfficialDeleteOfficialForm = writeOnly(SuperOfficialDeleteOfficialFormImplementation)
+export function SuperOfficialDeleteOfficialForm(props: DeleteOfficialValue) {
+  const local = useWriteAllowed()
+  return local ? <SuperOfficialDeleteOfficialFormImplementation {...props} /> : props.users_ID!==5 ? <SandboxInlineAction kind="BLOCK_OFFICIAL" label="Zablokuj" title={`Zablokować ${props.users_name}?`} fields={{id:props.users_ID}} after={props.refetch} danger /> : null
+}

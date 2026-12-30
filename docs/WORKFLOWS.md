@@ -253,3 +253,7 @@ The new command allowlist is `server/src/sandbox/commands.ts`; `scripts/test-san
 ### Follow-up command coverage (48 local kinds)
 
 The local follow-up covers direct municipal card issuance and scoped shelter grant/revoke, direct resident address changes, organization address changes, shelter-contract date editing and rate retirement, official name changes and single-address restore, and a synthetic contact update. The original card/request screens and municipal card-review queue now use explicit sandbox-only actions; no legacy mutation has been reopened. The tested native browser flow is resident card request → official approval → exact reset. See [Stage 8](STAGE8.md) for the remaining operations and release gates.
+
+### Follow-up command coverage (58 local kinds)
+
+Pending resident approval/rejection, scoped resident name/block, resident contracts (add/edit/archive), resident rates (set/retire), ownership retirement and shelter retirement now have dedicated commands. Lifecycle commands close active dependent records without deleting their history and protect canonical and out-of-scope records. Official application decisions, admin order review, resident shelter access changes, cooperative lending/return, and admin/superofficial retirement now have explicit native action controls. The 58-kind count is not equivalence to the 69 historic registered leaves; remaining legacy forms and full browser acceptance are still open. See [Stage 8](STAGE8.md).

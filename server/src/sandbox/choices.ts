@@ -127,7 +127,103 @@ export async function commandChoices(
     (
       await db.community.findMany({ where: { community_ID: { in: cs } }, take })
     ).map((x) => ({ id: x.community_ID, label: x.community_name }))
+  const residentContracts = async () =>
+    db.users_Contract.findMany({
+      where: {
+        usersContract_statusID: 15,
+        usersContract_communityID: { in: cs },
+        user: scopedResident,
+      },
+      select: { usersContract_ID: true, usersContract_number: true },
+      orderBy: { usersContract_ID: 'desc' },
+      take,
+    })
   switch (kind) {
+    case 'REVIEW_RESIDENT':
+      return {
+        id: (
+          await db.users.findMany({
+            where: {
+              users_typeID: 4,
+              users_statusID: 3,
+              UsersAddress: {
+                some: {
+                  usersAddress_statusID: { in: [24, 25] },
+                  usersAddress_communityID: { in: cs },
+                },
+                none: {
+                  usersAddress_statusID: { in: [24, 25] },
+                  usersAddress_communityID: { notIn: cs },
+                },
+              },
+            },
+            select: { users_ID: true, users_name: true },
+            take,
+          })
+        ).map((x) => ({ id: x.users_ID, label: x.users_name })),
+      }
+    case 'EDIT_RESIDENT_NAME':
+    case 'BLOCK_RESIDENT':
+      return { id: (await scopedResidentOptions()).filter((x) => x.id !== 4) }
+    case 'ADD_RESIDENT_CONTRACT':
+      return {
+        id: await scopedResidentOptions(),
+        communityId: await scopedCommunities(),
+      }
+    case 'EDIT_RESIDENT_CONTRACT':
+    case 'ARCHIVE_RESIDENT_CONTRACT':
+    case 'SET_RESIDENT_RATE':
+      return {
+        id: (await residentContracts()).map((x) => ({
+          id: x.usersContract_ID,
+          label: x.usersContract_number,
+        })),
+      }
+    case 'RETIRE_RESIDENT_RATE': {
+      const contracts = await residentContracts()
+      return {
+        id: (
+          await db.rate.findMany({
+            where: {
+              rate_statusID: 13,
+              rate_userContractID: {
+                in: contracts.map((c) => c.usersContract_ID),
+              },
+              rate_dumpsterContractID: null,
+            },
+            take,
+            orderBy: { rate_ID: 'desc' },
+          })
+        ).map((x) => ({
+          id: x.rate_ID,
+          label: `Stawka ${x.rate_value} · typ ${x.rate_typeID}`,
+        })),
+      }
+    }
+    case 'RETIRE_OWNER':
+      return {
+        id: (
+          await db.dumpster_Owners.findMany({
+            where: {
+              dumpsterOwners_statusID: 17,
+              dumpster: { dumpster_statusID: 27 },
+              owner: { users_typeID: { in: [9, 10] } },
+            },
+            include: {
+              owner: { select: { users_name: true } },
+              dumpster: { select: { dumpster_name: true } },
+            },
+            orderBy: { dumpsterOwners_ID: 'desc' },
+            take,
+          })
+        ).map((x) => ({
+          id: x.dumpsterOwners_ID,
+          label: `${x.dumpster.dumpster_name} · ${x.owner.users_name}`,
+        })),
+      }
+    case 'RETIRE_SHELTER':
+      return { id: await shelterOptions() }
+
     case 'DIRECT_CARD':
       return {
         id: await scopedResidentOptions(),

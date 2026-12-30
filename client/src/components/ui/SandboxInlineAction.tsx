@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Alert, Button, InputNumber, Modal, Select } from 'antd'
+import { Alert, App, Button, InputNumber, Modal, Select } from 'antd'
 import {
   sandboxChoices,
   sandboxCommand,
@@ -15,6 +15,8 @@ type Props = {
   after?: () => unknown
   danger?: boolean
   primary?: boolean
+  fieldLabel?: string
+  exclude?: number[]
 }
 /** An explicitly reviewed action, not an override of the legacy read-only guard. */
 export function SandboxInlineAction({
@@ -26,8 +28,11 @@ export function SandboxInlineAction({
   after,
   danger,
   primary,
+  fieldLabel = 'Wybierz altanę',
+  exclude = [],
 }: Props) {
   const enabled = useSandboxCapability(kind)
+  const { message } = App.useApp()
   const [open, setOpen] = useState(false),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(false),
@@ -45,7 +50,11 @@ export function SandboxInlineAction({
       setOptions([])
       setLoading(true)
       try {
-        setOptions(await sandboxChoices(kind, field))
+        setOptions(
+          (await sandboxChoices(kind, field)).filter(
+            (x) => !exclude.includes(x.value)
+          )
+        )
       } catch (e) {
         setError((e as Error).message)
       } finally {
@@ -62,6 +71,7 @@ export function SandboxInlineAction({
         ...(field ? { [field]: value } : {}),
       })
       setOpen(false)
+      void message.success('Zapisano zmianę w sandboxie')
       if (after) {
         try {
           await after()
@@ -102,7 +112,7 @@ export function SandboxInlineAction({
         {field === 'targetId' && (
           <Select
             virtual={false}
-            aria-label="Wybierz altanę"
+            aria-label={fieldLabel}
             style={{ width: '100%' }}
             loading={loading}
             showSearch
@@ -125,5 +135,41 @@ export function SandboxInlineAction({
         {!field && <p>Zmiana dotyczy tylko danych w bieżącym sandboxie.</p>}
       </Modal>
     </>
+  )
+}
+
+/** Keep the former controls disabled in browse, and swap only the explicitly reviewed action pair in an active lease. */
+export function SandboxReviewPair({
+  kind,
+  id,
+  after,
+  children,
+}: {
+  kind: string
+  id: number
+  after: () => unknown
+  children: React.ReactNode
+}) {
+  const enabled = useSandboxCapability(kind)
+  return enabled ? (
+    <>
+      <SandboxInlineAction
+        kind={kind}
+        label="Zatwierdź"
+        title="Zatwierdzić wniosek?"
+        fields={{ id, accept: true }}
+        after={after}
+        primary
+      />
+      <SandboxInlineAction
+        kind={kind}
+        label="Odrzuć"
+        title="Odrzucić wniosek?"
+        fields={{ id, accept: false }}
+        after={after}
+      />
+    </>
+  ) : (
+    <>{children}</>
   )
 }

@@ -1,4 +1,5 @@
-import { writeOnly } from '@/auth/WriteOnly'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
 import { App, Button } from 'antd'
 import { useMutation, useQuery } from '@apollo/client'
 import { Form } from 'react-final-form'
@@ -201,4 +202,7 @@ const UserAddDumpsterFormImplementation: React.FC<DumpsterFormProps> = ({
   )
 }
 
-export const UserAddDumpsterForm = writeOnly(UserAddDumpsterFormImplementation)
+export function UserAddDumpsterForm(props: DumpsterFormProps) {
+  const local = useWriteAllowed()
+  return local ? <UserAddDumpsterFormImplementation {...props} /> : props.usersCards_ID ? <SandboxInlineAction kind={[9,10].includes(props.userType??0)?"ADD_SHELTER":"REQUEST_SHELTER"} label="Dodaj altanę" title={`Dodaj altanę do karty ${props.cardNumber}`} fields={{id:props.usersCards_ID}} field="targetId" exclude={props.dumpstersIDs} after={props.refetchUserData} primary /> : null
+}

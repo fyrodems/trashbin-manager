@@ -1,4 +1,5 @@
-import { writeOnly } from '@/auth/WriteOnly'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
 import { App, Button } from 'antd'
 import { useMutation } from '@apollo/client'
 import { type DeleteDumpsterValue } from '../adminDumpstersInterfaces'
@@ -47,4 +48,7 @@ const AdminDumpsterDeleteFormImplementation: React.FC<DeleteDumpsterValue> = ({
   )
 }
 
-export const AdminDumpsterDeleteForm = writeOnly(AdminDumpsterDeleteFormImplementation)
+export function AdminDumpsterDeleteForm(props: DeleteDumpsterValue) {
+  const local = useWriteAllowed()
+  return local ? <AdminDumpsterDeleteFormImplementation {...props} /> : <SandboxInlineAction kind="RETIRE_SHELTER" label="Dezaktywuj altanę" title="Wycofać altanę i aktywne powiązania?" fields={{id:props.dumpster_ID}} danger />
+}

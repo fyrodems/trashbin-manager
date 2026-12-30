@@ -32,7 +32,7 @@ class Slot {
     ) || (
       internal.getStore() === 'probe' && params.model === 'Users' && params.action === 'updateMany'
     ) || (internal.getStore() === 'command' && ['create','createMany','update','updateMany'].includes(params.action) &&
-      ['Users','Users_Address','Users_Cards','Cards_Applications','Address_Applications','Dumpsters_Applications','PersonalData_Applications','CardsBulk_Order','HousingAssociation_Occupant','Dumpster','Dumpster_Bin','Dumpster_Owners','Dumpster_Contract','Rate'].includes(params.model || '')))
+      ['Users','Users_Address','Users_Cards','Cards_Applications','Address_Applications','Dumpsters_Applications','PersonalData_Applications','CardsBulk_Order','HousingAssociation_Occupant','Dumpster','Dumpster_Bin','Dumpster_Owners','Dumpster_Contract','Users_Contract','Rate'].includes(params.model || '')))
   }
   async check() {
     // All clients are directed to a fixed database; demonstrate exact role and database.

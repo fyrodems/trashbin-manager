@@ -274,6 +274,52 @@ async function main() {
     communityId: 1,
     text: 'Demo Nowy',
   })
+  await a.command('REVIEW_RESIDENT', { id: 10122, accept: true }, 409)
+  await a.command('REVIEW_RESIDENT', { id: 10121, accept: true })
+  await a.command('REVIEW_RESIDENT', { id: 10121, accept: true }, 409)
+  await a.command('EDIT_RESIDENT_NAME', {
+    id: resident,
+    text: 'Demo Zaktualizowany',
+  })
+  await a.command('EDIT_RESIDENT_NAME', { id: 4, text: 'Demo Chroniony' }, 409)
+  const residentContract = await a.command('ADD_RESIDENT_CONTRACT', {
+    id: resident,
+    communityId: 1,
+    from: '2028-01-01',
+    to: '2028-12-31',
+  })
+  await a.command(
+    'ADD_RESIDENT_CONTRACT',
+    { id: resident, communityId: 1, from: '2028-04-01', to: '2028-12-31' },
+    409
+  )
+  await a.command('EDIT_RESIDENT_CONTRACT', {
+    id: residentContract,
+    from: '2028-02-01',
+    to: '2028-12-31',
+  })
+  const residentRate = await a.command('SET_RESIDENT_RATE', {
+    id: residentContract,
+    typeId: 11,
+    value: 3,
+  })
+  await a.command('RETIRE_RESIDENT_RATE', { id: residentRate })
+  await a.command('SET_RESIDENT_RATE', {
+    id: residentContract,
+    typeId: 12,
+    value: 4,
+  })
+  await a.command('ARCHIVE_RESIDENT_CONTRACT', { id: residentContract })
+  assert.equal(
+    sql(
+      1,
+      `SELECT "usersContract_statusID" FROM "Users_Contract" WHERE "usersContract_ID"=${residentContract}`
+    ),
+    '16'
+  )
+  await stop()
+  await start()
+  await a.login(5)
   const direct = await a.command('DIRECT_CARD', { id: resident, targetId: 3 })
   await a.command('DIRECT_CARD', { id: resident, targetId: 4 }, 409)
   await a.command('DIRECT_LINK', { id: direct, targetId: 1 })
@@ -367,6 +413,21 @@ async function main() {
   await a.command('REMOVE_OCCUPANT', { targetId: resident })
   await a.command('REMOVE_SHELTER', { id: card, targetId: 2 })
   await a.command('UPDATE_ORG_NAME', { text: 'Demo Spoldzielnia' })
+  await a.login(5)
+  await a.command('BLOCK_RESIDENT', { id: 4 }, 409)
+  await a.command('BLOCK_RESIDENT', { id: resident })
+  assert.equal(
+    sql(1, `SELECT "users_statusID" FROM "Users" WHERE "users_ID"=${resident}`),
+    '2'
+  )
+  assert.equal(
+    sql(
+      1,
+      `SELECT "usersCards_statusID" FROM "Users_Cards" WHERE "usersCards_ID"=${direct}`
+    ),
+    '5'
+  )
+
   await stop()
   await start()
   await a.login(9)
@@ -435,6 +496,64 @@ async function main() {
     ),
     '16'
   )
+  // Administrative retirement closes live links, contracts and pending requests, preserving history.
+  const liveContract = await a.command('ADD_CONTRACT', {
+    id: d,
+    from: '2028-01-01',
+    to: '2028-12-31',
+  })
+  const liveRate = await a.command('SET_RATE', {
+    id: liveContract,
+    typeId: 11,
+    value: 2,
+  })
+  await a.command('ADD_SHELTER', { id: 9, targetId: d })
+  await a.login(7)
+  const owner = await a.command('ADD_OWNER', { id: d, targetId: 10 })
+  await a.login(10)
+  await a.command('ADD_SHELTER', { id: card, targetId: d })
+  await a.login(7)
+  await a.command('RETIRE_OWNER', { id: owner })
+  await a.command('RETIRE_OWNER', { id: owner }, 409)
+  assert.ok(
+    !sql(
+      1,
+      `SELECT "usersCards_dumpstersIDs" FROM "Users_Cards" WHERE "usersCards_ID"=${card}`
+    )
+      .split(';')
+      .includes(String(d))
+  )
+  await a.login(4)
+  const pendingRequest = await a.command('REQUEST_CARD', { targetId: d })
+  await a.login(7)
+  await a.command('RETIRE_SHELTER', { id: d })
+  await a.command('RETIRE_SHELTER', { id: d }, 409)
+  assert.equal(
+    sql(
+      1,
+      `SELECT "dumpster_statusID" FROM "Dumpster" WHERE "dumpster_ID"=${d}`
+    ),
+    '28'
+  )
+  assert.equal(
+    sql(1, `SELECT "rate_statusID" FROM "Rate" WHERE "rate_ID"=${liveRate}`),
+    '14'
+  )
+  assert.equal(
+    sql(
+      1,
+      `SELECT "cardsApplications_statusID" FROM "Cards_Applications" WHERE "cardsApplications_ID"=${pendingRequest}`
+    ),
+    '12'
+  )
+  assert.ok(
+    !sql(
+      1,
+      'SELECT "usersCards_dumpstersIDs" FROM "Users_Cards" WHERE "usersCards_ID"=9'
+    )
+      .split(';')
+      .includes(String(d))
+  )
   await stop()
   await start()
   await a.login(9)
@@ -443,6 +562,12 @@ async function main() {
     '1'
   )
   assert.equal(fp(2), initial)
+  await b.login(5)
+  await b.command('REVIEW_RESIDENT', { id: 10121, accept: false })
+  assert.equal(
+    sql(2, 'SELECT "users_statusID" FROM "Users" WHERE "users_ID"=10121'),
+    '2'
+  )
   assert.equal((await a.req('/api/demo/release', {})).status, 200)
   assert.equal((await b.req('/api/demo/release', {})).status, 200)
   assert.equal(fp(1), initial)

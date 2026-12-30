@@ -54,6 +54,16 @@ export const commandRoles = {
   EDIT_OFFICIAL: [6, 7],
   RESTORE_OFFICIAL: [6, 7],
   UPDATE_CONTACT: [4, 9, 10],
+  REVIEW_RESIDENT: [5, 6],
+  EDIT_RESIDENT_NAME: [5, 6],
+  BLOCK_RESIDENT: [5, 6],
+  ADD_RESIDENT_CONTRACT: [5, 6],
+  EDIT_RESIDENT_CONTRACT: [5, 6],
+  ARCHIVE_RESIDENT_CONTRACT: [5, 6],
+  SET_RESIDENT_RATE: [5, 6],
+  RETIRE_RESIDENT_RATE: [5, 6],
+  RETIRE_OWNER: [7],
+  RETIRE_SHELTER: [7],
 } as const
 export type Command = keyof typeof commandRoles
 const schema =
@@ -128,6 +138,16 @@ const fields: Record<Command, string[]> = {
   EDIT_OFFICIAL: ['id', 'text'],
   RESTORE_OFFICIAL: ['id'],
   UPDATE_CONTACT: ['text'],
+  REVIEW_RESIDENT: ['id', 'accept'],
+  EDIT_RESIDENT_NAME: ['id', 'text'],
+  BLOCK_RESIDENT: ['id'],
+  ADD_RESIDENT_CONTRACT: ['id', 'communityId', 'from', 'to'],
+  EDIT_RESIDENT_CONTRACT: ['id', 'from', 'to'],
+  ARCHIVE_RESIDENT_CONTRACT: ['id'],
+  SET_RESIDENT_RATE: ['id', 'typeId', 'value'],
+  RETIRE_RESIDENT_RATE: ['id'],
+  RETIRE_OWNER: ['id'],
+  RETIRE_SHELTER: ['id'],
 }
 const bad = (): never => {
   throw new Error('Rejected command')
@@ -389,7 +409,418 @@ async function dispatch(
     })
     return k
   }
+  const cancelResidentRequests = async (u: number) => {
+    ensure(
+      !(await db.address_Applications.findFirst({
+        where: {
+          addressApplications_userID: u,
+          addressApplications_statusID: 9,
+          addressApplications_communityID: { notIn: communities },
+        },
+      }))
+    )
+    ensure(
+      !(await db.dumpsters_Applications.findFirst({
+        where: {
+          dumpstersApplications_userID: u,
+          dumpstersApplications_statusID: 9,
+          dumpster: { dumpster_communityID: { notIn: communities } },
+        },
+      }))
+    )
+    const pending = await db.cards_Applications.findMany({
+      where: { cardsApplications_userID: u, cardsApplications_statusID: 9 },
+      take: 101,
+    })
+    ensure(pending.length <= 100)
+    for (const application of pending)
+      for (const d of linkedIds(application.cardsApplications_dumpstersIDs))
+        inScope((await shelter(d)).dumpster_communityID)
+
+    await db.cards_Applications.updateMany({
+      where: { cardsApplications_userID: u, cardsApplications_statusID: 9 },
+      data: {
+        cardsApplications_statusID: 12,
+        cardsApplications_dateReviewed: now,
+      },
+    })
+    await db.address_Applications.updateMany({
+      where: { addressApplications_userID: u, addressApplications_statusID: 9 },
+      data: {
+        addressApplications_statusID: 12,
+        addressApplications_dateReviewed: now,
+      },
+    })
+    await db.dumpsters_Applications.updateMany({
+      where: {
+        dumpstersApplications_userID: u,
+        dumpstersApplications_statusID: 9,
+      },
+      data: {
+        dumpstersApplications_statusID: 12,
+        dumpstersApplications_dateReviewed: now,
+      },
+    })
+    await db.personalData_Applications.updateMany({
+      where: {
+        personalDataApplications_userID: u,
+        personalDataApplications_statusID: 9,
+      },
+      data: {
+        personalDataApplications_statusID: 12,
+        personalDataApplications_dateReviewed: now,
+      },
+    })
+  }
+  const residentContract = async (k: number) => {
+    const x = await db.users_Contract.findFirst({
+      where: { usersContract_ID: k, usersContract_statusID: 15 },
+    })
+    ensure(x)
+    await resident(x.usersContract_userID)
+    const cs = await within(x.usersContract_userID)
+    ensure(cs.includes(x.usersContract_communityID))
+    inScope(x.usersContract_communityID)
+    return x
+  }
+  const containsLink = (d: number) => [
+    { equals: String(d) },
+    { startsWith: `${d};` },
+    { endsWith: `;${d}` },
+    { contains: `;${d};` },
+  ]
+  const removeCardLinks = async (d: number, owner?: number) => {
+    const cards = await db.users_Cards.findMany({
+      where: {
+        usersCards_statusID: 4,
+        ...(owner === undefined ? {} : { usersCards_userID: owner }),
+        OR: containsLink(d).map((m) => ({ usersCards_dumpstersIDs: m })),
+      },
+      take: 101,
+    })
+    ensure(cards.length <= 100)
+    for (const c of cards) {
+      const links = linkedIds(c.usersCards_dumpstersIDs)
+      ensure(links.includes(d))
+      const kept = links.filter((x) => x !== d)
+      await db.users_Cards.update({
+        where: { usersCards_ID: c.usersCards_ID },
+        data: {
+          usersCards_dumpstersIDs: kept.join(';'),
+          ...(kept.length ? {} : { usersCards_rentedToUserID: null }),
+        },
+      })
+    }
+  }
   switch (i.kind) {
+    case 'REVIEW_RESIDENT': {
+      const u = id(i.id)
+      ensure(!canonical.includes(u))
+      const x = await db.users.findFirst({
+        where: { users_ID: u, users_typeID: 4, users_statusID: 3 },
+        include: {
+          UsersAddress: { where: { usersAddress_statusID: { in: [24, 25] } } },
+        },
+      })
+      ensure(
+        x &&
+          x.UsersAddress.length > 0 &&
+          x.UsersAddress.every((a) =>
+            communities.includes(a.usersAddress_communityID)
+          )
+      )
+      const accept = bool(i.accept)
+      if (!accept) {
+        // Pending registration is not allowed to own active relationships; inconsistent historical data is rejected for review rather than partly deactivated.
+        ensure(
+          !(await db.users_Cards.findFirst({
+            where: {
+              usersCards_statusID: 4,
+              OR: [{ usersCards_userID: u }, { usersCards_rentedToUserID: u }],
+            },
+          }))
+        )
+        ensure(
+          !(await db.users_Contract.findFirst({
+            where: { usersContract_userID: u, usersContract_statusID: 15 },
+          }))
+        )
+        ensure(
+          !(await db.housingAssociation_Occupant.findFirst({
+            where: {
+              housingAssociationOccupant_occupantID: u,
+              housingAssociationOccupant_statusID: 22,
+            },
+          }))
+        )
+        await cancelResidentRequests(u)
+      }
+      await db.users_Address.updateMany({
+        where: {
+          usersAddress_userID: u,
+          usersAddress_statusID: { in: [24, 25] },
+        },
+        data: { usersAddress_statusID: accept ? 24 : 26 },
+      })
+      await db.users.update({
+        where: { users_ID: u },
+        data: { users_statusID: accept ? 1 : 2 },
+      })
+      return u
+    }
+    case 'EDIT_RESIDENT_NAME': {
+      const u = id(i.id)
+      ensure(!canonical.includes(u))
+      await resident(u)
+      await within(u)
+      ensure(
+        !(await db.personalData_Applications.findFirst({
+          where: {
+            personalDataApplications_userID: u,
+            personalDataApplications_statusID: 9,
+          },
+        }))
+      )
+      const name = demoName(i.text)
+      await db.users.update({
+        where: { users_ID: u },
+        data: { users_name: name },
+      })
+      await db.personalData_Applications.create({
+        data: {
+          personalDataApplications_ID: newId(),
+          personalDataApplications_dateAdded: now,
+          personalDataApplications_dateReviewed: now,
+          personalDataApplications_userID: u,
+          personalDataApplications_reviewedBy: actor,
+          personalDataApplications_statusID: 10,
+          personalDataApplications_typeID: 21,
+          personalDataApplications_name: name,
+        },
+      })
+      return u
+    }
+    case 'BLOCK_RESIDENT': {
+      const u = id(i.id)
+      ensure(!canonical.includes(u))
+      await resident(u)
+      await within(u)
+      const cards = await db.users_Cards.findMany({
+        where: {
+          usersCards_statusID: 4,
+          OR: [{ usersCards_userID: u }, { usersCards_rentedToUserID: u }],
+        },
+        take: 101,
+      })
+      ensure(cards.length <= 100)
+      for (const c of cards)
+        for (const d of linkedIds(c.usersCards_dumpstersIDs))
+          inScope((await shelter(d)).dumpster_communityID)
+      await db.users_Cards.updateMany({
+        where: { usersCards_userID: u, usersCards_statusID: 4 },
+        data: { usersCards_statusID: 5, usersCards_rentedToUserID: null },
+      })
+      await db.users_Cards.updateMany({
+        where: { usersCards_rentedToUserID: u, usersCards_statusID: 4 },
+        data: { usersCards_rentedToUserID: null },
+      })
+      await db.housingAssociation_Occupant.updateMany({
+        where: {
+          housingAssociationOccupant_occupantID: u,
+          housingAssociationOccupant_statusID: 22,
+        },
+        data: { housingAssociationOccupant_statusID: 23 },
+      })
+      await cancelResidentRequests(u)
+      await db.users.update({
+        where: { users_ID: u },
+        data: { users_statusID: 2 },
+      })
+      return u
+    }
+    case 'ADD_RESIDENT_CONTRACT':
+    case 'EDIT_RESIDENT_CONTRACT': {
+      const adding = i.kind === 'ADD_RESIDENT_CONTRACT',
+        old = adding ? null : await residentContract(id(i.id))
+      const u = old?.usersContract_userID ?? id(i.id),
+        c = old?.usersContract_communityID ?? id(i.communityId)
+      await resident(u)
+      ensure((await within(u)).includes(c))
+      inScope(c)
+      const from = date(i.from),
+        to = date(i.to)
+      ensure(from < to)
+      ensure(
+        !(await db.users_Contract.findFirst({
+          where: {
+            usersContract_userID: u,
+            usersContract_communityID: c,
+            usersContract_statusID: 15,
+            usersContract_dateFrom: { lte: to },
+            usersContract_dateTo: { gte: from },
+            ...(old ? { usersContract_ID: { not: old.usersContract_ID } } : {}),
+          },
+        }))
+      )
+      if (old) {
+        await db.users_Contract.update({
+          where: { usersContract_ID: old.usersContract_ID },
+          data: { usersContract_dateFrom: from, usersContract_dateTo: to },
+        })
+        return old.usersContract_ID
+      }
+      const k = newId()
+      await db.users_Contract.create({
+        data: {
+          usersContract_ID: k,
+          usersContract_userID: u,
+          usersContract_communityID: c,
+          usersContract_statusID: 15,
+          usersContract_number: `DEMO-RUM-${k}`,
+          usersContract_dateFrom: from,
+          usersContract_dateTo: to,
+        },
+      })
+      return k
+    }
+    case 'ARCHIVE_RESIDENT_CONTRACT':
+    case 'SET_RESIDENT_RATE': {
+      const k = id(i.id)
+      await residentContract(k)
+      if (i.kind === 'ARCHIVE_RESIDENT_CONTRACT') {
+        await db.rate.updateMany({
+          where: { rate_userContractID: k, rate_statusID: 13 },
+          data: { rate_statusID: 14 },
+        })
+        await db.users_Contract.update({
+          where: { usersContract_ID: k },
+          data: { usersContract_statusID: 16 },
+        })
+        return k
+      }
+      const t = id(i.typeId),
+        v = i.value
+      ensure(
+        [11, 12, 13, 14, 15].includes(t) &&
+          typeof v === 'number' &&
+          Number.isFinite(v) &&
+          v >= 0 &&
+          v <= 1000
+      )
+      await db.rate.updateMany({
+        where: { rate_userContractID: k, rate_typeID: t, rate_statusID: 13 },
+        data: { rate_statusID: 14 },
+      })
+      const rate = newId()
+      await db.rate.create({
+        data: {
+          rate_ID: rate,
+          rate_userContractID: k,
+          rate_typeID: t,
+          rate_value: v,
+          rate_statusID: 13,
+        },
+      })
+      return rate
+    }
+    case 'RETIRE_RESIDENT_RATE': {
+      const k = id(i.id),
+        x = await db.rate.findFirst({
+          where: {
+            rate_ID: k,
+            rate_statusID: 13,
+            rate_userContractID: { not: null },
+            rate_dumpsterContractID: null,
+          },
+        })
+      ensure(x?.rate_userContractID)
+      await residentContract(x.rate_userContractID)
+      await db.rate.update({
+        where: { rate_ID: k },
+        data: { rate_statusID: 14 },
+      })
+      return k
+    }
+    case 'RETIRE_OWNER': {
+      const k = id(i.id),
+        x = await db.dumpster_Owners.findFirst({
+          where: { dumpsterOwners_ID: k, dumpsterOwners_statusID: 17 },
+          include: { owner: true },
+        })
+      ensure(x && [9, 10].includes(x.owner.users_typeID))
+      await shelter(x.dumpsterOwners_dumpsterID)
+      await removeCardLinks(
+        x.dumpsterOwners_dumpsterID,
+        x.dumpsterOwners_ownerID
+      )
+      await db.dumpster_Owners.update({
+        where: { dumpsterOwners_ID: k },
+        data: { dumpsterOwners_statusID: 18 },
+      })
+      return k
+    }
+    case 'RETIRE_SHELTER': {
+      const d = id(i.id)
+      await shelter(d)
+      await removeCardLinks(d)
+      const contracts = await db.dumpster_Contract.findMany({
+        where: {
+          dumpsterContract_dumpsterID: d,
+          dumpsterContract_statusID: 15,
+        },
+        select: { dumpsterContract_ID: true },
+        take: 101,
+      })
+      ensure(contracts.length <= 100)
+      await db.rate.updateMany({
+        where: {
+          rate_dumpsterContractID: {
+            in: contracts.map((c) => c.dumpsterContract_ID),
+          },
+          rate_statusID: 13,
+        },
+        data: { rate_statusID: 14 },
+      })
+      await db.dumpster_Contract.updateMany({
+        where: {
+          dumpsterContract_dumpsterID: d,
+          dumpsterContract_statusID: 15,
+        },
+        data: { dumpsterContract_statusID: 16 },
+      })
+      await db.dumpster_Owners.updateMany({
+        where: { dumpsterOwners_dumpsterID: d, dumpsterOwners_statusID: 17 },
+        data: { dumpsterOwners_statusID: 18 },
+      })
+      await db.dumpsters_Applications.updateMany({
+        where: {
+          dumpstersApplications_dumpsterID: d,
+          dumpstersApplications_statusID: 9,
+        },
+        data: {
+          dumpstersApplications_statusID: 12,
+          dumpstersApplications_dateReviewed: now,
+        },
+      })
+      await db.cards_Applications.updateMany({
+        where: {
+          cardsApplications_statusID: 9,
+          OR: containsLink(d).map((m) => ({
+            cardsApplications_dumpstersIDs: m,
+          })),
+        },
+        data: {
+          cardsApplications_statusID: 12,
+          cardsApplications_dateReviewed: now,
+        },
+      })
+      await db.dumpster.update({
+        where: { dumpster_ID: d },
+        data: { dumpster_statusID: 28 },
+      })
+      return d
+    }
+
     case 'DIRECT_ADDRESS_ADD':
     case 'DIRECT_ADDRESS_EDIT':
     case 'DIRECT_ADDRESS_RETIRE':

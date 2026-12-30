@@ -1,4 +1,5 @@
-import { writeOnly } from '@/auth/WriteOnly'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
 import { useMutation, useQuery } from '@apollo/client'
 import { useState } from 'react'
 import { App, Button } from 'antd'
@@ -126,4 +127,7 @@ const HousingAssociationAddOccupantAccessImplementation: React.FC<
   )
 }
 
-export const HousingAssociationAddOccupantAccess = writeOnly(HousingAssociationAddOccupantAccessImplementation)
+export function HousingAssociationAddOccupantAccess(props: HousingAssociationOperationsProps) {
+  const local = useWriteAllowed()
+  return local ? <HousingAssociationAddOccupantAccessImplementation {...props} /> : <SandboxInlineAction kind="LEND_CARD" label="Przypisz kartę lokatorowi" title="Wypożycz kartę lokatorowi" fields={{id:props.cardID}} field="targetId" fieldLabel="Wybierz lokatora" after={props.refetchUserData} primary />
+}
