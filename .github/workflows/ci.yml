@@ -133,6 +133,15 @@ jobs:
           done
           curl -fsS http://127.0.0.1:4003/api/health
           node scripts/test-stage7e-ui.cjs
+      - name: Sandbox prototype boundary and reset integration (disposable clone)
+        env:
+          SANDBOX_POC: "true"
+        run: |
+          node --test scripts/test-stage8a-audit.cjs scripts/test-sandbox-config.cjs
+          npm ls --prefix server @graphql-tools/utils
+          npm audit --prefix server --omit=dev --audit-level=high
+          node scripts/provision-sandbox-poc.cjs
+          node scripts/test-sandbox-poc.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-screenshots

@@ -2,7 +2,7 @@
 
 ## Current baseline
 
-Stages 1–7 are complete for the synthetic **read-only** portfolio scope. The next approved work is [Stage 8 — Interactive Demo & Functional Restoration](STAGE8.md). PR A completed the static functional/security audit; no runtime Stage 8 implementation or permission change has occurred. See the [operation register](WORKFLOWS.md#stage-8a--audited-operation-register) and [write-release blockers](SECURITY.md#stage-8a--security-review-and-write-release-blockers). The current app is not ready for real personal data.
+Stages 1–7 are complete for the synthetic **read-only** portfolio scope. The next approved work is [Stage 8 — Interactive Demo & Functional Restoration](STAGE8.md). PR A is merged; PR B has a local-only sandbox prototype. Public Stage 8 permissions and hosted runtime remain unchanged. See the [operation register](WORKFLOWS.md#stage-8a--audited-operation-register) and [write-release blockers](SECURITY.md#stage-8a--security-review-and-write-release-blockers). The current app is not ready for real personal data.
 
 The last verified application release (2026-12-29) is [PR #12](https://github.com/fyrodems/trashbin-manager/pull/12#issuecomment-8180998026), merge SHA `fff40d53effb0f80953e8e9854d29c3e1fd0bacd`. [Main CI](https://github.com/fyrodems/trashbin-manager/actions/runs/52489107466) and [hosted verification](https://github.com/fyrodems/trashbin-manager/actions/runs/52490702935) passed; Render deploy `dep-dcpnn42vcj2c73c7jl50` was live. Hosted checks covered six API roles, guards, cross-role isolation and six representative desktop/mobile browser workflows without mutations or unexpected 5xx. This is a release record, not a guarantee of current uptime.
 
@@ -16,7 +16,7 @@ The last verified application release (2026-12-29) is [PR #12](https://github.co
 ## Remaining issues
 
 - Latest measured initial JS ~530 kB and login closure ~535 kB (raw built bytes). Local Lighthouse login mobile 82 / desktop 99 (two runs each); mobile LCP ~4.81 s vs 2.5 s goal. Some dashboard CLS samples >0.1. No field SLA, physical-device or full WCAG certification.
-- Latest recorded audit (2026-12-29): client runtime 0, full 3 moderate; server runtime 1 high, full 1 high and 2 moderate. Apollo transitive `@graphql-tools/utils` advisory GHSA-c4qx-w738-7hr3; automatic fix selects an older major and is not a safe forward patch. Keep trusted codegen inputs; re-audit compatible updates, especially before enabling writes.
+- Latest recorded client audit (2026-12-29): runtime 0, full 3 moderate. PR B server audit (2026-12-30) after targeted `@graphql-tools/utils` override: runtime 0, full 2 moderate dev-only; GHSA-c4qx-w738-7hr3 no longer present in installed graph. Existing hosted release may still use the old lockfile until reviewed deployment. Keep trusted codegen inputs and re-audit before public writes.
 - Render CI-gated auto-deploy repeatedly missed releases despite being enabled. Exact-SHA manual fallback is documented; root cause remains unconfirmed.
 - Legacy mutation ownership, state transitions, card links/rental history and account/PIN handling require audit. Do not loosen permissions to make legacy writes work. Real-data readiness is out of scope.
 
@@ -36,3 +36,7 @@ Historical working plans and measurements are no longer duplicated in the curren
 | 7 — frontend modernization and verification | [#8](https://github.com/fyrodems/trashbin-manager/pull/8), [#9](https://github.com/fyrodems/trashbin-manager/pull/9), [#10](https://github.com/fyrodems/trashbin-manager/pull/10), [#11](https://github.com/fyrodems/trashbin-manager/pull/11), [#12](https://github.com/fyrodems/trashbin-manager/pull/12) | [Stage 7](https://github.com/fyrodems/trashbin-manager/blob/fff40d53effb0f80953e8e9854d29c3e1fd0bacd/docs/STAGE7.md) |
 
 Keep the current architecture, development, deployment, security and workflow guides accurate. Record new implementation decisions in the active plan and release evidence in the corresponding PR.
+
+## Stage 8B verification record
+
+Local disposable PostgreSQL 16.16 proof: two isolated lease-backed clones, exact fixture restoration, cross-slot and master permission denials, six roles, restart, stale token, expiry, reset contention, quarantine, capacity and master fallback. Final reset sample 945 ms; two DB sizes about 25 MB together; six active slot connections. Node backend build, generated schema, 12 existing backend unit tests, 5 audit/config/import checks and enriched master API/DB smoke checks were run locally (see PR for final exact results). The full GitHub CI and hosted free-tier measurements remain release gates. Prototype cannot start in production; no hosted deployment or database changes were performed.

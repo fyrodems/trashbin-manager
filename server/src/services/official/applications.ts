@@ -1,8 +1,8 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { addressScope, complete, groupBy, linkedIds, officialScope, publicUser, RELATION_LIMIT, userSearch, type Actor } from './scope'
 
 const take = RELATION_LIMIT + 1
-export async function cardApplications(prisma: PrismaClient, actor: Actor | null | undefined, search?: string | null) {
+export async function cardApplications(prisma: Prisma.TransactionClient, actor: Actor | null | undefined, search?: string | null) {
   const communities = await officialScope(prisma, actor)
   const scope = addressScope(communities)
   const applications = complete(await prisma.cards_Applications.findMany({
@@ -37,7 +37,7 @@ export async function cardApplications(prisma: PrismaClient, actor: Actor | null
   })
 }
 
-export async function dumpsterApplications(prisma: PrismaClient, actor: Actor | null | undefined, search?: string | null) {
+export async function dumpsterApplications(prisma: Prisma.TransactionClient, actor: Actor | null | undefined, search?: string | null) {
   const communities = await officialScope(prisma, actor)
   const scope = addressScope(communities, [24, 25])
   const applications = complete(await prisma.dumpsters_Applications.findMany({
@@ -69,7 +69,7 @@ export async function dumpsterApplications(prisma: PrismaClient, actor: Actor | 
   })
 }
 
-export async function addressApplications(prisma: PrismaClient, actor: Actor | null | undefined, search?: string | null) {
+export async function addressApplications(prisma: Prisma.TransactionClient, actor: Actor | null | undefined, search?: string | null) {
   const communities = await officialScope(prisma, actor)
   const applications = complete(await prisma.address_Applications.findMany({
     where: { addressApplications_statusID: 9, addressApplications_communityID: { in: communities },
@@ -93,7 +93,7 @@ export async function addressApplications(prisma: PrismaClient, actor: Actor | n
   })
 }
 
-export async function personalApplications(prisma: PrismaClient, actor: Actor | null | undefined, search?: string | null) {
+export async function personalApplications(prisma: Prisma.TransactionClient, actor: Actor | null | undefined, search?: string | null) {
   const communities = await officialScope(prisma, actor)
   const applications = complete(await prisma.personalData_Applications.findMany({
     where: { personalDataApplications_statusID: 9, user: { ...userSearch(search), UsersAddress: { some: addressScope(communities) } } },
@@ -111,7 +111,7 @@ export async function personalApplications(prisma: PrismaClient, actor: Actor | 
   })
 }
 
-export async function newUsers(prisma: PrismaClient, actor: Actor | null | undefined, search?: string | null) {
+export async function newUsers(prisma: Prisma.TransactionClient, actor: Actor | null | undefined, search?: string | null) {
   const communities = await officialScope(prisma, actor)
   const scope = addressScope(communities, [24, 25])
   const users = complete(await prisma.users.findMany({

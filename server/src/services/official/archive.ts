@@ -1,10 +1,10 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { addressScope, complete, linkedIds, officialScope, RELATION_LIMIT, type Actor } from './scope'
 
 const take = RELATION_LIMIT + 1
 const userSelect = { users_name: true, users_login: true, users_identificationNumber: true } as const
 
-export async function applicationArchive(prisma: PrismaClient, actor: Actor | null | undefined) {
+export async function applicationArchive(prisma: Prisma.TransactionClient, actor: Actor | null | undefined) {
   const communities = await officialScope(prisma, actor)
   // Historical reviews do not store the reviewer's community at review time.
   // Limit to current authorized reviewers AND the application's own scope.

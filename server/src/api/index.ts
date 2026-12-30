@@ -1,8 +1,11 @@
 import 'dotenv/config'
+import masterPrisma from '../db'
 import { server } from './server'
 import { createApp } from './app'
 import { assertReadOnlyDatabase } from './demoDatabase'
 import { assertDemoIdentities } from './demoIdentity'
+import { sandboxConfig } from '../sandbox/config'
+import { SandboxPool } from '../sandbox/pool'
 
 async function start() {
   const demo = process.env.DEMO_MODE === 'true'
@@ -11,10 +14,13 @@ async function start() {
   }
   if (demo) {
     await assertReadOnlyDatabase()
-    await assertDemoIdentities()
+    await assertDemoIdentities(masterPrisma)
   }
+  const config = sandboxConfig()
+  const pool = config ? new SandboxPool(config.slots) : null
+  if (pool) await pool.initialize()
   await server.start()
-  createApp(demo).listen(Number(process.env.PORT || 4000), demo ? '0.0.0.0' : '127.0.0.1', () =>
+  createApp(demo, config && pool ? { pool, config } : undefined).listen(Number(process.env.PORT || 4000), demo && !pool ? '0.0.0.0' : '127.0.0.1', () =>
     console.log('Trashbin Manager listening'))
 }
 

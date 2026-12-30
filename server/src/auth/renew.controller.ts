@@ -1,3 +1,4 @@
+import masterPrisma from '../db'
 import type { Request, Response } from 'express'
 import { createAccessToken } from './helpers/accessToken'
 import { clearCookies, readCookies, setCookies } from './helpers/cookies'
@@ -10,7 +11,7 @@ export const renew = async (req: Request, res: Response) => {
     return res.status(400).json({ error: 'No refresh token' })
   }
 
-  const refresh = await renewRefreshToken(refreshToken)
+  const refresh = await renewRefreshToken(refreshToken, masterPrisma)
 
   if (!refresh) {
     clearCookies(res)

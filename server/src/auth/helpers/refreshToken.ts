@@ -1,8 +1,7 @@
-import { type Session, type Users } from '@prisma/client'
+import { type Prisma, type Session, type Users } from '@prisma/client'
 import { sign, verify } from 'jsonwebtoken'
 import { randomUUID } from 'node:crypto'
 import { env } from '../../../env'
-import prisma from '../../db'
 
 const signRefreshToken = (session: Session) => {
   const { id, userId } = session
@@ -35,10 +34,10 @@ export const decodeRefreshToken = (refreshToken: string) => {
   }
 }
 
-export const createRefreshToken = async (user: Users) => {
+export const createRefreshToken = async (user: Users, database: Prisma.TransactionClient) => {
   if (user.users_statusID !== 1) return null
   try {
-    const session = await prisma.session.create({
+    const session = await database.session.create({
       data: {
         id: randomUUID(),
         userId: user.users_ID,
@@ -51,7 +50,7 @@ export const createRefreshToken = async (user: Users) => {
   }
 }
 
-export const removeRefreshToken = async (refreshToken: string) => {
+export const removeRefreshToken = async (refreshToken: string, database: Prisma.TransactionClient) => {
   const payload = decodeRefreshToken(refreshToken)
 
   if (payload === null) {
@@ -59,7 +58,7 @@ export const removeRefreshToken = async (refreshToken: string) => {
   }
 
   try {
-    await prisma.session.delete({
+    await database.session.delete({
       where: {
         id: payload.id,
         userId: payload.userId,
@@ -68,7 +67,7 @@ export const removeRefreshToken = async (refreshToken: string) => {
   } catch {}
 }
 
-export const renewRefreshToken = async (refreshToken: string) => {
+export const renewRefreshToken = async (refreshToken: string, database: Prisma.TransactionClient) => {
   const payload = decodeRefreshToken(refreshToken)
 
   if (payload === null) {
@@ -76,7 +75,7 @@ export const renewRefreshToken = async (refreshToken: string) => {
   }
 
   try {
-    const session = await prisma.session.update({
+    const session = await database.session.update({
       where: {
         id: payload.id,
         userId: payload.userId,

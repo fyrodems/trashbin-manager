@@ -1,4 +1,4 @@
-import type { PrismaClient, Users } from '@prisma/client'
+import type { Prisma, Users } from '@prisma/client'
 
 type Actor = Pick<Users, 'users_ID' | 'users_typeID'>
 const MAX_REPORT_GROUPS = 5000
@@ -42,7 +42,7 @@ type WeightByType = Record<typeof categories[number]['key'], number>
 const emptyWeights = (): WeightByType => ({ paper: 0, glass: 0, plastic: 0, bio: 0, mixed: 0 })
 
 export async function companyWasteReport(
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   actor: Actor | null | undefined,
   props: { company_ID: number; garbage_dateFrom: string; garbage_dateTo: string } | null | undefined,
 ) {
@@ -87,7 +87,7 @@ type DailyWeight = {
 }
 
 export async function residentWasteReport(
-  prisma: PrismaClient,
+  prisma: Prisma.TransactionClient,
   actor: Actor | null | undefined,
   props: { garbage_startDate?: string | null; garbage_endDate?: string | null },
 ) {

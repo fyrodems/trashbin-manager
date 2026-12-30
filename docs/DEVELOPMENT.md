@@ -146,3 +146,22 @@ For upcoming sandbox/write tests, use disposable databases only and follow [Stag
 ## Stage 8A audit coverage
 
 Run `node --test scripts/test-stage8a-audit.cjs` from the repository root to reconcile the mutation/query source inventory against [the living workflow register](WORKFLOWS.md#stage-8a--audited-operation-register). It needs only Node, not a running service or database. It checks inventory coverage and the unexported duplicate; it does not prove permissions or runtime behavior. Update the register and the planned test contract as commands evolve in B–D; keep the existing full regression suite mandatory before deployment.
+
+## Stage 8B disposable sandbox prototype
+
+Never point the prototype or provisioning script at a hosted database. Use a fresh loopback PostgreSQL cluster with an owner test URL named `trashbin_demo`, baseline and portfolio fixtures, and the existing `trashbin_demo_reader` role. Follow the normal disposable migration/seed/reader instructions above. The provisioning script validates exact owner and DB names, requires explicit `SANDBOX_POC=true` and refuses production. It creates two databases and six non-owner roles, clones the local fixture and installs slot-local reset/lease SQL. It intentionally fails if the databases/roles already exist; do not use destructive retries on a shared cluster.
+
+After the server build:
+
+```sh
+# DATABASE_URL must be the disposable local postgres owner's URL for trashbin_demo.
+# The reader password in this test harness is ci-reader-only (CI-only fixture).
+export SANDBOX_POC=true
+node --test scripts/test-stage8a-audit.cjs scripts/test-sandbox-config.cjs
+node scripts/provision-sandbox-poc.cjs
+node scripts/test-sandbox-poc.cjs
+```
+
+The test launches the compiled API on 127.0.0.1:4018, executes real GraphQL reads and the isolated technical write probe, restarts the server, attempts cross-slot connections and stale credentials, tests both expiry dimensions and failure quarantine, and checks exact reset and slot connections. It intentionally corrupts one slot at the end; discard the **entire disposable cluster** after testing. CI uses PostgreSQL 16 and actual psql; local testing used PostgreSQL 16.16 plus a local pg client shim for psql. The probe is not part of the production schema/API, nor a supported product workflow. Current UI remains read-only; C/D/E will add reviewed commands and controls.
+
+For local manual requests, the API expects same-origin JSON POST at the specific loopback port. GET /api/demo/status is passive; POST /api/demo/start, /login, /reset, /release and /api/auth/logout manage the workspace (logout retains lease but invalidates role). GraphQL is still read-only and requires a lease-bound role token when the sandbox session cookie exists. All role tokens and cookies are server-issued; no schema/slot IDs in responses. The POC refuses Render/production and remote DB URLs.

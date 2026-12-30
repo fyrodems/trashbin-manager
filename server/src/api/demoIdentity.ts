@@ -1,4 +1,4 @@
-import prisma from '../db'
+import type { Prisma } from '@prisma/client'
 
 const demoRoles = new Set([4, 5, 6, 7, 9, 10])
 export const isDemoRole = (role: unknown): role is number =>
@@ -27,8 +27,8 @@ export const isFixtureIdentity = (user: Identity) => {
     [1, 2, 3].includes(user.users_statusID)
 }
 
-export async function assertDemoIdentities() {
-  const identities = await prisma.users.findMany({
+export async function assertDemoIdentities(database: Prisma.TransactionClient) {
+  const identities = await database.users.findMany({
     select: { users_ID: true, users_login: true, users_typeID: true,
       users_statusID: true, users_identificationNumber: true },
   })
@@ -38,8 +38,8 @@ export async function assertDemoIdentities() {
   }
 }
 
-export async function getDemoIdentity(role: number) {
+export async function getDemoIdentity(role: number, database: Prisma.TransactionClient) {
   if (!isDemoRole(role)) return null
-  const user = await prisma.users.findUnique({ where: { users_login: loginForRole(role) } })
+  const user = await database.users.findUnique({ where: { users_login: loginForRole(role) } })
   return user && isPublicDemoIdentity(user) ? user : null
 }
