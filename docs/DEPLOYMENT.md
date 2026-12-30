@@ -110,3 +110,9 @@ Render has repeatedly missed CI-gated automatic deploys with `autoDeployTrigger=
 ## Planned sandbox deployment
 
 [Stage 8](STAGE8.md) will need a separate approved provisioning, migration and rollback procedure for the writable sandbox pool. Until those controls pass, operate this read-only topology unchanged. Do not repurpose the current reader or connect the seed/migration owner to the public API.
+
+## Stage 8B: do not deploy the local prototype
+
+`SANDBOX_POC=true` is intentionally rejected in production or Render. Do not set it in the hosted environment. The existing master remains read-only. The separately authorized Free Neon project `trashbin-manager-sandbox` (`small-cell-18337292`) contains two SQL-only proof databases with independent grants and identical synthetic snapshots; it is not connected to Render.
+
+The hosted SQL proof is recorded in [Stage 8](STAGE8.md#pr-b--approved-neon-sql-proof-2026-12-30). For a reproducible release, create a fresh synthetic CI fixture using the repository migrations and both seeds, then export it once with direct pg_dump and restore to two isolated empty databases with verified migration metadata. Do not independently reseed randomized credentials. Apply slot grants/functions after restore, omitting the local clone reader grants when the reader does not exist. Rehearse on separate disposable targets, never overwrite current proof or live without explicit authorization. Do not use the hosted master as a writable source, widen the reader role, or use paid upgrades/keep-alives. Verify direct and pooled behavior, independent database-level CONNECT/role denials, reset fingerprint/fencing and actual storage/compute/egress/cold-start headroom; defer changes to Render until final E exact-SHA release authorization.

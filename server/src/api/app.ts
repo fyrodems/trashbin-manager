@@ -12,9 +12,12 @@ import { demoTrafficLimit, demoRequestLog } from './demoTraffic'
 import { demoRoutes, demoAuthRoutes } from './demoRoutes'
 import { withReadBudget } from './readBudget'
 import { httpErrorHandler } from './httpErrors'
+import { sandboxRoutes, sandboxGraphQL } from '../sandbox/routes'
+import type { SandboxPool } from '../sandbox/pool'
+import type { SandboxConfig } from '../sandbox/config'
 
 /** Called only after startup validation and Apollo's start. */
-export function createApp(demo: boolean) {
+export function createApp(demo: boolean, sandbox?: { pool: SandboxPool; config: SandboxConfig }) {
   const app = express()
   app.disable('x-powered-by')
   app.use((_req, res, next) => {
@@ -45,9 +48,15 @@ export function createApp(demo: boolean) {
       res.json({ ok: true, demo })
     } catch { res.status(503).json({ ok: false }) }
   })
+  if (sandbox) {
+    const routes = sandboxRoutes(sandbox.pool, sandbox.config)
+    app.use('/api/demo', routes.router)
+    app.use('/api/auth', routes.auth)
+  }
   app.use('/api/demo', demoRoutes(demo))
   app.use('/api/auth', demo ? demoAuthRoutes() : auth)
   if (demo) app.use('/graphql', demoGraphQLGuard, (_req, _res, next) => withReadBudget(next))
+  if (sandbox) app.use('/graphql', sandboxGraphQL(sandbox.pool))
   app.use('/graphql', expressMiddleware(server, { context }))
 
   // Never send the SPA shell as a successful response to an unknown API URL.

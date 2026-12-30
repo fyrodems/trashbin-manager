@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient, Users } from '@prisma/client'
+import type { Prisma, Users } from '@prisma/client'
 import { activeCommunities } from '../../utils/routeAuth'
 
 export type Actor = Pick<Users, 'users_ID' | 'users_typeID'>
@@ -8,7 +8,7 @@ export const publicUser = {
   users_statusID: true, users_typeID: true,
 } satisfies Prisma.UsersSelect
 
-export async function officialScope(prisma: PrismaClient, actor: Actor | null | undefined) {
+export async function officialScope(prisma: Prisma.TransactionClient, actor: Actor | null | undefined) {
   if (!actor || ![5, 6].includes(actor.users_typeID)) throw new TypeError('Unauthorized')
   return activeCommunities(prisma, actor.users_ID)
 }

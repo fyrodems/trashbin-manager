@@ -85,3 +85,7 @@ These are conceptual groups, not a substitute for the schema's actual foreign ke
 ## Planned evolution
 
 [Stage 8](STAGE8.md) introduces a bounded pool of isolated writable demo workspaces while preserving the existing read-only master, stack and role-scoped API. This is a target architecture, not current behavior.
+
+## Stage 8B prototype topology (local/CI only)
+
+The master reader is unchanged. Each of two preprovisioned independent PostgreSQL databases has its own runtime, control and reset login, its own immutable fixture schema and a lease control row. This avoids a distributed cross-DB lock for reset. The server chooses a slot from an opaque hashed session cookie and uses an explicit request transaction after checking the role JWT and generation. Slot runtime and control/reset credentials are separate; reset uses the same slot's row fence and fixed owner-created function. Local-only start/reset/release/status endpoints are mounted only under the explicit prototype flag. No public write capability is issued. See [Stage 8](STAGE8.md#pr-b--implementation-and-evidence-2026-12-30) for measured proof and pending hosted gates.

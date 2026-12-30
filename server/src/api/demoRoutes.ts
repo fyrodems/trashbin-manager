@@ -1,3 +1,4 @@
+import masterPrisma from '../db'
 import { Router } from 'express'
 import { createAccessToken } from '../auth/helpers/accessToken'
 import { clearCookies } from '../auth/helpers/cookies'
@@ -10,7 +11,7 @@ export function demoRoutes(enabled: boolean) {
     if (!enabled) return res.sendStatus(404)
     if (!isDemoRole(req.body?.role)) return res.sendStatus(400)
     try {
-      const user = await getDemoIdentity(req.body.role)
+      const user = await getDemoIdentity(req.body.role, masterPrisma)
       if (!user) return res.sendStatus(503)
       res.cookie('access_token', createAccessToken(user), {
         httpOnly: true,

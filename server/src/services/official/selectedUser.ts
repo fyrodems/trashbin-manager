@@ -1,5 +1,5 @@
 import { GraphQLError } from 'graphql'
-import type { PrismaClient, Rate } from '@prisma/client'
+import type { Prisma, Rate } from '@prisma/client'
 import { addressScope, complete, groupBy, linkedIds, officialScope, publicUser, RELATION_LIMIT, type Actor } from './scope'
 
 const take = RELATION_LIMIT + 1
@@ -13,7 +13,7 @@ function ratesByType(rates: Rate[]) {
   return { paper: value(11), plastic: value(13), glass: value(14), bio: value(12), mixed: value(15) }
 }
 
-export async function selectedUserData(prisma: PrismaClient, actor: Actor | null | undefined, targetId?: number, page?: { addressLimit?: number | null; addressOffset?: number | null } | null) {
+export async function selectedUserData(prisma: Prisma.TransactionClient, actor: Actor | null | undefined, targetId?: number, page?: { addressLimit?: number | null; addressOffset?: number | null } | null) {
   const communities = await officialScope(prisma, actor)
   if (!actor || !targetId || !communities.length) throw new TypeError('Unauthorized')
   const scope = addressScope(communities)

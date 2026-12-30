@@ -1,5 +1,5 @@
 import type { FieldAuthorizeResolver } from 'nexus/dist/plugins/fieldAuthorizePlugin'
-import type { PrismaClient, Users } from '@prisma/client'
+import type { Prisma, Users } from '@prisma/client'
 
 type AuthResolver = FieldAuthorizeResolver<any, any>
 
@@ -13,7 +13,7 @@ export const hasRole = (roles: readonly number[]): AuthResolver =>
 // This legacy helper is not used by the schema.
 export const verified = (_isVerified: boolean): AuthResolver => () => false
 
-export async function activeCommunities(prisma: PrismaClient, userId: number) {
+export async function activeCommunities(prisma: Prisma.TransactionClient, userId: number) {
   const addresses = await prisma.users_Address.findMany({
     where: { usersAddress_userID: userId, usersAddress_statusID: 24 },
     select: { usersAddress_communityID: true },
@@ -21,7 +21,7 @@ export async function activeCommunities(prisma: PrismaClient, userId: number) {
   return [...new Set(addresses.map(address => address.usersAddress_communityID))]
 }
 
-export async function canManageOfficial(prisma: PrismaClient, actor: Users, targetId: number) {
+export async function canManageOfficial(prisma: Prisma.TransactionClient, actor: Users, targetId: number) {
   if (actor.users_typeID !== 6) return false
   const communities = await activeCommunities(prisma, actor.users_ID)
   if (communities.length === 0) return false

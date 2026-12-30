@@ -105,7 +105,7 @@ export const OfficialCreateUserAddMutation = extendType({
           })
           /* 
           const accessToken = createAccessToken(user)
-          const refreshToken = await createRefreshToken(user)
+          const refreshToken = await createRefreshToken(user, prisma)
 
           if (!refreshToken) {
             return {
