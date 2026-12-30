@@ -66,7 +66,9 @@ async function main() {
     page.on('pageerror', (e) => errors.push(e.message))
     const button = (name) => page.getByRole('button', { name, exact: true })
     const operation = async (name) => {
-      await page.getByRole('combobox', { name: 'Wybierz operację', exact: true }).click()
+      await page
+        .getByRole('combobox', { name: 'Wybierz operację', exact: true })
+        .click()
       await page.getByRole('option', { name, exact: true }).click()
     }
     const select = async (label, option) => {

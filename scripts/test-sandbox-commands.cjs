@@ -15,6 +15,8 @@ const query =
   'mutation SandboxCommand($input: SandboxCommandInput!) { sandboxCommand(input: $input) { id } }'
 let child,
   logs = ''
+const advertised = new Set(),
+  successful = new Set()
 const sql = (i, q) => psql(databaseUrl(db(i)), '-Atc', q).trim()
 const fp = (i) => sql(i, "SELECT sandbox_control.fingerprint('public')")
 const pause = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -90,6 +92,7 @@ class Visitor {
     let r = await this.req('/api/demo/login', { role })
     assert.equal(r.status, 200, JSON.stringify(r))
     assert.ok(r.data.capabilities.length)
+    for (const kind of r.data.capabilities) advertised.add(kind)
   }
   async command(kind, fields = {}, expected = 200, options = {}) {
     let r = await this.req(
@@ -102,6 +105,7 @@ class Visitor {
       options
     )
     assert.equal(r.status, expected, JSON.stringify({ kind, r }))
+    if (r.status === 200) successful.add(kind)
     return r.data.data?.sandboxCommand?.id
   }
 }
@@ -168,6 +172,104 @@ async function main() {
     ),
     '1'
   )
+  // Cover the remaining resident commands and positive state transitions.
+  await stop()
+  await start()
+  await a.login(4)
+  const cancelledCard = await a.command('REQUEST_CARD', { targetId: 3 })
+  await a.command('CANCEL_CARD', { id: cancelledCard })
+  const newCard = Number(
+    sql(
+      1,
+      'SELECT max("usersCards_ID") FROM "Users_Cards" WHERE "usersCards_userID"=4'
+    )
+  )
+  const extraShelter = Number(
+    sql(
+      1,
+      'SELECT min("dumpster_ID") FROM "Dumpster" WHERE "dumpster_communityID"=1 AND "dumpster_statusID"=27 AND "dumpster_ID"<>3'
+    )
+  )
+  const cancelledShelter = await a.command('REQUEST_SHELTER', {
+    id: newCard,
+    targetId: extraShelter,
+  })
+  await a.command('CANCEL_SHELTER', { id: cancelledShelter })
+  const shelter = await a.command('REQUEST_SHELTER', {
+    id: newCard,
+    targetId: extraShelter,
+  })
+  await a.login(5)
+  await a.command('REVIEW_SHELTER', { id: shelter, accept: true })
+  await a.login(4)
+  await a.command('REMOVE_SHELTER', { id: newCard, targetId: extraShelter })
+  await a.command('BLOCK_CARD', { id: newCard })
+  assert.equal(
+    sql(
+      1,
+      `SELECT "usersCards_statusID" FROM "Users_Cards" WHERE "usersCards_ID"=${newCard}`
+    ),
+    '5'
+  )
+  for (let pending of sql(
+    1,
+    'SELECT "personalDataApplications_ID" FROM "PersonalData_Applications" WHERE "personalDataApplications_userID"=4 AND "personalDataApplications_statusID"=9 AND "personalDataApplications_typeID"=21'
+  )
+    .split('\n')
+    .filter(Boolean))
+    await a.command('CANCEL_NAME', { id: Number(pending) })
+  const cancelledName = await a.command('REQUEST_NAME', {
+    text: 'Demo Anulowana',
+  })
+  await a.command('CANCEL_NAME', { id: cancelledName })
+  const name = await a.command('REQUEST_NAME', { text: 'Demo Zatwierdzona' })
+  await a.login(5)
+  await a.command('REVIEW_NAME', { id: name, accept: true })
+  assert.equal(
+    sql(1, 'SELECT users_name FROM "Users" WHERE "users_ID"=4'),
+    'Demo Zatwierdzona'
+  )
+  await a.login(4)
+  let addressId = Number(
+    sql(
+      1,
+      'SELECT "usersAddress_ID" FROM "Users_Address" WHERE "usersAddress_userID"=4 AND "usersAddress_street"=\'Demo Wiosenna\' AND "usersAddress_statusID"=24'
+    )
+  )
+  const edited = await a.command('REQUEST_ADDRESS_EDIT', {
+    id: addressId,
+    street: 'Demo Letnia',
+    house: '8',
+  })
+  await a.login(5)
+  await a.command('REVIEW_ADDRESS', { id: edited, accept: true })
+  assert.equal(
+    sql(
+      1,
+      `SELECT "usersAddress_statusID" FROM "Users_Address" WHERE "usersAddress_ID"=${addressId}`
+    ),
+    '26'
+  )
+  addressId = Number(
+    sql(
+      1,
+      'SELECT "usersAddress_ID" FROM "Users_Address" WHERE "usersAddress_userID"=4 AND "usersAddress_street"=\'Demo Letnia\' AND "usersAddress_statusID"=24'
+    )
+  )
+  await a.login(4)
+  const removed = await a.command('REQUEST_ADDRESS_DELETE', { id: addressId })
+  await a.login(5)
+  await a.command('REVIEW_ADDRESS', { id: removed, accept: true })
+  assert.equal(
+    sql(
+      1,
+      `SELECT "usersAddress_statusID" FROM "Users_Address" WHERE "usersAddress_ID"=${addressId}`
+    ),
+    '26'
+  )
+  await stop()
+  await start()
+  await a.login(5)
   let resident = await a.command('CREATE_RESIDENT', {
     communityId: 1,
     text: 'Demo Nowy',
@@ -213,6 +315,9 @@ async function main() {
   )
   await a.command('RETURN_CARD', { id: card })
   await a.command('ADD_SHELTER', { id: card, targetId: 1 }, 409)
+  await a.command('REMOVE_OCCUPANT', { targetId: resident })
+  await a.command('REMOVE_SHELTER', { id: card, targetId: 2 })
+  await a.command('UPDATE_ORG_NAME', { text: 'Demo Spoldzielnia' })
   await stop()
   await start()
   await a.login(9)
@@ -227,6 +332,7 @@ async function main() {
   })
   await a.command('ADD_OWNER', { id: d, targetId: 9 })
   await a.login(9)
+  await a.command('EDIT_SHELTER', { id: d, text: 'Demo Zmieniona Altana' })
   let contract = await a.command('ADD_CONTRACT', {
     id: d,
     from: '2027-01-01',
@@ -253,6 +359,11 @@ async function main() {
   assert.equal((await b.req('/api/demo/release', {})).status, 200)
   assert.equal(fp(1), initial)
   assert.equal(fp(2), initial)
+  assert.deepEqual(
+    [...successful].sort(),
+    [...advertised].sort(),
+    'Each advertised command must succeed at least once'
+  )
   console.log(
     'PASS six-role business commands, true DB writes, wrong role/slot/scope, duplicate transition, restart and exact reset'
   )
