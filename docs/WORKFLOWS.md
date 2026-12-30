@@ -249,3 +249,7 @@ B adds explicit POST start/reset and a read-only status endpoint; names and cook
 ## Stage 8 local command increment
 
 The new command allowlist is `server/src/sandbox/commands.ts`; `scripts/test-sandbox-commands.cjs` is the representative integration proof. The separate role-capability panel submits the fixed command document; legacy UI mutations remain explicitly disabled. No public release yet. See [Stage 8](STAGE8.md#local-interactive-workflow-increment-cd-and-e-preview) for covered roles, scope, and remaining gaps. Never treat a legacy leaf or a visible ID as permission. A supplied object ID must pass the command's relationship/state checks inside the lease transaction.
+
+### Follow-up command coverage (48 local kinds)
+
+The local follow-up covers direct municipal card issuance and scoped shelter grant/revoke, direct resident address changes, organization address changes, shelter-contract date editing and rate retirement, official name changes and single-address restore, and a synthetic contact update. The original card/request screens and municipal card-review queue now use explicit sandbox-only actions; no legacy mutation has been reopened. The tested native browser flow is resident card request → official approval → exact reset. See [Stage 8](STAGE8.md) for the remaining operations and release gates.

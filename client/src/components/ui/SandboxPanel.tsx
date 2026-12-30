@@ -68,6 +68,26 @@ const forms: Record<string, [string, string[]]> = {
   CREATE_RESIDENT: ['Utwórz fikcyjnego mieszkańca', ['communityId', 'text']],
   CREATE_OFFICIAL: ['Utwórz fikcyjnego urzędnika', ['communityId', 'text']],
   BLOCK_OFFICIAL: ['Zablokuj urzędnika', ['id']],
+  DIRECT_CARD: ['Wydaj kartę mieszkańcowi', ['id', 'targetId']],
+  DIRECT_LINK: ['Przyznaj dostęp do altany mieszkańcowi', ['id', 'targetId']],
+  DIRECT_UNLINK: ['Odbierz dostęp do altany mieszkańcowi', ['id', 'targetId']],
+  DIRECT_ADDRESS_ADD: [
+    'Dodaj adres mieszkańca',
+    ['targetId', 'communityId', 'street', 'house'],
+  ],
+  DIRECT_ADDRESS_EDIT: ['Zmień adres mieszkańca', ['id', 'street', 'house']],
+  DIRECT_ADDRESS_RETIRE: ['Wycofaj adres mieszkańca', ['id']],
+  ORG_ADDRESS_ADD: [
+    'Dodaj adres organizacji',
+    ['communityId', 'street', 'house'],
+  ],
+  ORG_ADDRESS_EDIT: ['Zmień adres organizacji', ['id', 'street', 'house']],
+  ORG_ADDRESS_RETIRE: ['Wycofaj adres organizacji', ['id']],
+  EDIT_CONTRACT: ['Zmień okres umowy altany', ['id', 'from', 'to']],
+  RETIRE_RATE: ['Wycofaj stawkę umowy altany', ['id']],
+  EDIT_OFFICIAL: ['Zmień nazwę urzędnika', ['id', 'text']],
+  RESTORE_OFFICIAL: ['Przywróć urzędnika', ['id']],
+  UPDATE_CONTACT: ['Zmień fikcyjny numer telefonu', ['text']],
 }
 const labels: Record<string, string> = {
   id: 'Rekord',
@@ -302,7 +322,11 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
                   <Form.Item
                     key={f}
                     name={f}
-                    label={labels[f]}
+                    label={
+                      kind === 'UPDATE_CONTACT' && f === 'text'
+                        ? 'Fikcyjny telefon (000 + 6 cyfr)'
+                        : labels[f]
+                    }
                     rules={[{ required: true }]}
                   >
                     {['id', 'targetId', 'communityId'].includes(f) ? (

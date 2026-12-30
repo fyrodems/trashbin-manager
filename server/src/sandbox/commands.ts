@@ -40,6 +40,20 @@ export const commandRoles = {
   CREATE_RESIDENT: [5, 6],
   CREATE_OFFICIAL: [6, 7],
   BLOCK_OFFICIAL: [6, 7],
+  DIRECT_CARD: [5, 6],
+  DIRECT_LINK: [5, 6],
+  DIRECT_UNLINK: [5, 6],
+  DIRECT_ADDRESS_ADD: [5, 6],
+  DIRECT_ADDRESS_EDIT: [5, 6],
+  DIRECT_ADDRESS_RETIRE: [5, 6],
+  ORG_ADDRESS_ADD: [9, 10],
+  ORG_ADDRESS_EDIT: [9, 10],
+  ORG_ADDRESS_RETIRE: [9, 10],
+  EDIT_CONTRACT: [5, 6, 9, 10],
+  RETIRE_RATE: [5, 6, 9, 10],
+  EDIT_OFFICIAL: [6, 7],
+  RESTORE_OFFICIAL: [6, 7],
+  UPDATE_CONTACT: [4, 9, 10],
 } as const
 export type Command = keyof typeof commandRoles
 const schema =
@@ -100,6 +114,20 @@ const fields: Record<Command, string[]> = {
   CREATE_RESIDENT: ['communityId', 'text'],
   CREATE_OFFICIAL: ['communityId', 'text'],
   BLOCK_OFFICIAL: ['id'],
+  DIRECT_CARD: ['id', 'targetId'],
+  DIRECT_LINK: ['id', 'targetId'],
+  DIRECT_UNLINK: ['id', 'targetId'],
+  DIRECT_ADDRESS_ADD: ['targetId', 'communityId', 'street', 'house'],
+  DIRECT_ADDRESS_EDIT: ['id', 'street', 'house'],
+  DIRECT_ADDRESS_RETIRE: ['id'],
+  ORG_ADDRESS_ADD: ['communityId', 'street', 'house'],
+  ORG_ADDRESS_EDIT: ['id', 'street', 'house'],
+  ORG_ADDRESS_RETIRE: ['id'],
+  EDIT_CONTRACT: ['id', 'from', 'to'],
+  RETIRE_RATE: ['id'],
+  EDIT_OFFICIAL: ['id', 'text'],
+  RESTORE_OFFICIAL: ['id'],
+  UPDATE_CONTACT: ['text'],
 }
 const bad = (): never => {
   throw new Error('Rejected command')
@@ -261,7 +289,249 @@ async function dispatch(
     ensure((await activeCommunities(db, u)).includes(s.dumpster_communityID))
     return s
   }
+  // Direct address changes retain history and cannot change the actor's authorization anchor.
+  const directAddress = async () => {
+    const adding = i.kind.endsWith('_ADD'),
+      retiring = i.kind.endsWith('_RETIRE')
+    const old = adding
+      ? null
+      : await db.users_Address.findFirst({
+          where: { usersAddress_ID: id(i.id), usersAddress_statusID: 24 },
+        })
+    if (!adding) ensure(old)
+    const u = org ? actor : adding ? id(i.targetId) : old!.usersAddress_userID
+    if (!org) {
+      await resident(u)
+      await within(u)
+    }
+    if (old) ensure(old.usersAddress_userID === u && old.usersAddress_ID !== u)
+    const c = old?.usersAddress_communityID ?? id(i.communityId)
+    if (org) ensure(communities.includes(c))
+    else inScope(c)
+    // Never remove the last active address in a community, to preserve existing access eligibility.
+    if (retiring)
+      ensure(
+        (await db.users_Address.count({
+          where: {
+            usersAddress_userID: u,
+            usersAddress_statusID: 24,
+            usersAddress_communityID: c,
+            usersAddress_ID: { not: old!.usersAddress_ID },
+          },
+        })) > 0
+      )
+    const g = await db.community.findUnique({ where: { community_ID: c } })
+    ensure(g)
+    const street = retiring ? old!.usersAddress_street : demoName(i.street)
+    const house = retiring ? old!.usersAddress_houseNumber : str(i.house, 12)
+    const type = old?.usersAddress_typeID ?? (org ? 25 : 3)
+    ensure(org ? [24, 25].includes(type) : [2, 3].includes(type))
+    if (!retiring)
+      ensure(
+        !(await db.users_Address.findFirst({
+          where: {
+            usersAddress_userID: u,
+            usersAddress_statusID: 24,
+            usersAddress_communityID: c,
+            usersAddress_street: street,
+            usersAddress_houseNumber: house,
+            ...(old ? { usersAddress_ID: { not: old.usersAddress_ID } } : {}),
+          },
+        }))
+      )
+    // Do not silently override an outstanding resident application touching the old address.
+    if (old)
+      ensure(
+        !(await db.address_Applications.findFirst({
+          where: {
+            addressApplications_addressID: old.usersAddress_ID,
+            addressApplications_statusID: 9,
+          },
+        }))
+      )
+    if (old)
+      await db.users_Address.update({
+        where: { usersAddress_ID: old.usersAddress_ID },
+        data: { usersAddress_statusID: 26 },
+      })
+    const k = retiring ? old!.usersAddress_ID : newId()
+    if (!retiring)
+      await db.users_Address.create({
+        data: {
+          usersAddress_ID: k,
+          usersAddress_userID: u,
+          usersAddress_street: street,
+          usersAddress_houseNumber: house,
+          usersAddress_postCode: '00-000',
+          usersAddress_city: g.community_name,
+          usersAddress_typeID: type,
+          usersAddress_communityID: c,
+          usersAddress_statusID: 24,
+        },
+      })
+    await db.address_Applications.create({
+      data: {
+        addressApplications_ID: newId(),
+        addressApplications_userID: u,
+        addressApplications_typeID: adding ? 17 : retiring ? 18 : 19,
+        addressApplications_statusID: 10,
+        addressApplications_dateAdded: now,
+        addressApplications_dateReviewed: now,
+        addressApplications_reviewedBy: org ? null : actor,
+        addressApplications_street: street,
+        addressApplications_houseNumber: house,
+        addressApplications_postCode: '00-000',
+        addressApplications_city: g.community_name,
+        addressApplications_addressTypeID: type,
+        addressApplications_communityID: c,
+        addressApplications_addressID: old?.usersAddress_ID ?? k,
+      },
+    })
+    return k
+  }
   switch (i.kind) {
+    case 'DIRECT_ADDRESS_ADD':
+    case 'DIRECT_ADDRESS_EDIT':
+    case 'DIRECT_ADDRESS_RETIRE':
+    case 'ORG_ADDRESS_ADD':
+    case 'ORG_ADDRESS_EDIT':
+    case 'ORG_ADDRESS_RETIRE':
+      return directAddress()
+    case 'DIRECT_CARD': {
+      const u = id(i.id),
+        d = id(i.targetId)
+      await resident(u)
+      await within(u)
+      inScope((await eligible(u, d)).dumpster_communityID)
+      return addCard(u, String(d))
+    }
+    case 'DIRECT_LINK':
+    case 'DIRECT_UNLINK': {
+      const c = id(i.id),
+        d = id(i.targetId),
+        x = await db.users_Cards.findUnique({ where: { usersCards_ID: c } })
+      ensure(x)
+      const u = x.usersCards_userID
+      await resident(u)
+      await within(u)
+      await card(c, u)
+      inScope((await eligible(u, d)).dumpster_communityID)
+      let links = linkedIds(x.usersCards_dumpstersIDs)
+      for (const existing of links)
+        inScope((await shelter(existing)).dumpster_communityID)
+      ensure(
+        i.kind === 'DIRECT_LINK'
+          ? !links.includes(d) && links.length < 20
+          : links.includes(d)
+      )
+      links =
+        i.kind === 'DIRECT_LINK' ? [...links, d] : links.filter((v) => v !== d)
+      await db.users_Cards.update({
+        where: { usersCards_ID: c },
+        data: { usersCards_dumpstersIDs: links.join(';') },
+      })
+      return c
+    }
+    case 'UPDATE_CONTACT': {
+      // A deliberately non-dialable synthetic phone; identity/login remains immutable.
+      ensure(typeof i.text === 'string' && /^000[0-9]{6}$/.test(i.text))
+      await db.users.update({
+        where: { users_ID: actor },
+        data: { users_phoneNumber: i.text },
+      })
+      return actor
+    }
+    case 'RETIRE_RATE': {
+      const k = id(i.id),
+        x = await db.rate.findFirst({
+          where: {
+            rate_ID: k,
+            rate_statusID: 13,
+            rate_dumpsterContractID: { not: null },
+          },
+        })
+      ensure(x?.rate_dumpsterContractID)
+      const contract = await db.dumpster_Contract.findFirst({
+        where: {
+          dumpsterContract_ID: x.rate_dumpsterContractID,
+          dumpsterContract_statusID: 15,
+        },
+      })
+      ensure(contract)
+      await managed(contract.dumpsterContract_dumpsterID)
+      await db.rate.update({
+        where: { rate_ID: k },
+        data: { rate_statusID: 14 },
+      })
+      return k
+    }
+    case 'EDIT_CONTRACT': {
+      const k = id(i.id),
+        x = await db.dumpster_Contract.findFirst({
+          where: { dumpsterContract_ID: k, dumpsterContract_statusID: 15 },
+        })
+      ensure(x)
+      await managed(x.dumpsterContract_dumpsterID)
+      const from = date(i.from),
+        to = date(i.to)
+      ensure(from < to)
+      ensure(
+        !(await db.dumpster_Contract.findFirst({
+          where: {
+            dumpsterContract_ID: { not: k },
+            dumpsterContract_dumpsterID: x.dumpsterContract_dumpsterID,
+            dumpsterContract_statusID: 15,
+            dumpsterContract_dateFrom: { lte: to },
+            dumpsterContract_dateTo: { gte: from },
+          },
+        }))
+      )
+      await db.dumpster_Contract.update({
+        where: { dumpsterContract_ID: k },
+        data: { dumpsterContract_dateFrom: from, dumpsterContract_dateTo: to },
+      })
+      return k
+    }
+    case 'EDIT_OFFICIAL':
+    case 'RESTORE_OFFICIAL': {
+      const k = id(i.id)
+      ensure(!canonical.includes(k))
+      const restoring = i.kind === 'RESTORE_OFFICIAL'
+      const target = await db.users.findFirst({
+        where: {
+          users_ID: k,
+          users_typeID: r === 7 ? 6 : 5,
+          users_statusID: restoring ? 2 : 1,
+        },
+        include: { UsersAddress: true },
+      })
+      ensure(target)
+      if (restoring) {
+        // Only a single unambiguous previously retired scope address can be restored.
+        ensure(
+          target.UsersAddress.length === 1 &&
+            target.UsersAddress[0].usersAddress_statusID === 26
+        )
+        const address = target.UsersAddress[0]
+        if (r !== 7) inScope(address.usersAddress_communityID)
+        await db.users_Address.update({
+          where: { usersAddress_ID: address.usersAddress_ID },
+          data: { usersAddress_statusID: 24 },
+        })
+        await db.users.update({
+          where: { users_ID: k },
+          data: { users_statusID: 1 },
+        })
+      } else {
+        if (r !== 7) await within(k)
+        await db.users.update({
+          where: { users_ID: k },
+          data: { users_name: demoName(i.text) },
+        })
+      }
+      return k
+    }
+
     case 'REQUEST_CARD': {
       let d = id(i.targetId)
       await eligible(actor, d)

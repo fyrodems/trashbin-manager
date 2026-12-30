@@ -1,4 +1,5 @@
-import { writeOnly } from '@/auth/WriteOnly'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
 import { App, Button } from 'antd'
 import { useMutation, useQuery } from '@apollo/client'
 import { Form } from 'react-final-form'
@@ -146,4 +147,8 @@ const UserCreateCardFormImplementation: React.FC<UserCreateCardFormProps> = ({
   )
 }
 
-export const UserCreateCardForm = writeOnly(UserCreateCardFormImplementation)
+export function UserCreateCardForm(props: UserCreateCardFormProps) {
+  const local = useWriteAllowed()
+
+  return local ? <UserCreateCardFormImplementation {...props} /> : <SandboxInlineAction kind="REQUEST_CARD" label="Dodaj nową kartę" title="Wniosek o kartę – wybierz altanę" field="targetId" primary />
+}

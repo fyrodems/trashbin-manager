@@ -103,7 +103,146 @@ export async function commandChoices(
         },
       }
     : undefined
+  const scopedResident: Prisma.UsersWhereInput = {
+    users_typeID: 4,
+    users_statusID: 1,
+    UsersAddress: {
+      some: { usersAddress_statusID: 24, usersAddress_communityID: { in: cs } },
+      none: {
+        usersAddress_statusID: 24,
+        usersAddress_communityID: { notIn: cs },
+      },
+    },
+  }
+  const scopedResidentOptions = async () =>
+    (
+      await db.users.findMany({
+        where: scopedResident,
+        select: { users_ID: true, users_name: true },
+        take,
+        orderBy: { users_ID: 'desc' },
+      })
+    ).map((x) => ({ id: x.users_ID, label: x.users_name }))
+  const scopedCommunities = async () =>
+    (
+      await db.community.findMany({ where: { community_ID: { in: cs } }, take })
+    ).map((x) => ({ id: x.community_ID, label: x.community_name }))
   switch (kind) {
+    case 'DIRECT_CARD':
+      return {
+        id: await scopedResidentOptions(),
+        targetId: await shelterOptions(),
+      }
+    case 'DIRECT_LINK':
+    case 'DIRECT_UNLINK': {
+      const shelters = await allShelters(),
+        ids = new Set(shelters.map((s) => s.dumpster_ID))
+      const cards = await db.users_Cards.findMany({
+        where: {
+          usersCards_statusID: 4,
+          usersCards_rentedToUserID: null,
+          user: scopedResident,
+        },
+        take,
+        orderBy: { usersCards_ID: 'desc' },
+      })
+      return {
+        id: cards
+          .filter((c) =>
+            linkedIds(c.usersCards_dumpstersIDs).every((d) => ids.has(d))
+          )
+          .map((c) => ({ id: c.usersCards_ID, label: c.usersCards_number })),
+        targetId: await shelterOptions(),
+      }
+    }
+    case 'DIRECT_ADDRESS_ADD':
+      return {
+        targetId: await scopedResidentOptions(),
+        communityId: await scopedCommunities(),
+      }
+    case 'ORG_ADDRESS_ADD':
+      return { communityId: await scopedCommunities() }
+    case 'DIRECT_ADDRESS_EDIT':
+    case 'DIRECT_ADDRESS_RETIRE':
+    case 'ORG_ADDRESS_EDIT':
+    case 'ORG_ADDRESS_RETIRE': {
+      const addresses = await db.users_Address.findMany({
+        where: {
+          usersAddress_statusID: 24,
+          usersAddress_communityID: { in: cs },
+          ...(org ? { usersAddress_userID: u } : { user: scopedResident }),
+        },
+        take,
+        orderBy: { usersAddress_ID: 'desc' },
+      })
+      return {
+        id: addresses
+          .filter((x) => x.usersAddress_ID !== x.usersAddress_userID)
+          .map((x) => ({
+            id: x.usersAddress_ID,
+            label: `${x.usersAddress_street} ${x.usersAddress_houseNumber} · ${x.usersAddress_userID}`,
+          })),
+      }
+    }
+    case 'RETIRE_RATE': {
+      const ds = await allShelters()
+      const rates = await db.rate.findMany({
+        where: {
+          rate_statusID: 13,
+          dumpsterContract: {
+            dumpsterContract_statusID: 15,
+            dumpsterContract_dumpsterID: { in: ds.map((x) => x.dumpster_ID) },
+          },
+        },
+        take,
+        orderBy: { rate_ID: 'desc' },
+      })
+      return {
+        id: rates.map((x) => ({
+          id: x.rate_ID,
+          label: `Stawka ${x.rate_value} · typ ${x.rate_typeID}`,
+        })),
+      }
+    }
+    case 'EDIT_OFFICIAL':
+    case 'RESTORE_OFFICIAL': {
+      const restoring = kind === 'RESTORE_OFFICIAL'
+      const officials = await db.users.findMany({
+        where: {
+          users_typeID: r === 7 ? 6 : 5,
+          users_statusID: restoring ? 2 : 1,
+          users_ID: { notIn: [4, 5, 6, 7, 9, 10] },
+          ...(r === 7
+            ? {}
+            : {
+                UsersAddress: {
+                  some: {
+                    usersAddress_statusID: restoring ? 26 : 24,
+                    usersAddress_communityID: { in: cs },
+                  },
+                  none: {
+                    usersAddress_statusID: restoring ? 26 : 24,
+                    usersAddress_communityID: { notIn: cs },
+                  },
+                },
+              }),
+        },
+        include: { UsersAddress: true },
+        take,
+        orderBy: { users_ID: 'desc' },
+      })
+      return {
+        id: officials
+          .filter(
+            (x) =>
+              !restoring ||
+              (x.UsersAddress.length === 1 &&
+                x.UsersAddress[0].usersAddress_statusID === 26)
+          )
+          .map((x) => ({ id: x.users_ID, label: x.users_name })),
+      }
+    }
+
     case 'REQUEST_CARD':
       return { targetId: await shelterOptions() }
     case 'BLOCK_CARD':
@@ -291,6 +430,7 @@ export async function commandChoices(
         ).map((x) => ({ id: x.users_ID, label: x.users_name })),
       }
     case 'ARCHIVE_CONTRACT':
+    case 'EDIT_CONTRACT':
     case 'SET_RATE': {
       let ds = await allShelters()
       return {

@@ -190,7 +190,7 @@ GRANT UPDATE ("cardsBulkOrder_statusID") ON public."CardsBulk_Order" TO :"runtim
 GRANT UPDATE ("housingAssociationOccupant_statusID") ON public."HousingAssociation_Occupant" TO :"runtime";
 GRANT UPDATE ("dumpsterBin_isFull") ON public."Dumpster_Bin" TO :"runtime";
 GRANT UPDATE ("dumpster_name") ON public."Dumpster" TO :"runtime";
-GRANT UPDATE ("dumpsterContract_statusID") ON public."Dumpster_Contract" TO :"runtime";
+GRANT UPDATE ("dumpsterContract_statusID","dumpsterContract_dateFrom","dumpsterContract_dateTo") ON public."Dumpster_Contract" TO :"runtime";
 GRANT UPDATE ("rate_statusID") ON public."Rate" TO :"runtime";
-GRANT UPDATE ("users_statusID") ON public."Users" TO :"runtime";
+GRANT UPDATE ("users_statusID","users_phoneNumber") ON public."Users" TO :"runtime";
 COMMIT;

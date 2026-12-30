@@ -1,4 +1,5 @@
-import { writeOnly } from '@/auth/WriteOnly'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
 import { Button, App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { type CancelApplicationValue } from '../applicationsInterfaces'
@@ -51,4 +52,8 @@ const UserCancelApplicationFormImplementation: React.FC<CancelApplicationValue> 
   )
 }
 
-export const UserCancelApplicationForm = writeOnly(UserCancelApplicationFormImplementation)
+export function UserCancelApplicationForm(props: CancelApplicationValue) {
+  const local = useWriteAllowed()
+  const kinds: Record<string,string> = {address:"CANCEL_ADDRESS",cards:"CANCEL_CARD",dumpsters:"CANCEL_SHELTER",personalData:"CANCEL_NAME"}
+  return local ? <UserCancelApplicationFormImplementation {...props} /> : <SandboxInlineAction kind={kinds[props.applicationCategory]??""} label="Anuluj wniosek" title="Anulować wniosek?" fields={{id:props.application_ID}} />
+}

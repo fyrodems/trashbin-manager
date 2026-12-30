@@ -1,3 +1,5 @@
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
+import { useSandboxCapability } from '@/auth/sandboxClient'
 import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import {
@@ -144,6 +146,7 @@ export const OfficialApplicationCards: React.FC<
   const pageSize = 10
   const { message } = App.useApp()
 
+  const sandboxReview = useSandboxCapability("REVIEW_CARD")
   const cardsList = (data?.official?.applications?.cards?.get ?? [])
   ;(async () => {
     if (!user) {
@@ -226,6 +229,10 @@ export const OfficialApplicationCards: React.FC<
                 })}
 
               <div className={styles.applicationActions}>
+                {sandboxReview ? <>
+                  <SandboxInlineAction kind="REVIEW_CARD" label="Zatwierdź" title="Zatwierdzić i wygenerować kartę?" fields={{id:c.cardsApplications_ID,accept:true}} after={refetch} primary />
+                  <SandboxInlineAction kind="REVIEW_CARD" label="Odrzuć" title="Odrzucić wniosek o kartę?" fields={{id:c.cardsApplications_ID,accept:false}} after={refetch} />
+                </> : <>
                 <ConfirmModal
                   popupTitle={`Czy na pewno chcesz zatwierdzić dodanie karty?`}
                   buttonContent="Zatwierdź"
@@ -247,6 +254,7 @@ export const OfficialApplicationCards: React.FC<
                   }
                   buttonType="default"
                 />
+                </>}
               </div>
             </div>
           </Panel>

@@ -274,11 +274,60 @@ async function main() {
     communityId: 1,
     text: 'Demo Nowy',
   })
+  const direct = await a.command('DIRECT_CARD', { id: resident, targetId: 3 })
+  await a.command('DIRECT_CARD', { id: resident, targetId: 4 }, 409)
+  await a.command('DIRECT_LINK', { id: direct, targetId: 1 })
+  await a.command('DIRECT_LINK', { id: direct, targetId: 1 }, 409)
+  await a.command('DIRECT_UNLINK', { id: direct, targetId: 1 })
+  assert.equal(
+    sql(
+      1,
+      `SELECT "usersCards_dumpstersIDs" FROM "Users_Cards" WHERE "usersCards_ID"=${direct}`
+    ),
+    '3'
+  )
+  const directAddress = await a.command('DIRECT_ADDRESS_ADD', {
+    targetId: resident,
+    communityId: 1,
+    street: 'Demo Bezposrednia',
+    house: '7',
+  })
+  await a.command(
+    'DIRECT_ADDRESS_ADD',
+    { targetId: resident, communityId: 2, street: 'Demo Obca', house: '7' },
+    409
+  )
+  const changedAddress = await a.command('DIRECT_ADDRESS_EDIT', {
+    id: directAddress,
+    street: 'Demo Zmieniona',
+    house: '8',
+  })
+  await a.command('DIRECT_ADDRESS_RETIRE', { id: changedAddress })
+  assert.equal(
+    sql(
+      1,
+      `SELECT "usersAddress_statusID" FROM "Users_Address" WHERE "usersAddress_ID"=${changedAddress}`
+    ),
+    '26'
+  )
+  await a.login(4)
+  await a.command('UPDATE_CONTACT', { text: '000123456' })
+  await a.command('UPDATE_CONTACT', { text: '123456789' }, 409)
+  await a.command('DIRECT_CARD', { id: resident, targetId: 3 }, 409)
+  await stop()
+  await start()
   await a.login(6)
   let official = await a.command('CREATE_OFFICIAL', {
     communityId: 1,
     text: 'Demo Urzednik',
   })
+  await a.command('EDIT_OFFICIAL', {
+    id: official,
+    text: 'Demo Zmieniony Urzednik',
+  })
+  await a.command('BLOCK_OFFICIAL', { id: official })
+  await a.command('RESTORE_OFFICIAL', { id: official })
+  await a.command('RESTORE_OFFICIAL', { id: official }, 409)
   await a.command('BLOCK_OFFICIAL', { id: official })
   await a.command('BLOCK_OFFICIAL', { id: 5 }, 409)
   await a.login(10)
@@ -321,6 +370,29 @@ async function main() {
   await stop()
   await start()
   await a.login(9)
+  const orgAddress = await a.command('ORG_ADDRESS_ADD', {
+    communityId: 1,
+    street: 'Demo Firmowa',
+    house: '9',
+  })
+  await a.command(
+    'ORG_ADDRESS_ADD',
+    { communityId: 2, street: 'Demo Poza', house: '9' },
+    409
+  )
+  await b.login(10)
+  await b.command(
+    'ORG_ADDRESS_EDIT',
+    { id: orgAddress, street: 'Demo Obca', house: '8' },
+    409
+  )
+  const orgChanged = await a.command('ORG_ADDRESS_EDIT', {
+    id: orgAddress,
+    street: 'Demo Firmowa Nowa',
+    house: '8',
+  })
+  await a.command('ORG_ADDRESS_RETIRE', { id: orgChanged })
+  await a.command('ORG_ADDRESS_RETIRE', { id: 9 }, 409)
   await a.command('SET_BIN', { id: 111, accept: true })
   await a.command('SET_BIN', { id: 211, accept: true }, 409)
   await a.login(7)
@@ -338,7 +410,23 @@ async function main() {
     from: '2027-01-01',
     to: '2027-12-31',
   })
-  await a.command('SET_RATE', { id: contract, typeId: 11, value: 2.5 })
+  await a.command('EDIT_CONTRACT', {
+    id: contract,
+    from: '2027-02-01',
+    to: '2027-12-31',
+  })
+  await a.command(
+    'EDIT_CONTRACT',
+    { id: contract, from: '2027-12-31', to: '2027-02-01' },
+    409
+  )
+  const retiredRate = await a.command('SET_RATE', {
+    id: contract,
+    typeId: 11,
+    value: 2.5,
+  })
+  await a.command('RETIRE_RATE', { id: retiredRate })
+  await a.command('RETIRE_RATE', { id: retiredRate }, 409)
   await a.command('ARCHIVE_CONTRACT', { id: contract })
   assert.equal(
     sql(

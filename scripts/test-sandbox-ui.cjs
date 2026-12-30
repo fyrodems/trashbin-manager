@@ -65,12 +65,6 @@ async function main() {
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
     const button = (name) => page.getByRole('button', { name, exact: true })
-    const operation = async (name) => {
-      await page
-        .getByRole('combobox', { name: 'Wybierz operację', exact: true })
-        .click()
-      await page.getByRole('option', { name, exact: true }).click()
-    }
     const select = async (label, option) => {
       await page.getByRole('combobox', { name: label, exact: true }).click()
       await page.getByRole('option', { name: option }).click()
@@ -82,34 +76,49 @@ async function main() {
     await page
       .getByText('Operacje dostępne dla roli', { exact: true })
       .waitFor()
-    await operation('Złóż wniosek o kartę')
-    await select('Powiązany rekord', /\(#3\)$/)
-    await button('Zapisz w sandboxie').click()
-    const success = page.getByText(/Zapisano rekord #\d+/)
-    await success.waitFor()
-    const id = Number((await success.textContent()).match(/#(\d+)/)[1])
-    await button('Odśwież').click()
-    await page
-      .getByText('Operacje dostępne dla roli', { exact: true })
-      .waitFor()
-    const slot = free.find(
-      (i) =>
-        sql(
-          i,
-          `SELECT count(*) FROM "Cards_Applications" WHERE "cardsApplications_ID"=${id}`
-        ) === '1'
+    await page.goto(origin + '/cards')
+    await button('Dodaj nową kartę').click()
+    await select('Wybierz altanę', 'Altana Gminna')
+    const request = page.waitForResponse(
+      (r) =>
+        r.url().endsWith('/api/demo/command') && r.request().method() === 'POST'
     )
-    assert.ok(slot, 'Browser action persists in sandbox PostgreSQL')
+    await button('Zapisz').click()
+    const response = await request
+    assert.equal(response.status(), 200)
+    await page.waitForLoadState('networkidle')
+    await button('Dodaj nową kartę').waitFor()
+    const requestIdSql = `SELECT "cardsApplications_ID" FROM "Cards_Applications" WHERE "cardsApplications_userID"=4 AND "cardsApplications_dumpstersIDs"='3' AND "cardsApplications_ID">=100000000`
+    const slot = free.find(i=>Boolean(sql(i,requestIdSql)))
+    assert.ok(slot,'Browser action persists in sandbox PostgreSQL')
+    const id=Number(sql(slot,requestIdSql));assert.ok(Number.isInteger(id)&&id>=100000000)
     await button('Wyloguj').click()
     await button('Urzędnik').click()
     await page
       .getByText('Operacje dostępne dla roli', { exact: true })
       .waitFor()
-    await operation('Rozpatrz wniosek o kartę')
-    await select('Rekord', new RegExp(`#${id}\\)`))
-    await select('Decyzja', 'Akceptuj')
-    await button('Zapisz w sandboxie').click()
-    await success.waitFor()
+    await page.getByLabel('Kategoria wniosków').selectOption('3')
+    await page.getByLabel('Szukaj wniosków').fill('role-4@demo.invalid')
+    const canonical = page.getByText(
+      'Nowa karta dla użytkownika Demo – Mieszkaniec',
+      { exact: true }
+    )
+    await canonical.first().waitFor()
+    // Open both canonical application rows; select the newly requested shelter.
+    await page.waitForTimeout(600)
+    for (let n = 0; n < (await canonical.count()); n++)
+      await canonical.nth(n).click()
+    const item = page
+      .locator('.ant-collapse-item')
+      .filter({ has: page.getByText('Altana Gminna', { exact: true }) })
+    await item.getByRole('button', { name: 'Zatwierdź', exact: true }).click()
+    const review = page.waitForResponse(
+      (r) =>
+        r.url().endsWith('/api/demo/command') && r.request().method() === 'POST'
+    )
+    await button('Potwierdź').click()
+    assert.equal((await review).status(), 200)
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
     assert.notEqual(
       sql(
         slot,
@@ -140,7 +149,7 @@ async function main() {
     await button('Uruchom sandbox').waitFor()
     assert.deepEqual(errors, [])
     console.log(
-      'PASS browser cross-role card application, committed write, refresh, mobile, reset and release'
+      'PASS native card page and official queue cross-role application, committed write, refresh, mobile, reset and release'
     )
   } catch (e) {
     console.error(logs)
