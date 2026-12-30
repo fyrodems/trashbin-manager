@@ -57,14 +57,14 @@ BEGIN
   IF target NOT IN ('public', 'sandbox_fixture') THEN RAISE EXCEPTION 'Invalid fixture schema'; END IF;
   -- Fail closed on schema drift, including a new unlinked table that a
   -- truncated fixed list might otherwise leave behind on reset.
-  IF (SELECT array_agg(c.relname::text ORDER BY c.relname::text)
+  IF (SELECT array_agg(c.relname::text ORDER BY c.relname::text COLLATE "C")
       FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
       WHERE n.nspname=target AND c.relkind IN ('r','p') AND c.relname <> '_prisma_migrations')
-     IS DISTINCT FROM (SELECT array_agg(name ORDER BY name) FROM unnest(ARRAY['Type', 'Status', 'Voivodeship', 'Municipality', 'Community', 'Users', 'Users_Address', 'Users_Cards', 'Dumpster', 'Dumpster_Bin', 'Dumpster_Owners', 'Dumpster_Contract', 'Users_Contract', 'Rate', 'Cards_Applications', 'Address_Applications', 'Dumpsters_Applications', 'PersonalData_Applications', 'CardsBulk_Order', 'HousingAssociation_Occupant', 'Garbage', 'Session']) AS name) THEN
+     IS DISTINCT FROM (SELECT array_agg(name ORDER BY name COLLATE "C") FROM unnest(ARRAY['Type', 'Status', 'Voivodeship', 'Municipality', 'Community', 'Users', 'Users_Address', 'Users_Cards', 'Dumpster', 'Dumpster_Bin', 'Dumpster_Owners', 'Dumpster_Contract', 'Users_Contract', 'Rate', 'Cards_Applications', 'Address_Applications', 'Dumpsters_Applications', 'PersonalData_Applications', 'CardsBulk_Order', 'HousingAssociation_Occupant', 'Garbage', 'Session']) AS name) THEN
     RAISE EXCEPTION 'Fixture table inventory mismatch';
   END IF;
   FOREACH tbl IN ARRAY ARRAY['Type', 'Status', 'Voivodeship', 'Municipality', 'Community', 'Users', 'Users_Address', 'Users_Cards', 'Dumpster', 'Dumpster_Bin', 'Dumpster_Owners', 'Dumpster_Contract', 'Users_Contract', 'Rate', 'Cards_Applications', 'Address_Applications', 'Dumpsters_Applications', 'PersonalData_Applications', 'CardsBulk_Order', 'HousingAssociation_Occupant', 'Garbage', 'Session'] LOOP
-    EXECUTE format('SELECT md5(coalesce(string_agg(to_jsonb(t)::text, E''\n'' ORDER BY to_jsonb(t)::text), '''')) FROM %I.%I t', target, tbl) INTO digest;
+    EXECUTE format('SELECT md5(coalesce(string_agg(to_jsonb(t)::text, E''\n'' ORDER BY to_jsonb(t)::text COLLATE "C"), '''')) FROM %I.%I t', target, tbl) INTO digest;
     combined := combined || tbl || ':' || digest || ';';
   END LOOP;
   RETURN md5(combined);
