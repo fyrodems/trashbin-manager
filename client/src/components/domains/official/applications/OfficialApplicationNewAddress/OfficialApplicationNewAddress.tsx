@@ -1,3 +1,4 @@
+import { SandboxReviewPair } from '@/components/ui/SandboxInlineAction'
 import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { Collapse, Divider, Pagination, Result, Spin, App } from 'antd'
@@ -148,6 +149,7 @@ export const OfficialApplicationNewAddress: React.FC<
               </div>
               {user?.basicInfo?.users_ID && (
                 <div className={styles.applicationActions}>
+                  <SandboxReviewPair kind="REVIEW_ADDRESS" id={a.addressApplications_ID} after={refetch}>
                   <ConfirmModal
                     popupTitle={`Czy na pewno chcesz zatwierdzić dodanie adresu użytkownikowi?`}
                     buttonContent="Zatwierdź"
@@ -174,7 +176,8 @@ export const OfficialApplicationNewAddress: React.FC<
                     }
                     buttonType="default"
                   />
-                </div>
+                                  </SandboxReviewPair>
+</div>
               )}
             </div>
           </Panel>

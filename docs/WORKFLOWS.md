@@ -244,3 +244,16 @@ HTTP route inventory from `server/src/api/app.ts`, `api/demoRoutes.ts`, `auth/in
 | Other /api/*; SPA fallback | API 404/403 as appropriate; never accept state changes by GET or serve shell as successful API response. |
 
 B adds explicit POST start/reset and a read-only status endpoint; names and cookie semantics to be finalized with proof of concept. No endpoint added in A.
+
+
+## Stage 8 local command increment
+
+The new command allowlist is `server/src/sandbox/commands.ts`; `scripts/test-sandbox-commands.cjs` is the representative integration proof. The separate role-capability panel submits the fixed command document; legacy UI mutations remain explicitly disabled. No public release yet. See [Stage 8](STAGE8.md#local-interactive-workflow-increment-cd-and-e-preview) for covered roles, scope, and remaining gaps. Never treat a legacy leaf or a visible ID as permission. A supplied object ID must pass the command's relationship/state checks inside the lease transaction.
+
+### Follow-up command coverage (48 local kinds)
+
+The local follow-up covers direct municipal card issuance and scoped shelter grant/revoke, direct resident address changes, organization address changes, shelter-contract date editing and rate retirement, official name changes and single-address restore, and a synthetic contact update. The original card/request screens and municipal card-review queue now use explicit sandbox-only actions; no legacy mutation has been reopened. The tested native browser flow is resident card request → official approval → exact reset. See [Stage 8](STAGE8.md) for the remaining operations and release gates.
+
+### Follow-up command coverage (58 local kinds)
+
+Pending resident approval/rejection, scoped resident name/block, resident contracts (add/edit/archive), resident rates (set/retire), ownership retirement and shelter retirement now have dedicated commands. Lifecycle commands close active dependent records without deleting their history and protect canonical and out-of-scope records. Official application decisions, admin order review, resident shelter access changes, cooperative lending/return, and admin/superofficial retirement now have explicit native action controls. The 58-kind count is not equivalence to the 69 historic registered leaves; remaining legacy forms and full browser acceptance are still open. See [Stage 8](STAGE8.md).

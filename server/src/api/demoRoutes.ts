@@ -7,6 +7,7 @@ import { getDemoIdentity, isDemoRole } from './demoIdentity'
 export function demoRoutes(enabled: boolean) {
   const router = Router()
   router.get('/', (_req, res) => res.json({ enabled }))
+  router.get('/status', (_req,res)=>res.json({mode:'read-only',capabilities:[],sandboxAvailable:false}))
   router.post('/login', async (req, res) => {
     if (!enabled) return res.sendStatus(404)
     if (!isDemoRole(req.body?.role)) return res.sendStatus(400)

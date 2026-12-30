@@ -2,6 +2,7 @@ import { lazy, Suspense, useState } from 'react'
 import { useDemoMode, discoverDemo } from '@/auth/demoMode'
 import { enterDemoRole } from '@/auth/authClient'
 import { useAuth } from '@/auth/authProvider'
+import { SandboxEntry } from '@/components/ui/SandboxEntry'
 import { ReadOnlyNotice } from '@/components/ui/ReadOnlyNotice'
 import { demoRoles } from '@/routes/demoRoles'
 import styles from './LoginView.module.scss'
@@ -26,7 +27,7 @@ export function LoginView() {
             <section>
               <h1>Wypróbuj Trashbin Manager</h1>
               <p>Wybierz rolę. Bez konta i hasła.</p>
-              <ReadOnlyNotice />
+              <ReadOnlyNotice /><SandboxEntry />
               {demoError && <p role="alert">Nie udało się otworzyć panelu. Wybierz rolę ponownie.</p>}
               {demoRole !== null && <p role="status">Otwieranie panelu…</p>}
               <ul role="list" className={styles.roleGrid}>

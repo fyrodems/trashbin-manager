@@ -4,6 +4,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { installReadGuard } from '../api/readGuard'
 import { assertDemoIdentities, getDemoIdentity, isDemoRole } from '../api/demoIdentity'
 import type { SlotConfig } from './config'
+import { executeCommand } from './commands'
 
 export type LeaseRow = {
   generation: number; role_version: number; role_id: number | null
@@ -15,7 +16,7 @@ export const hashSession = (value: unknown) =>
   typeof value === 'string' && /^[a-f0-9]{64}$/.test(value) ? createHash('sha256').update(value).digest('hex') : null
 const validity = Prisma.sql`state = 'leased' AND expires_at > clock_timestamp() AND idle_expires_at > clock_timestamp()`
 const columns = Prisma.sql`generation, role_version, role_id, expires_at, idle_expires_at, state`
-const internal = new AsyncLocalStorage<'fence' | 'probe'>()
+const internal = new AsyncLocalStorage<'fence' | 'probe' | 'command'>()
 
 class Slot {
   ready = false
@@ -30,7 +31,8 @@ class Slot {
       internal.getStore() === 'fence' && params.action === 'queryRaw'
     ) || (
       internal.getStore() === 'probe' && params.model === 'Users' && params.action === 'updateMany'
-    ))
+    ) || (internal.getStore() === 'command' && ['create','createMany','update','updateMany'].includes(params.action) &&
+      ['Users','Users_Address','Users_Cards','Cards_Applications','Address_Applications','Dumpsters_Applications','PersonalData_Applications','CardsBulk_Order','HousingAssociation_Occupant','Dumpster','Dumpster_Bin','Dumpster_Owners','Dumpster_Contract','Users_Contract','Rate'].includes(params.model || '')))
   }
   async check() {
     // All clients are directed to a fixed database; demonstrate exact role and database.
@@ -42,7 +44,26 @@ class Slot {
       if (rows[0]?.db !== `trashbin_sandbox_slot${this.config.id}` ||
           rows[0]?.role !== `trashbin_slot${this.config.id}_${kind}`) throw new Error('Invalid isolated slot identity')
     }
-    await assertDemoIdentities(this.runtime)
+    if (this.config.hosted) {
+      // Direct connection is the runtime path; independently exercise the pooled
+      // endpoint in interactive transactions without writing any business data.
+      const [version] = await this.control.$queryRaw<{version:string}[]>`SELECT version FROM sandbox_control.fixture_meta`
+      if (version?.version !== 'stage8cde-v1') throw new Error('Unsupported slot version')
+      for (const kind of ['runtime','control','reset'] as const) {
+        const url = new URL(this.config[kind]); url.hostname = url.hostname.replace('.', '-pooler.')
+        url.searchParams.delete('options'); url.searchParams.set('pgbouncer','true')
+        const pooled = new PrismaClient({datasourceUrl:url.toString()})
+        try {
+          await pooled.$transaction(async tx => {
+            const [row] = await tx.$queryRaw<{db:string;role:string;cross:boolean}[]>`SELECT current_database() AS db,current_user AS role,has_database_privilege(current_user,${`trashbin_sandbox_slot${3-this.config.id}`},'CONNECT') AS cross`
+            if (row?.db !== `trashbin_sandbox_slot${this.config.id}` || row.role !== `trashbin_slot${this.config.id}_${kind}` || row.cross) throw new Error('Invalid pooled slot identity')
+          }, {maxWait:10000,timeout:15000})
+        } finally { await pooled.$disconnect() }
+      }
+      const [rights] = await internal.run('fence',()=> this.runtime.$queryRaw<{command:boolean;delete:boolean;secret:boolean;reset:boolean}[]>`SELECT has_function_privilege(current_user,'sandbox_control.begin_command(text,integer,integer,integer)','EXECUTE') AS command,has_table_privilege(current_user,'public."Users"','DELETE') AS delete,has_column_privilege(current_user,'public."Users"','users_password','UPDATE') AS secret,has_function_privilege(current_user,'sandbox_control.restore_fixture(integer,text)','EXECUTE') AS reset`)
+      if (!rights?.command || rights.delete || rights.secret || rights.reset) throw new Error('Invalid command grants')
+    }
+    await assertDemoIdentities(this.runtime, true)
   }
   async lookup(hash: string) {
     const rows = await this.control.$queryRaw<LeaseRow[]>`
@@ -52,7 +73,7 @@ class Slot {
   }
   async acquire(hash: string) {
     const rows = await this.control.$queryRaw<LeaseRow[]>`
-      UPDATE sandbox_control.lease SET state='leased', generation=generation+1, role_version=0, role_id=NULL,
+      UPDATE sandbox_control.lease SET state='leased', generation=generation+1, role_version=0, role_id=NULL, command_count=0,
         lease_hash=${hash}, expires_at=clock_timestamp()+interval '2 hours',
         idle_expires_at=clock_timestamp()+interval '45 minutes'
       WHERE state='free' RETURNING ${columns}
@@ -104,6 +125,18 @@ class Slot {
       return fn(tx)
     }, { maxWait: 3000, timeout: 12000 })
   }
+  async command(hash: string, binding: RoleBinding, input: unknown) {
+    return this.runtime.$transaction(async tx => {
+      const [row] = await internal.run('fence', async () => await tx.$queryRaw<{ok:boolean}[]>`SELECT sandbox_control.begin_command(${hash}, ${binding.generation}::int, ${binding.version}::int, ${binding.role}::int) AS ok`)
+      if (!row?.ok) return null
+      const actor = await getDemoIdentity(binding.role, tx)
+      if (!actor) throw new Error('Rejected command')
+      const result = await internal.run('command', () => executeCommand(tx, actor, input))
+      const [valid] = await internal.run('fence', async () => await tx.$queryRaw<{ok:boolean}[]>`SELECT sandbox_control.touch_lease(${hash}, ${binding.generation}::int, ${binding.version}::int, ${binding.role}::int) AS ok`)
+      if (!valid?.ok) throw new Error('Rejected command')
+      return result
+    }, {maxWait:3000, timeout:12000})
+  }
   async disconnect() {
     await Promise.all([this.runtime.$disconnect(), this.control.$disconnect(), this.reset.$disconnect()])
   }
@@ -119,6 +152,13 @@ export class SandboxPool {
       try { await slot.check(); slot.ready = true }
       catch { slot.ready = false; await slot.disconnect().catch(() => undefined) }
     }))
+    const hosted = this.slots.some(slot => slot.config.hosted)
+    const ready = this.slots.filter(slot => slot.ready).length
+    if (hosted && ready !== this.slots.length) {
+      // Do not partially activate a hosted release when any slot fails preflight.
+      await Promise.all(this.slots.map(async slot=>{slot.ready=false;await slot.disconnect().catch(()=>undefined)}))
+    }
+    console.log(JSON.stringify({event:'sandbox_readiness',hosted,validatedSlots:ready,activeSlots:this.slots.filter(slot=>slot.ready).length}))
   }
   get available() { return this.slots.some(slot => slot.ready) }
   async disconnect() { await Promise.all(this.slots.map(slot => slot.disconnect())) }
@@ -178,6 +218,11 @@ export class SandboxPool {
     const existing = await this.find(hash)
     if (!existing) return null
     return existing.slot.execute(hash, binding, fn)
+  }
+  async command(hash: string, binding: RoleBinding, input: unknown) {
+    const existing = await this.find(hash)
+    if (!existing) return null
+    return existing.slot.command(hash, binding, input)
   }
   /** One deliberately narrow synthetic write proves the fence. Not a business command. */
   async probe(hash: string, binding: RoleBinding, name: string) {

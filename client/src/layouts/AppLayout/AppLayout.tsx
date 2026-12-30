@@ -2,6 +2,7 @@ import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ConfigProvider, App } from 'antd'
 import { appTheme } from '@/styles/theme'
 import { CompactEmptyState } from '@/components/ui/CompactEmptyState'
+import { SandboxEntry } from '@/components/ui/SandboxEntry'
 import { ReadOnlyNotice } from '@/components/ui/ReadOnlyNotice'
 import { PageHeader } from '@/components/ui/PageHeader'
 import styles from './AppLayout.module.scss'
@@ -43,7 +44,7 @@ export function AppLayout() {
           </header>
           <SessionTimer />
           <main className={styles.main} id="panel-content" tabIndex={-1}>
-            {demo && <ReadOnlyNotice />}
+            {demo && <><ReadOnlyNotice /><SandboxEntry loggedIn={loggedIn} /></>}
             {user && title && <PageHeader title={title} />}
             <Outlet />
           </main>

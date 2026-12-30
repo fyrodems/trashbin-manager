@@ -1,4 +1,5 @@
-import { writeOnly } from '@/auth/WriteOnly'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
 import { Form } from 'react-final-form'
 import { useState } from 'react'
 import { App, Button } from 'antd'
@@ -91,4 +92,8 @@ const CompanyCardsOrdersAddImplementation: React.FC = () => {
   )
 }
 
-export const CompanyCardsOrdersAdd = writeOnly(CompanyCardsOrdersAddImplementation)
+export function CompanyCardsOrdersAdd(props: {after?:()=>unknown}) {
+  const local = useWriteAllowed()
+
+  return local ? <CompanyCardsOrdersAddImplementation  /> : <SandboxInlineAction kind="ORDER_CARDS" label="Złóż wniosek o nowe karty" title="Wniosek o nowe karty (1–20)" field="quantity" after={props.after} primary />
+}

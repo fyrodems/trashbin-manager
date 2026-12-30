@@ -1,3 +1,4 @@
+import { SandboxReviewPair } from '@/components/ui/SandboxInlineAction'
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import { QueryState } from '@/components/domains/common/QueryState'
@@ -188,6 +189,7 @@ export const AdminCardsOrders: React.FC = () => {
       key: 'users_action',
       render: (_, record) => (
         <Space size="middle" direction="horizontal">
+          <SandboxReviewPair kind={Number(record.status)===19 ? "REVIEW_ORDER" : ""} id={record.order.cardsBulkOrder_ID} after={refetch}>
           <Button disabled={!canWrite}
             onClick={() => {
               setPositiveVerificationModalOpen(true)
@@ -211,7 +213,8 @@ export const AdminCardsOrders: React.FC = () => {
           >
             <CloseOutlined />
           </Button>
-        </Space>
+                  </SandboxReviewPair>
+</Space>
       ),
     },
   ]

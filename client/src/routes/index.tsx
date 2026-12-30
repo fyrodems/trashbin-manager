@@ -1,6 +1,7 @@
 import { useDemoMode, discoverDemo } from '@/auth/demoMode'
 import { DataSection } from '@/components/ui/DataSection'
 import { useWriteAllowed } from '@/auth/WriteOnly'
+import { useSandboxCapability } from '@/auth/sandboxClient'
 import { lazy, type ReactElement } from 'react'
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 import { AppRoute } from './AppRoute'
@@ -46,7 +47,8 @@ function RegisterRoute() {
 function RoleRoute({ path, element }: { path: ProtectedPath; element: ReactElement }) {
   const { user } = useAuth()
   const canWrite = useWriteAllowed()
-  if (user && canAccessRoute(path, user.userType) && path === 'create-user' && !canWrite) return <p>Tworzenie kont jest niedostępne w trybie tylko do odczytu.</p>
+  const canCreateSynthetic = useSandboxCapability('CREATE_RESIDENT')
+  if (user && canAccessRoute(path, user.userType) && path === 'create-user' && !canWrite) return canCreateSynthetic ? <p>Utwórz fikcyjnego mieszkańca, wybierając operację „Utwórz fikcyjnego mieszkańca” w panelu sandboxa powyżej. Konta demonstracyjne nie otrzymują danych logowania.</p> : <p>Tworzenie kont jest niedostępne w trybie tylko do odczytu.</p>
   return user && canAccessRoute(path, user.userType)
     ? <DataSection><RouteContent>{element}</RouteContent></DataSection>
     : <Navigate to="/login" replace />

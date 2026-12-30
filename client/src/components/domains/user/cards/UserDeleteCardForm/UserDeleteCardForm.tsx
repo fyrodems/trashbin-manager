@@ -1,4 +1,5 @@
-import { writeOnly } from '@/auth/WriteOnly'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { ConfirmModal } from '../../../common/ConfirmModal'
@@ -52,4 +53,8 @@ const UserDeleteCardFormImplementation: React.FC<DeleteCardValue> = ({
   )
 }
 
-export const UserDeleteCardForm = writeOnly(UserDeleteCardFormImplementation)
+export function UserDeleteCardForm(props: DeleteCardValue) {
+  const local = useWriteAllowed()
+
+  return local ? <UserDeleteCardFormImplementation {...props} /> : <SandboxInlineAction kind="BLOCK_CARD" label="Zablokuj kartę" title={`Zablokować kartę ${props.cardNumber}?`} fields={{id:props.usersCards_ID}} after={props.refetch} danger />
+}

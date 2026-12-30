@@ -1,4 +1,5 @@
-import { writeOnly } from '@/auth/WriteOnly'
+import { useWriteAllowed } from '@/auth/WriteOnly'
+import { SandboxInlineAction } from '@/components/ui/SandboxInlineAction'
 import { App } from 'antd'
 import { useMutation } from '@apollo/client'
 import { ConfirmModal } from '../../../common/ConfirmModal'
@@ -55,4 +56,7 @@ const UserDeleteDumpsterFormImplementation: React.FC<DeleteDumpsterValue> = ({
   )
 }
 
-export const UserDeleteDumpsterForm = writeOnly(UserDeleteDumpsterFormImplementation)
+export function UserDeleteDumpsterForm(props: DeleteDumpsterValue) {
+  const local = useWriteAllowed()
+  return local ? <UserDeleteDumpsterFormImplementation {...props} /> : <SandboxInlineAction kind="REMOVE_SHELTER" label="Usuń dostęp" title={`Usunąć dostęp do altany ${props.dumpsterNumber}?`} fields={{id:props.card_ID,targetId:props.dumpster_ID}} after={props.refetch} danger />
+}

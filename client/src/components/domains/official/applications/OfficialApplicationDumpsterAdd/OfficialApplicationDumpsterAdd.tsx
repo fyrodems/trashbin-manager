@@ -1,3 +1,4 @@
+import { SandboxReviewPair } from '@/components/ui/SandboxInlineAction'
 import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { Result, Spin, Collapse, Pagination, Divider, App } from 'antd'
@@ -128,6 +129,7 @@ export const OfficialApplicationDumpsterAdd: React.FC<
               </div>
               {user?.basicInfo?.users_ID && (
                 <div className={styles.applicationActions}>
+                  <SandboxReviewPair kind="REVIEW_SHELTER" id={d.dumpstersApplications_ID} after={refetch}>
                   <ConfirmModal
                     popupTitle={`Czy na pewno chcesz zatwierdzić dodanie altany do karty?`}
                     buttonContent="Zatwierdź"
@@ -156,7 +158,8 @@ export const OfficialApplicationDumpsterAdd: React.FC<
                     }
                     buttonType="default"
                   />
-                </div>
+                                  </SandboxReviewPair>
+</div>
               )}
             </div>
           </Panel>

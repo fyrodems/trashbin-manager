@@ -1,3 +1,4 @@
+import { SandboxReviewPair } from '@/components/ui/SandboxInlineAction'
 import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { Collapse, Divider, Pagination, Result, Spin, App } from 'antd'
@@ -119,6 +120,7 @@ export const OfficialApplicationEditPersonalData: React.FC<
               </div>
               {user?.basicInfo?.users_ID && (
                 <div className={styles.applicationActions}>
+                  <SandboxReviewPair kind="REVIEW_NAME" id={p.personalDataApplications_ID} after={refetch}>
                   <ConfirmModal
                     popupTitle={`Czy na pewno chcesz zatwierdzić zmianę danych personalnych użytkownika?`}
                     buttonContent="Zatwierdź"
@@ -147,7 +149,8 @@ export const OfficialApplicationEditPersonalData: React.FC<
                     }
                     buttonType="default"
                   />
-                </div>
+                                  </SandboxReviewPair>
+</div>
               )}
             </div>
           </Panel>

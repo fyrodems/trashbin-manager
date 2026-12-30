@@ -1,3 +1,4 @@
+import { SandboxReviewPair } from '@/components/ui/SandboxInlineAction'
 import React, { useState } from 'react'
 import { useMutation } from '@apollo/client'
 import { Collapse, Pagination, Result, Spin, App, Divider } from 'antd'
@@ -139,6 +140,7 @@ export const OfficialApplicationNewUsers: React.FC<
               </div>
 
               <div className={styles.applicationActions}>
+                  <SandboxReviewPair kind="REVIEW_RESIDENT" id={u.users_ID} after={refetch}>
                 <ConfirmModal
                   popupTitle={`Czy na pewno chcesz zatwierdzić użytkownika?`}
                   buttonContent="Zatwierdź"
@@ -155,7 +157,8 @@ export const OfficialApplicationNewUsers: React.FC<
                   }
                   buttonType="default"
                 />
-              </div>
+                                </SandboxReviewPair>
+</div>
             </div>
           </Panel>
         ))}

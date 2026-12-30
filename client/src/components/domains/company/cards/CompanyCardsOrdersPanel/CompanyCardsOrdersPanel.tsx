@@ -69,7 +69,7 @@ export const CompanyCardsOrdersPanel: React.FC = () => {
   return (
     <>
       <div className={styles.addNewCardsButtonWrapper}>
-        <CompanyCardsOrdersAdd />
+        <CompanyCardsOrdersAdd after={refetch} />
       </div>
       <div className={styles.tableWrapper}>
         {companyCards && companyCards.length > 0 ? (

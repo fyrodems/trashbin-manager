@@ -1,3 +1,4 @@
+import { SandboxReviewPair } from '@/components/ui/SandboxInlineAction'
 import React, { useState } from 'react'
 import { useQuery, useMutation } from '@apollo/client'
 import { Result, Spin, Collapse, Pagination, Divider, App } from 'antd'
@@ -152,6 +153,7 @@ export const OfficialApplicationDeleteAddress: React.FC<
               </div>
               {a.addressApplications_addressID && (
                 <div className={styles.applicationActions}>
+                  <SandboxReviewPair kind="REVIEW_ADDRESS" id={a.addressApplications_ID} after={refetch}>
                   <ConfirmModal
                     popupTitle={`Czy na pewno chcesz zatwierdzić usunięcie adresu?`}
                     buttonContent="Zatwierdź"
@@ -176,7 +178,8 @@ export const OfficialApplicationDeleteAddress: React.FC<
                     }}
                     buttonType="default"
                   />
-                </div>
+                                  </SandboxReviewPair>
+</div>
               )}
             </div>
           </Panel>

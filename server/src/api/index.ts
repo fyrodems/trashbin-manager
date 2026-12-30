@@ -20,7 +20,7 @@ async function start() {
   const pool = config ? new SandboxPool(config.slots) : null
   if (pool) await pool.initialize()
   await server.start()
-  createApp(demo, config && pool ? { pool, config } : undefined).listen(Number(process.env.PORT || 4000), demo && !pool ? '0.0.0.0' : '127.0.0.1', () =>
+  createApp(demo, config && pool ? { pool, config } : undefined).listen(Number(process.env.PORT || 4000), demo && (!pool || config?.hosted) ? '0.0.0.0' : '127.0.0.1', () =>
     console.log('Trashbin Manager listening'))
 }
 
