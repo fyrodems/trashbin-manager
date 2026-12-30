@@ -13,6 +13,7 @@ CREATE TABLE sandbox_control.lease (
   state text NOT NULL DEFAULT 'free' CHECK (state IN ('free','leased','resetting','quarantined')),
   generation integer NOT NULL DEFAULT 0 CHECK (generation >= 0),
   role_version integer NOT NULL DEFAULT 0 CHECK (role_version >= 0),
+  command_count integer NOT NULL DEFAULT 0 CHECK (command_count BETWEEN 0 AND 100),
   role_id integer CHECK (role_id IN (4,5,6,7,9,10)),
   lease_hash text UNIQUE CHECK (lease_hash ~ '^[a-f0-9]{64}$'),
   expires_at timestamptz,
@@ -147,7 +148,7 @@ BEGIN
     RAISE EXCEPTION 'Restored fixture mismatch';
   END IF;
   UPDATE sandbox_control.lease SET state=CASE WHEN next_hash IS NULL THEN 'free' ELSE 'leased' END,
-    lease_hash=next_hash, role_id=NULL, role_version=0,
+    lease_hash=next_hash, role_id=NULL, role_version=0, command_count=0,
     expires_at=CASE WHEN next_hash IS NULL THEN NULL ELSE clock_timestamp()+interval '2 hours' END,
     idle_expires_at=CASE WHEN next_hash IS NULL THEN NULL ELSE clock_timestamp()+interval '45 minutes' END
   WHERE singleton;
@@ -165,4 +166,31 @@ GRANT EXECUTE ON FUNCTION sandbox_control.lock_lease(text,int,int,int), sandbox_
 GRANT USAGE ON SCHEMA sandbox_control TO :"control", :"reset";
 GRANT SELECT, UPDATE ON sandbox_control.lease TO :"control";
 GRANT EXECUTE ON FUNCTION sandbox_control.restore_fixture(int,text) TO :"reset";
+-- A successful command holds an exclusive lease row lock for its whole transaction.
+CREATE FUNCTION sandbox_control.begin_command(token_hash text, expected_generation int, expected_version int, expected_role int)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
+BEGIN
+  UPDATE sandbox_control.lease SET command_count=command_count+1, idle_expires_at=LEAST(expires_at,clock_timestamp()+interval '45 minutes')
+   WHERE singleton AND state='leased' AND lease_hash=token_hash AND generation=expected_generation AND role_version=expected_version AND role_id=expected_role
+     AND expires_at>clock_timestamp() AND idle_expires_at>clock_timestamp() AND command_count<100;
+  RETURN FOUND;
+END;
+$$;
+REVOKE ALL ON FUNCTION sandbox_control.begin_command(text,int,int,int) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION sandbox_control.begin_command(text,int,int,int) TO :"runtime";
+-- Local reviewed command surface; no deletes, schema writes or credential updates.
+GRANT INSERT ON public."Cards_Applications",public."Address_Applications",public."Dumpsters_Applications",public."PersonalData_Applications",public."Users_Cards",public."Users_Address",public."CardsBulk_Order",public."HousingAssociation_Occupant",public."Dumpster",public."Dumpster_Bin",public."Dumpster_Owners",public."Dumpster_Contract",public."Rate",public."Users" TO :"runtime";
+GRANT UPDATE ("cardsApplications_statusID","cardsApplications_dateReviewed","cardsApplications_reviewedBy") ON public."Cards_Applications" TO :"runtime";
+GRANT UPDATE ("addressApplications_statusID","addressApplications_dateReviewed","addressApplications_reviewedBy") ON public."Address_Applications" TO :"runtime";
+GRANT UPDATE ("dumpstersApplications_statusID","dumpstersApplications_dateReviewed","dumpstersApplications_reviewedBy") ON public."Dumpsters_Applications" TO :"runtime";
+GRANT UPDATE ("personalDataApplications_statusID","personalDataApplications_dateReviewed","personalDataApplications_reviewedBy") ON public."PersonalData_Applications" TO :"runtime";
+GRANT UPDATE ("usersCards_statusID","usersCards_dumpstersIDs","usersCards_rentedToUserID") ON public."Users_Cards" TO :"runtime";
+GRANT UPDATE ("usersAddress_statusID") ON public."Users_Address" TO :"runtime";
+GRANT UPDATE ("cardsBulkOrder_statusID") ON public."CardsBulk_Order" TO :"runtime";
+GRANT UPDATE ("housingAssociationOccupant_statusID") ON public."HousingAssociation_Occupant" TO :"runtime";
+GRANT UPDATE ("dumpsterBin_isFull") ON public."Dumpster_Bin" TO :"runtime";
+GRANT UPDATE ("dumpster_name") ON public."Dumpster" TO :"runtime";
+GRANT UPDATE ("dumpsterContract_statusID") ON public."Dumpster_Contract" TO :"runtime";
+GRANT UPDATE ("rate_statusID") ON public."Rate" TO :"runtime";
+GRANT UPDATE ("users_statusID") ON public."Users" TO :"runtime";
 COMMIT;

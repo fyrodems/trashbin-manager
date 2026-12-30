@@ -142,6 +142,7 @@ jobs:
           npm ls --prefix server @graphql-tools/utils
           npm audit --prefix server --omit=dev --audit-level=high
           node scripts/provision-sandbox-poc.cjs
+          node scripts/test-sandbox-commands.cjs
           node scripts/test-sandbox-poc.cjs
       - uses: actions/upload-artifact@v4
         with:

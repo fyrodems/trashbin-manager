@@ -4,6 +4,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { installReadGuard } from '../api/readGuard'
 import { assertDemoIdentities, getDemoIdentity, isDemoRole } from '../api/demoIdentity'
 import type { SlotConfig } from './config'
+import { executeCommand } from './commands'
 
 export type LeaseRow = {
   generation: number; role_version: number; role_id: number | null
@@ -15,7 +16,7 @@ export const hashSession = (value: unknown) =>
   typeof value === 'string' && /^[a-f0-9]{64}$/.test(value) ? createHash('sha256').update(value).digest('hex') : null
 const validity = Prisma.sql`state = 'leased' AND expires_at > clock_timestamp() AND idle_expires_at > clock_timestamp()`
 const columns = Prisma.sql`generation, role_version, role_id, expires_at, idle_expires_at, state`
-const internal = new AsyncLocalStorage<'fence' | 'probe'>()
+const internal = new AsyncLocalStorage<'fence' | 'probe' | 'command'>()
 
 class Slot {
   ready = false
@@ -30,7 +31,8 @@ class Slot {
       internal.getStore() === 'fence' && params.action === 'queryRaw'
     ) || (
       internal.getStore() === 'probe' && params.model === 'Users' && params.action === 'updateMany'
-    ))
+    ) || (internal.getStore() === 'command' && ['create','createMany','update','updateMany'].includes(params.action) &&
+      ['Users','Users_Address','Users_Cards','Cards_Applications','Address_Applications','Dumpsters_Applications','PersonalData_Applications','CardsBulk_Order','HousingAssociation_Occupant','Dumpster','Dumpster_Bin','Dumpster_Owners','Dumpster_Contract','Rate'].includes(params.model || '')))
   }
   async check() {
     // All clients are directed to a fixed database; demonstrate exact role and database.
@@ -42,7 +44,7 @@ class Slot {
       if (rows[0]?.db !== `trashbin_sandbox_slot${this.config.id}` ||
           rows[0]?.role !== `trashbin_slot${this.config.id}_${kind}`) throw new Error('Invalid isolated slot identity')
     }
-    await assertDemoIdentities(this.runtime)
+    await assertDemoIdentities(this.runtime, true)
   }
   async lookup(hash: string) {
     const rows = await this.control.$queryRaw<LeaseRow[]>`
@@ -52,7 +54,7 @@ class Slot {
   }
   async acquire(hash: string) {
     const rows = await this.control.$queryRaw<LeaseRow[]>`
-      UPDATE sandbox_control.lease SET state='leased', generation=generation+1, role_version=0, role_id=NULL,
+      UPDATE sandbox_control.lease SET state='leased', generation=generation+1, role_version=0, role_id=NULL, command_count=0,
         lease_hash=${hash}, expires_at=clock_timestamp()+interval '2 hours',
         idle_expires_at=clock_timestamp()+interval '45 minutes'
       WHERE state='free' RETURNING ${columns}
@@ -103,6 +105,18 @@ class Slot {
       if (!row?.ok) return null
       return fn(tx)
     }, { maxWait: 3000, timeout: 12000 })
+  }
+  async command(hash: string, binding: RoleBinding, input: unknown) {
+    return this.runtime.$transaction(async tx => {
+      const [row] = await internal.run('fence', async () => await tx.$queryRaw<{ok:boolean}[]>`SELECT sandbox_control.begin_command(${hash}, ${binding.generation}::int, ${binding.version}::int, ${binding.role}::int) AS ok`)
+      if (!row?.ok) return null
+      const actor = await getDemoIdentity(binding.role, tx)
+      if (!actor) throw new Error('Rejected command')
+      const result = await internal.run('command', () => executeCommand(tx, actor, input))
+      const [valid] = await internal.run('fence', async () => await tx.$queryRaw<{ok:boolean}[]>`SELECT sandbox_control.touch_lease(${hash}, ${binding.generation}::int, ${binding.version}::int, ${binding.role}::int) AS ok`)
+      if (!valid?.ok) throw new Error('Rejected command')
+      return result
+    }, {maxWait:3000, timeout:12000})
   }
   async disconnect() {
     await Promise.all([this.runtime.$disconnect(), this.control.$disconnect(), this.reset.$disconnect()])
@@ -178,6 +192,11 @@ export class SandboxPool {
     const existing = await this.find(hash)
     if (!existing) return null
     return existing.slot.execute(hash, binding, fn)
+  }
+  async command(hash: string, binding: RoleBinding, input: unknown) {
+    const existing = await this.find(hash)
+    if (!existing) return null
+    return existing.slot.command(hash, binding, input)
   }
   /** One deliberately narrow synthetic write proves the fence. Not a business command. */
   async probe(hash: string, binding: RoleBinding, name: string) {

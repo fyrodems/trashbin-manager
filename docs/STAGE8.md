@@ -1,6 +1,6 @@
 # Stage 8 — Interactive Demo & Functional Restoration
 
-**Status: PR A merged; PR B local sandbox prototype implemented and verified (2026-12-30). Public runtime remains read-only; CI and hosting-specific gates are pending.**
+**Status (2026-12-30): PR A and B merged; local interactive command implementation for six roles and UX preview in PR C/D/E work. Public runtime remains read-only; hosted and remaining workflow acceptance gates pending.**
 
 ## 1. Goal and boundaries
 
@@ -92,10 +92,10 @@ Each PR has a bounded scope, tests and review. Keep feature gates closed by defa
 ## 7. Progress
 
 - [x] PR A — audit (static inventory and restoration contracts; public gates unchanged)
-- [ ] PR B — sandbox infrastructure (local and hosted SQL isolation/reset proof complete; exact PR CI, direct/pooled application connection and usage validation pending)
-- [ ] PR C — resident & municipal workflows
-- [ ] PR D — organization & administration
-- [ ] PR E — release
+- [ ] PR B — merged (PR #14; exact CI green); local + hosted SQL isolation/reset proof complete; hosted direct/pooled application connectivity pending
+- [ ] PR C — first local command set and integration scenarios, remaining legacy paths pending
+- [ ] PR D — first local command set and integration scenarios, remaining legacy paths pending
+- [ ] PR E — local session UI and capacity/error feedback; hosted release blocked pending full acceptance
 
 Implementation-specific decisions and evidence belong in the PR and living docs. Do not accumulate separate per-PR state documents. Historical stages 1–7 are indexed in [Stability](STABILITY.md).
 
@@ -129,3 +129,16 @@ Implementation-specific decisions and evidence belong in the PR and living docs.
 - CI fixes: explicit database dependency in existing portfolio acceptance test; owner DB URL for disposable clone CI step (previous reader URL overridden); deterministic C collation after real CI locale mismatch. See PR #14 for exact CI run evidence.
 
 **Remaining gate:** review/merge PR B after exact CI succeeds and with deployment consequences understood. Verify direct/pooled application connections via the checker, versioned hosted provisioning/reprovisioning with proper migration metadata, and current usage/cold-start/load and egress before enabling hosted writes. Keep the prototype disabled on Render. In C/D, replace the technical probe with audited flat single-command typed mutations and immutable capability deny-by-default contracts; extend reset inventory and sequence initialization with every schema migration. No public write release until E. For future multiple instances, add cross-slot per-visitor allocation idempotency/admission and persistent command/record quotas; the current local process uses fixed capacity and bounded rate limitations, not a distributed limiter.
+
+
+### Local interactive workflow increment (C/D and E preview)
+
+PR B merged `fdbdfca213ce3b1a9a8417bb5f06d2cca62c1a33` after both exact-head CI runs passed. The existing Render service was still on the verified Stage 7 SHA when checked; no public write feature enabled. Neon project metrics subsequently reported 138 CU-seconds (~0.038 CU-hours), 544 active seconds and 43,515 bytes of network transfer for the earlier bounded SQL proof. These are historical provider counters, not a projected monthly workload or full application load test; synthetic storage API remains zero/unreliable.
+
+Implemented a separate, fixed flat GraphQL command document at `/api/demo/command` (dedicated input enum/typed scalar fields, exact operation allowlist, no legacy nested mutation execution). Role binding is server-derived, permissions fail closed, fields are checked per command, all writes share an exclusive lease row transaction fence and a 100-command durable quota, and rollback includes the quota. Every successful command checks absolute expiry again before commit. Grant set is restricted to fixed slot domain tables/columns, no delete/schema/credential-update rights. Synthetic new actors have reserved generated IDs and cannot authenticate as canonical roles. No production config gate was opened.
+
+Implemented local operations: resident card, name, shelter and address applications (submission/cancel/review, address add/edit/retire), card block and shelter unlink; municipal reviewer decisions and scoped synthetic resident creation; superofficial synthetic official creation/block; organization bulk card ordering, owned shelter link/unlink, names, bin status and contract/rate create/archive/update; cooperative occupant add/removal and card lending/return; admin order decision, shelter creation and ownership addition, synthetic superofficial creation/block. Existing legacy forms remain read-only; added lazy-loaded role-capability workspace panel with scoped record selectors, explicit start/reset/release/browse, expiry display and honest failure/success feedback. Only fictional values intended, no passwords or external side effects. IDs use cryptographically random bounded integers with collision rollback rather than legacy max-ID allocation (no DB sequence migrations); the UI shows explicit record IDs.
+
+**Local evidence:** `scripts/test-sandbox-commands.cjs` exercised real committed resident card application and official acceptance, address request/approval, synthetic actors including superofficial creation/block, order approval, card lending/return, bin and shelter management, contract/rate/archive, wrong-role/community/workspace/replay/CSRF failures, restart and exact reset across both slots. Fresh PostgreSQL 16.16 en_US.utf8, same fixture inventory. Existing sandbox lifecycle test passed (486 ms observed reset, ~25 MB total, six connections, role changes, expiry, quarantine, restart/denials). 17 existing backend/audit/config checks passed; server build and client typecheck/build passed. CI includes the command test before the destructive disposable quarantine test.
+
+**Not complete / release blockers:** this is a substantial local increment, not a certification of all 69 historically registered leaves. Additional legacy flows (including full direct municipal resident/card/address/contract management, approval of pending new users, organization addresses, removal/retirement of owners/shelters with dependent relationship handling, and official restore) lack separate audited implementations or complete coverage. Existing UI actions need capability-by-capability integration and browser E2E for the new panel; current UI is a separate workbench and does not restore all legacy buttons. The hosted Neon databases remain B-only proof; no schema/grant change or public credentials deployed. Direct/pooled Prisma connectivity and realistic usage, secure hosted cookie/config, bounded multi-instance admission and controlled exact-SHA release/rollback still need verification. Do not expose local POC publicly, do not claim C/D/E finished, and do not bypass the master reader.

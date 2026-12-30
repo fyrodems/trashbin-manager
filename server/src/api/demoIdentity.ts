@@ -27,13 +27,16 @@ export const isFixtureIdentity = (user: Identity) => {
     [1, 2, 3].includes(user.users_statusID)
 }
 
-export async function assertDemoIdentities(database: Prisma.TransactionClient) {
+export async function assertDemoIdentities(database: Prisma.TransactionClient, allowSandboxActors = false) {
   const identities = await database.users.findMany({
     select: { users_ID: true, users_login: true, users_typeID: true,
       users_statusID: true, users_identificationNumber: true },
   })
   if (identities.filter(isPublicDemoIdentity).length !== demoRoles.size ||
-      identities.some(user => !isPublicDemoIdentity(user) && !isFixtureIdentity(user))) {
+      identities.some(user => !isPublicDemoIdentity(user) && !isFixtureIdentity(user) && !(allowSandboxActors &&
+        user.users_ID>=100000000 && user.users_ID<2000000000 && [4,5,6].includes(user.users_typeID) &&
+        user.users_login===`sandbox-${user.users_typeID}-${user.users_ID}@demo.invalid` &&
+        user.users_identificationNumber===`DEMO-SANDBOX-${user.users_ID}` && [1,2].includes(user.users_statusID)))) {
     throw new Error('Demo requires six canonical public identities and only reserved synthetic fixture users')
   }
 }

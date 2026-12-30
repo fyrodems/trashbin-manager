@@ -244,3 +244,8 @@ HTTP route inventory from `server/src/api/app.ts`, `api/demoRoutes.ts`, `auth/in
 | Other /api/*; SPA fallback | API 404/403 as appropriate; never accept state changes by GET or serve shell as successful API response. |
 
 B adds explicit POST start/reset and a read-only status endpoint; names and cookie semantics to be finalized with proof of concept. No endpoint added in A.
+
+
+## Stage 8 local command increment
+
+The new command allowlist is `server/src/sandbox/commands.ts`; `scripts/test-sandbox-commands.cjs` is the representative integration proof. The separate role-capability panel submits the fixed command document; legacy UI mutations remain explicitly disabled. No public release yet. See [Stage 8](STAGE8.md#local-interactive-workflow-increment-cd-and-e-preview) for covered roles, scope, and remaining gaps. Never treat a legacy leaf or a visible ID as permission. A supplied object ID must pass the command's relationship/state checks inside the lease transaction.

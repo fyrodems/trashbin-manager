@@ -28,5 +28,5 @@ function changeSession(path: string, destination: string, body?: object, idle = 
   return transition
 }
 
-export const logout = (idle = false) => changeSession('/api/auth/logout', '/login', undefined, idle)
+export const logout = (idle = false) => changeSession('/api/auth/logout', '/login', {}, idle)
 export const enterDemoRole = (role: number) => changeSession('/api/demo/login', '/home', { role })

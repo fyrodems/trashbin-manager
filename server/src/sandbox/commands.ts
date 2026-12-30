@@ -1,0 +1,1020 @@
+import { randomInt } from 'node:crypto'
+import { buildSchema, graphql } from 'graphql'
+import type { Prisma, Users } from '@prisma/client'
+import { activeCommunities } from '../utils/routeAuth'
+import { linkedIds } from '../services/official/scope'
+
+// A separate flat schema: no legacy nested mutations, aliases, batches or arbitrary SQL.
+export const commandRoles = {
+  REQUEST_CARD: [4],
+  CANCEL_CARD: [4],
+  REVIEW_CARD: [5, 6],
+  BLOCK_CARD: [4, 5, 6],
+  REQUEST_NAME: [4],
+  CANCEL_NAME: [4],
+  REVIEW_NAME: [5, 6],
+  REQUEST_SHELTER: [4],
+  CANCEL_SHELTER: [4],
+  REVIEW_SHELTER: [5, 6],
+  REMOVE_SHELTER: [4, 9, 10],
+  ADD_SHELTER: [9, 10],
+  REQUEST_ADDRESS: [4],
+  REQUEST_ADDRESS_EDIT: [4],
+  REQUEST_ADDRESS_DELETE: [4],
+  CANCEL_ADDRESS: [4],
+  REVIEW_ADDRESS: [5, 6],
+  ORDER_CARDS: [9, 10],
+  REVIEW_ORDER: [7],
+  LEND_CARD: [10],
+  RETURN_CARD: [10],
+  ADD_OCCUPANT: [10],
+  REMOVE_OCCUPANT: [10],
+  SET_BIN: [5, 6, 7, 9, 10],
+  ADD_OWNER: [7],
+  EDIT_SHELTER: [7, 9, 10],
+  ADD_DUMPSTER: [7],
+  ADD_CONTRACT: [5, 6, 9, 10],
+  ARCHIVE_CONTRACT: [5, 6, 9, 10],
+  SET_RATE: [5, 6, 9, 10],
+  UPDATE_ORG_NAME: [9, 10],
+  CREATE_RESIDENT: [5, 6],
+  CREATE_OFFICIAL: [6, 7],
+  BLOCK_OFFICIAL: [6, 7],
+} as const
+export type Command = keyof typeof commandRoles
+const schema =
+  buildSchema(`enum SandboxCommand { ${Object.keys(commandRoles).join(' ')} }
+input SandboxCommandInput { kind: SandboxCommand!, id: Int, targetId: Int, communityId: Int, quantity: Int, text: String, street: String, house: String, typeId: Int, value: Float, accept: Boolean, from: String, to: String }
+type SandboxResult { id: Int! }
+type Query { available: Boolean! }
+type Mutation { sandboxCommand(input: SandboxCommandInput!): SandboxResult! }`)
+export const commandDocument =
+  'mutation SandboxCommand($input: SandboxCommandInput!) { sandboxCommand(input: $input) { id } }'
+type Input = {
+  kind: Command
+  id?: number
+  targetId?: number
+  communityId?: number
+  quantity?: number
+  text?: string
+  street?: string
+  house?: string
+  typeId?: number
+  value?: number
+  accept?: boolean
+  from?: string
+  to?: string
+}
+const fields: Record<Command, string[]> = {
+  REQUEST_CARD: ['targetId'],
+  CANCEL_CARD: ['id'],
+  REVIEW_CARD: ['id', 'accept'],
+  BLOCK_CARD: ['id'],
+  REQUEST_NAME: ['text'],
+  CANCEL_NAME: ['id'],
+  REVIEW_NAME: ['id', 'accept'],
+  REQUEST_SHELTER: ['id', 'targetId'],
+  CANCEL_SHELTER: ['id'],
+  REVIEW_SHELTER: ['id', 'accept'],
+  REMOVE_SHELTER: ['id', 'targetId'],
+  ADD_SHELTER: ['id', 'targetId'],
+  REQUEST_ADDRESS: ['communityId', 'street', 'house'],
+  REQUEST_ADDRESS_EDIT: ['id', 'street', 'house'],
+  REQUEST_ADDRESS_DELETE: ['id'],
+  CANCEL_ADDRESS: ['id'],
+  REVIEW_ADDRESS: ['id', 'accept'],
+  ORDER_CARDS: ['quantity'],
+  REVIEW_ORDER: ['id', 'accept'],
+  LEND_CARD: ['id', 'targetId'],
+  RETURN_CARD: ['id'],
+  ADD_OCCUPANT: ['targetId'],
+  REMOVE_OCCUPANT: ['targetId'],
+  SET_BIN: ['id', 'accept'],
+  ADD_OWNER: ['id', 'targetId'],
+  EDIT_SHELTER: ['id', 'text'],
+  ADD_DUMPSTER: ['communityId', 'text', 'street', 'house'],
+  ADD_CONTRACT: ['id', 'from', 'to'],
+  ARCHIVE_CONTRACT: ['id'],
+  SET_RATE: ['id', 'typeId', 'value'],
+  UPDATE_ORG_NAME: ['text'],
+  CREATE_RESIDENT: ['communityId', 'text'],
+  CREATE_OFFICIAL: ['communityId', 'text'],
+  BLOCK_OFFICIAL: ['id'],
+}
+const bad = (): never => {
+  throw new Error('Rejected command')
+}
+function ensure(value: unknown): asserts value {
+  if (!value) bad()
+}
+const id = (v: unknown) => {
+  ensure(
+    typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= 2147483647
+  )
+  return v
+}
+const str = (v: unknown, max = 80) => {
+  ensure(
+    typeof v === 'string' &&
+      v === v.trim() &&
+      v.length > 0 &&
+      v.length <= max &&
+      /^[\p{L}\p{N} .–-]+$/u.test(v)
+  )
+  return v
+}
+const demoName = (v: unknown) => {
+  let s = str(v)
+  ensure(s.startsWith('Demo '))
+  return s
+}
+const bool = (v: unknown) => {
+  ensure(typeof v === 'boolean')
+  return v
+}
+const newId = () => randomInt(100000000, 2000000000)
+const canonical = [4, 5, 6, 7, 9, 10]
+const date = (v: unknown) => {
+  ensure(typeof v === 'string' && /^20[2-4]\d-\d\d-\d\d$/.test(v))
+  let d = new Date(v + 'T00:00:00Z')
+  ensure(!isNaN(d.valueOf()) && d.toISOString().slice(0, 10) === v)
+  return d
+}
+const permissions = (i: Input, actor: Users) => {
+  ensure(
+    Object.prototype.hasOwnProperty.call(commandRoles, i.kind) &&
+      (commandRoles[i.kind] as readonly number[]).includes(actor.users_typeID)
+  )
+  const allowed = fields[i.kind]
+  ensure(
+    Object.keys(i).every((k) => k === 'kind' || allowed.includes(k)) &&
+      allowed.every(
+        (k) =>
+          Object.prototype.hasOwnProperty.call(i, k) &&
+          i[k as keyof Input] != null
+      )
+  )
+}
+export function capabilities(role: number | null) {
+  return Object.entries(commandRoles)
+    .filter(
+      ([, roles]) =>
+        role !== null && (roles as readonly number[]).includes(role)
+    )
+    .map(([key]) => key)
+}
+export async function executeCommand(
+  tx: Prisma.TransactionClient,
+  actor: Users,
+  input: unknown
+) {
+  const result = await graphql({
+    schema,
+    source: commandDocument,
+    variableValues: { input },
+    rootValue: {
+      sandboxCommand: async ({ input: i }: { input: Input }) => {
+        permissions(i, actor)
+        return { id: await dispatch(tx, actor, i) }
+      },
+    },
+  })
+  // GraphQL catches resolver errors. Throw again to enforce rollback of the whole DB transaction.
+  if (result.errors?.length || !result.data?.sandboxCommand) bad()
+  return result.data!.sandboxCommand as { id: number }
+}
+async function dispatch(
+  db: Prisma.TransactionClient,
+  a: Users,
+  i: Input
+): Promise<number> {
+  const actor = a.users_ID,
+    r = a.users_typeID,
+    org = [9, 10].includes(r),
+    municipal = [5, 6].includes(r),
+    communities = await activeCommunities(db, actor),
+    now = new Date()
+  const inScope = (c: number) => ensure(communities.includes(c))
+  const resident = async (u: number) => {
+    let x = await db.users.findFirst({
+      where: { users_ID: u, users_typeID: 4, users_statusID: 1 },
+    })
+    ensure(x)
+    return x
+  }
+  const within = async (u: number) => {
+    let ids = await activeCommunities(db, u)
+    ensure(ids.length > 0 && ids.every((c) => communities.includes(c)))
+    return ids
+  }
+  const shelter = async (d: number) => {
+    let x = await db.dumpster.findFirst({
+      where: { dumpster_ID: d, dumpster_statusID: 27 },
+    })
+    ensure(x)
+    return x
+  }
+  const managed = async (d: number) => {
+    let s = await shelter(d)
+    if (org)
+      ensure(
+        await db.dumpster_Owners.findFirst({
+          where: {
+            dumpsterOwners_dumpsterID: d,
+            dumpsterOwners_ownerID: actor,
+            dumpsterOwners_statusID: 17,
+          },
+        })
+      )
+    else if (municipal) inScope(s.dumpster_communityID)
+    return s
+  }
+  const card = async (c: number, u: number) => {
+    let x = await db.users_Cards.findFirst({
+      where: {
+        usersCards_ID: c,
+        usersCards_userID: u,
+        usersCards_statusID: 4,
+        usersCards_rentedToUserID: null,
+      },
+    })
+    ensure(x)
+    return x
+  }
+  const review = (yes: boolean) => (yes ? 10 : 11)
+  const addCard = async (u: number, links: string) => {
+    let x = newId()
+    await db.users_Cards.create({
+      data: {
+        usersCards_ID: x,
+        usersCards_userID: u,
+        usersCards_statusID: 4,
+        usersCards_number: `DEMO-CARD-${x}`,
+        usersCards_typeID: 26,
+        usersCards_dumpstersIDs: links,
+      },
+    })
+    return x
+  }
+  const eligible = async (u: number, d: number) => {
+    let s = await shelter(d)
+    ensure((await activeCommunities(db, u)).includes(s.dumpster_communityID))
+    return s
+  }
+  switch (i.kind) {
+    case 'REQUEST_CARD': {
+      let d = id(i.targetId)
+      await eligible(actor, d)
+      ensure(
+        !(await db.cards_Applications.findFirst({
+          where: {
+            cardsApplications_userID: actor,
+            cardsApplications_statusID: 9,
+            cardsApplications_dumpstersIDs: String(d),
+          },
+        }))
+      )
+      let k = newId()
+      await db.cards_Applications.create({
+        data: {
+          cardsApplications_ID: k,
+          cardsApplications_dateAdded: now,
+          cardsApplications_typeID: 16,
+          cardsApplications_userID: actor,
+          cardsApplications_statusID: 9,
+          cardsApplications_dumpstersIDs: String(d),
+        },
+      })
+      return k
+    }
+    case 'CANCEL_CARD':
+    case 'REVIEW_CARD': {
+      let k = id(i.id),
+        x = await db.cards_Applications.findFirst({
+          where: {
+            cardsApplications_ID: k,
+            cardsApplications_statusID: 9,
+            cardsApplications_typeID: 16,
+          },
+        })
+      ensure(x)
+      let u = x.cardsApplications_userID,
+        cancel = i.kind === 'CANCEL_CARD'
+      if (cancel) ensure(u === actor)
+      else {
+        await resident(u)
+        let links = linkedIds(x.cardsApplications_dumpstersIDs)
+        ensure(links.length > 0)
+        for (let d of links)
+          inScope((await eligible(u, d)).dumpster_communityID)
+        if (bool(i.accept)) await addCard(u, links.join(';'))
+      }
+      await db.cards_Applications.update({
+        where: { cardsApplications_ID: k },
+        data: {
+          cardsApplications_statusID: cancel ? 12 : review(bool(i.accept)),
+          cardsApplications_dateReviewed: now,
+          ...(!cancel ? { cardsApplications_reviewedBy: actor } : {}),
+        },
+      })
+      return k
+    }
+    case 'BLOCK_CARD': {
+      let k = id(i.id),
+        x = await db.users_Cards.findUnique({ where: { usersCards_ID: k } })
+      ensure(x)
+      await card(k, x.usersCards_userID)
+      if (r === 4) ensure(x.usersCards_userID === actor)
+      else {
+        await resident(x.usersCards_userID)
+        await within(x.usersCards_userID)
+        for (let d of linkedIds(x.usersCards_dumpstersIDs))
+          inScope((await shelter(d)).dumpster_communityID)
+      }
+      await db.users_Cards.update({
+        where: { usersCards_ID: k },
+        data: { usersCards_statusID: 5 },
+      })
+      await db.dumpsters_Applications.updateMany({
+        where: {
+          dumpstersApplications_cardID: k,
+          dumpstersApplications_statusID: 9,
+        },
+        data: {
+          dumpstersApplications_statusID: 12,
+          dumpstersApplications_dateReviewed: now,
+        },
+      })
+      return k
+    }
+    case 'REQUEST_NAME': {
+      let name = demoName(i.text)
+      ensure(
+        !(await db.personalData_Applications.findFirst({
+          where: {
+            personalDataApplications_userID: actor,
+            personalDataApplications_statusID: 9,
+          },
+        }))
+      )
+      let k = newId()
+      await db.personalData_Applications.create({
+        data: {
+          personalDataApplications_ID: k,
+          personalDataApplications_dateAdded: now,
+          personalDataApplications_typeID: 21,
+          personalDataApplications_userID: actor,
+          personalDataApplications_statusID: 9,
+          personalDataApplications_name: name,
+        },
+      })
+      return k
+    }
+    case 'CANCEL_NAME':
+    case 'REVIEW_NAME': {
+      let k = id(i.id),
+        x = await db.personalData_Applications.findFirst({
+          where: {
+            personalDataApplications_ID: k,
+            personalDataApplications_statusID: 9,
+            personalDataApplications_typeID: 21,
+          },
+        })
+      ensure(x)
+      let u = x.personalDataApplications_userID,
+        cancel = i.kind === 'CANCEL_NAME'
+      if (cancel) ensure(actor === u)
+      else {
+        await resident(u)
+        await within(u)
+        if (bool(i.accept))
+          await db.users.update({
+            where: { users_ID: u },
+            data: { users_name: demoName(x.personalDataApplications_name) },
+          })
+      }
+      await db.personalData_Applications.update({
+        where: { personalDataApplications_ID: k },
+        data: {
+          personalDataApplications_statusID: cancel
+            ? 12
+            : review(bool(i.accept)),
+          personalDataApplications_dateReviewed: now,
+          ...(!cancel ? { personalDataApplications_reviewedBy: actor } : {}),
+        },
+      })
+      return k
+    }
+    case 'REQUEST_SHELTER': {
+      let c = id(i.id),
+        d = id(i.targetId),
+        x = await card(c, actor)
+      await eligible(actor, d)
+      ensure(!linkedIds(x.usersCards_dumpstersIDs).includes(d))
+      ensure(
+        !(await db.dumpsters_Applications.findFirst({
+          where: {
+            dumpstersApplications_cardID: c,
+            dumpstersApplications_dumpsterID: d,
+            dumpstersApplications_statusID: 9,
+          },
+        }))
+      )
+      let k = newId()
+      await db.dumpsters_Applications.create({
+        data: {
+          dumpstersApplications_ID: k,
+          dumpstersApplications_dateAdded: now,
+          dumpstersApplications_userID: actor,
+          dumpstersApplications_dumpsterID: d,
+          dumpstersApplications_typeID: 20,
+          dumpstersApplications_cardID: c,
+          dumpstersApplications_statusID: 9,
+        },
+      })
+      return k
+    }
+    case 'CANCEL_SHELTER':
+    case 'REVIEW_SHELTER': {
+      let k = id(i.id),
+        x = await db.dumpsters_Applications.findFirst({
+          where: {
+            dumpstersApplications_ID: k,
+            dumpstersApplications_statusID: 9,
+            dumpstersApplications_typeID: 20,
+          },
+        })
+      ensure(x)
+      let u = x.dumpstersApplications_userID,
+        cancel = i.kind === 'CANCEL_SHELTER'
+      if (cancel) ensure(actor === u)
+      else {
+        await resident(u)
+        let s = await eligible(u, x.dumpstersApplications_dumpsterID)
+        inScope(s.dumpster_communityID)
+        let c = await card(x.dumpstersApplications_cardID, u)
+        if (bool(i.accept)) {
+          let links = linkedIds(c.usersCards_dumpstersIDs)
+          ensure(!links.includes(s.dumpster_ID) && links.length < 20)
+          await db.users_Cards.update({
+            where: { usersCards_ID: c.usersCards_ID },
+            data: {
+              usersCards_dumpstersIDs: [...links, s.dumpster_ID].join(';'),
+            },
+          })
+        }
+      }
+      await db.dumpsters_Applications.update({
+        where: { dumpstersApplications_ID: k },
+        data: {
+          dumpstersApplications_statusID: cancel ? 12 : review(bool(i.accept)),
+          dumpstersApplications_dateReviewed: now,
+          ...(!cancel ? { dumpstersApplications_reviewedBy: actor } : {}),
+        },
+      })
+      return k
+    }
+    case 'REMOVE_SHELTER':
+    case 'ADD_SHELTER': {
+      let c = id(i.id),
+        d = id(i.targetId),
+        x = await card(c, actor)
+      if (org) await managed(d)
+      else await eligible(actor, d)
+      let ls = linkedIds(x.usersCards_dumpstersIDs)
+      if (i.kind === 'ADD_SHELTER') {
+        ensure(!ls.includes(d) && ls.length < 20)
+        ls.push(d)
+      } else {
+        ensure(ls.includes(d))
+        ls = ls.filter((v) => v !== d)
+      }
+      await db.users_Cards.update({
+        where: { usersCards_ID: c },
+        data: { usersCards_dumpstersIDs: ls.join(';') },
+      })
+      return c
+    }
+    case 'REQUEST_ADDRESS':
+    case 'REQUEST_ADDRESS_EDIT':
+    case 'REQUEST_ADDRESS_DELETE': {
+      let existing =
+        i.kind === 'REQUEST_ADDRESS'
+          ? null
+          : await db.users_Address.findFirst({
+              where: {
+                usersAddress_ID: id(i.id),
+                usersAddress_userID: actor,
+                usersAddress_statusID: 24,
+              },
+            })
+      if (i.kind !== 'REQUEST_ADDRESS') {
+        ensure(existing && existing.usersAddress_ID !== actor)
+        ensure(
+          (await db.users_Address.count({
+            where: { usersAddress_userID: actor, usersAddress_statusID: 24 },
+          })) > 1
+        )
+      }
+      let c = existing?.usersAddress_communityID ?? id(i.communityId),
+        street =
+          i.kind === 'REQUEST_ADDRESS_DELETE'
+            ? existing!.usersAddress_street
+            : demoName(i.street),
+        house =
+          i.kind === 'REQUEST_ADDRESS_DELETE'
+            ? existing!.usersAddress_houseNumber
+            : str(i.house, 12)
+      let g = await db.community.findUnique({ where: { community_ID: c } })
+      ensure(g)
+      ensure(
+        !(await db.address_Applications.findFirst({
+          where: {
+            addressApplications_userID: actor,
+            addressApplications_statusID: 9,
+          },
+        }))
+      )
+      let k = newId()
+      await db.address_Applications.create({
+        data: {
+          addressApplications_ID: k,
+          addressApplications_dateAdded: now,
+          addressApplications_typeID: existing
+            ? i.kind === 'REQUEST_ADDRESS_EDIT'
+              ? 19
+              : 18
+            : 17,
+          addressApplications_userID: actor,
+          addressApplications_statusID: 9,
+          addressApplications_street: street,
+          addressApplications_houseNumber: house,
+          addressApplications_postCode: '00-000',
+          addressApplications_addressTypeID: existing?.usersAddress_typeID ?? 2,
+          addressApplications_communityID: c,
+          addressApplications_city: g.community_name,
+          addressApplications_addressID: existing?.usersAddress_ID,
+        },
+      })
+      return k
+    }
+    case 'CANCEL_ADDRESS':
+    case 'REVIEW_ADDRESS': {
+      let k = id(i.id),
+        x = await db.address_Applications.findFirst({
+          where: {
+            addressApplications_ID: k,
+            addressApplications_statusID: 9,
+            addressApplications_typeID: { in: [17, 18, 19] },
+          },
+        })
+      ensure(x)
+      let u = x.addressApplications_userID,
+        cancel = i.kind === 'CANCEL_ADDRESS'
+      if (cancel) ensure(actor === u)
+      else {
+        await resident(u)
+        inScope(x.addressApplications_communityID)
+        if (bool(i.accept)) {
+          let existing = x.addressApplications_addressID
+            ? await db.users_Address.findFirst({
+                where: {
+                  usersAddress_ID: x.addressApplications_addressID,
+                  usersAddress_userID: u,
+                  usersAddress_statusID: 24,
+                },
+              })
+            : null
+          if (x.addressApplications_typeID !== 17) {
+            ensure(
+              existing &&
+                (!canonical.includes(u) || existing.usersAddress_ID !== u)
+            )
+            inScope(existing.usersAddress_communityID)
+            ensure(
+              existing.usersAddress_communityID ===
+                x.addressApplications_communityID
+            )
+            ensure(
+              (await db.users_Address.count({
+                where: { usersAddress_userID: u, usersAddress_statusID: 24 },
+              })) > 1
+            )
+          }
+          if (x.addressApplications_typeID === 18) {
+            ensure(existing)
+            await db.users_Address.update({
+              where: { usersAddress_ID: existing.usersAddress_ID },
+              data: { usersAddress_statusID: 26 },
+            })
+          } else {
+            ensure(
+              !(await db.users_Address.findFirst({
+                where: {
+                  usersAddress_userID: u,
+                  usersAddress_statusID: 24,
+                  usersAddress_street: x.addressApplications_street,
+                  usersAddress_houseNumber: x.addressApplications_houseNumber,
+                  usersAddress_communityID: x.addressApplications_communityID,
+                  ...(existing
+                    ? { usersAddress_ID: { not: existing.usersAddress_ID } }
+                    : {}),
+                },
+              }))
+            )
+            if (existing)
+              await db.users_Address.update({
+                where: { usersAddress_ID: existing.usersAddress_ID },
+                data: { usersAddress_statusID: 26 },
+              })
+            await db.users_Address.create({
+              data: {
+                usersAddress_ID: newId(),
+                usersAddress_userID: u,
+                usersAddress_street: x.addressApplications_street,
+                usersAddress_houseNumber: x.addressApplications_houseNumber,
+                usersAddress_postCode: '00-000',
+                usersAddress_city: x.addressApplications_city,
+                usersAddress_typeID: x.addressApplications_addressTypeID,
+                usersAddress_communityID: x.addressApplications_communityID,
+                usersAddress_statusID: 24,
+              },
+            })
+          }
+        }
+      }
+      await db.address_Applications.update({
+        where: { addressApplications_ID: k },
+        data: {
+          addressApplications_statusID: cancel ? 12 : review(bool(i.accept)),
+          addressApplications_dateReviewed: now,
+          ...(!cancel ? { addressApplications_reviewedBy: actor } : {}),
+        },
+      })
+      return k
+    }
+    case 'ORDER_CARDS': {
+      let n = id(i.quantity)
+      ensure(n <= 20)
+      ensure(
+        !(await db.cardsBulk_Order.findFirst({
+          where: { cardsBulkOrder_userID: actor, cardsBulkOrder_statusID: 19 },
+        }))
+      )
+      let k = newId()
+      await db.cardsBulk_Order.create({
+        data: {
+          cardsBulkOrder_ID: k,
+          cardsBulkOrder_userID: actor,
+          cardsBulkOrder_numOfCards: n,
+          cardsBulkOrder_statusID: 19,
+          cardsBulkOrder_orderDate: now,
+        },
+      })
+      return k
+    }
+    case 'REVIEW_ORDER': {
+      let k = id(i.id),
+        x = await db.cardsBulk_Order.findFirst({
+          where: { cardsBulkOrder_ID: k, cardsBulkOrder_statusID: 19 },
+        })
+      ensure(x && x.cardsBulkOrder_numOfCards >= 1)
+      ensure(
+        await db.users.findFirst({
+          where: {
+            users_ID: x.cardsBulkOrder_userID,
+            users_typeID: { in: [9, 10] },
+            users_statusID: 1,
+          },
+        })
+      )
+      let owner = x.cardsBulkOrder_userID,
+        yes = bool(i.accept)
+      if (yes) {
+        ensure(x.cardsBulkOrder_numOfCards <= 20)
+        let data = Array.from({ length: x.cardsBulkOrder_numOfCards }, () => {
+          let cardId = newId()
+          return {
+            usersCards_ID: cardId,
+            usersCards_userID: owner,
+            usersCards_statusID: 4,
+            usersCards_number: `DEMO-CARD-${cardId}`,
+            usersCards_typeID: 26,
+            usersCards_dumpstersIDs: '',
+          }
+        })
+        await db.users_Cards.createMany({ data })
+      }
+      await db.cardsBulk_Order.update({
+        where: { cardsBulkOrder_ID: k },
+        data: { cardsBulkOrder_statusID: yes ? 20 : 21 },
+      })
+      return k
+    }
+    case 'ADD_OCCUPANT':
+    case 'REMOVE_OCCUPANT': {
+      let u = id(i.targetId)
+      await resident(u)
+      ensure(
+        (await activeCommunities(db, u)).some((c) => communities.includes(c))
+      )
+      let x = await db.housingAssociation_Occupant.findFirst({
+        where: {
+          housingAssociationOccupant_associationID: actor,
+          housingAssociationOccupant_occupantID: u,
+          housingAssociationOccupant_statusID: 22,
+        },
+      })
+      if (i.kind === 'ADD_OCCUPANT') {
+        ensure(!x)
+        let k = newId()
+        await db.housingAssociation_Occupant.create({
+          data: {
+            housingAssociationOccupant_ID: k,
+            housingAssociationOccupant_associationID: actor,
+            housingAssociationOccupant_occupantID: u,
+            housingAssociationOccupant_statusID: 22,
+          },
+        })
+        return k
+      }
+      ensure(x)
+      await db.users_Cards.updateMany({
+        where: { usersCards_userID: actor, usersCards_rentedToUserID: u },
+        data: { usersCards_rentedToUserID: null },
+      })
+      await db.housingAssociation_Occupant.update({
+        where: {
+          housingAssociationOccupant_ID: x.housingAssociationOccupant_ID,
+        },
+        data: { housingAssociationOccupant_statusID: 23 },
+      })
+      return x.housingAssociationOccupant_ID
+    }
+    case 'LEND_CARD': {
+      let k = id(i.id),
+        u = id(i.targetId),
+        c = await card(k, actor)
+      await resident(u)
+      ensure(
+        await db.housingAssociation_Occupant.findFirst({
+          where: {
+            housingAssociationOccupant_associationID: actor,
+            housingAssociationOccupant_occupantID: u,
+            housingAssociationOccupant_statusID: 22,
+          },
+        })
+      )
+      let links = linkedIds(c.usersCards_dumpstersIDs)
+      ensure(links.length > 0)
+      for (let d of links) {
+        await managed(d)
+        await eligible(u, d)
+      }
+      await db.users_Cards.update({
+        where: { usersCards_ID: k },
+        data: { usersCards_rentedToUserID: u },
+      })
+      return k
+    }
+    case 'RETURN_CARD': {
+      let k = id(i.id),
+        x = await db.users_Cards.findFirst({
+          where: {
+            usersCards_ID: k,
+            usersCards_userID: actor,
+            usersCards_statusID: 4,
+            usersCards_rentedToUserID: { not: null },
+          },
+        })
+      ensure(x)
+      await db.users_Cards.update({
+        where: { usersCards_ID: k },
+        data: { usersCards_rentedToUserID: null },
+      })
+      return k
+    }
+    case 'SET_BIN': {
+      let k = id(i.id),
+        x = await db.dumpster_Bin.findUnique({ where: { dumpsterBin_ID: k } })
+      ensure(x)
+      await managed(x.dumpsterBin_dumpsterID)
+      await db.dumpster_Bin.update({
+        where: { dumpsterBin_ID: k },
+        data: { dumpsterBin_isFull: bool(i.accept) },
+      })
+      return k
+    }
+    case 'EDIT_SHELTER': {
+      let k = id(i.id)
+      await managed(k)
+      await db.dumpster.update({
+        where: { dumpster_ID: k },
+        data: { dumpster_name: demoName(i.text) },
+      })
+      return k
+    }
+    case 'ADD_DUMPSTER': {
+      let c = id(i.communityId),
+        g = await db.community.findUnique({ where: { community_ID: c } })
+      ensure(g)
+      let k = newId()
+      await db.dumpster.create({
+        data: {
+          dumpster_ID: k,
+          dumpster_name: demoName(i.text),
+          dumpster_street: demoName(i.street),
+          dumpster_city: g.community_name,
+          dumpster_postCode: '00-000',
+          dumpster_communityID: c,
+          dumpster_houseNumbers: str(i.house, 12),
+          dumpster_statusID: 27,
+        },
+      })
+      await db.dumpster_Bin.createMany({
+        data: [11, 12, 13, 14, 15].map((t) => ({
+          dumpsterBin_ID: newId(),
+          dumpsterBin_dumpsterID: k,
+          dumpsterBin_typeID: t,
+        })),
+      })
+      return k
+    }
+    case 'ADD_OWNER': {
+      let d = id(i.id),
+        u = id(i.targetId)
+      await shelter(d)
+      ensure(
+        await db.users.findFirst({
+          where: {
+            users_ID: u,
+            users_typeID: { in: [9, 10] },
+            users_statusID: 1,
+          },
+        })
+      )
+      ensure(
+        !(await db.dumpster_Owners.findFirst({
+          where: {
+            dumpsterOwners_dumpsterID: d,
+            dumpsterOwners_ownerID: u,
+            dumpsterOwners_statusID: 17,
+          },
+        }))
+      )
+      let k = newId()
+      await db.dumpster_Owners.create({
+        data: {
+          dumpsterOwners_ID: k,
+          dumpsterOwners_ownerID: u,
+          dumpsterOwners_dumpsterID: d,
+          dumpsterOwners_statusID: 17,
+        },
+      })
+      return k
+    }
+    case 'ADD_CONTRACT': {
+      let d = id(i.id),
+        s = await managed(d),
+        from = date(i.from),
+        to = date(i.to)
+      ensure(from < to)
+      ensure(
+        !(await db.dumpster_Contract.findFirst({
+          where: {
+            dumpsterContract_dumpsterID: d,
+            dumpsterContract_statusID: 15,
+            dumpsterContract_dateFrom: { lte: to },
+            dumpsterContract_dateTo: { gte: from },
+          },
+        }))
+      )
+      let k = newId()
+      await db.dumpster_Contract.create({
+        data: {
+          dumpsterContract_ID: k,
+          dumpsterContract_number: `DEMO-UM-${k}`,
+          dumpsterContract_dumpsterID: d,
+          dumpsterContract_dateFrom: from,
+          dumpsterContract_dateTo: to,
+          dumpsterContract_statusID: 15,
+          dumpsterContract_communityID: s.dumpster_communityID,
+        },
+      })
+      return k
+    }
+    case 'ARCHIVE_CONTRACT':
+    case 'SET_RATE': {
+      let k = id(i.id),
+        x = await db.dumpster_Contract.findFirst({
+          where: { dumpsterContract_ID: k, dumpsterContract_statusID: 15 },
+        })
+      ensure(x)
+      await managed(x.dumpsterContract_dumpsterID)
+      if (i.kind === 'ARCHIVE_CONTRACT') {
+        await db.rate.updateMany({
+          where: { rate_dumpsterContractID: k, rate_statusID: 13 },
+          data: { rate_statusID: 14 },
+        })
+        await db.dumpster_Contract.update({
+          where: { dumpsterContract_ID: k },
+          data: { dumpsterContract_statusID: 16 },
+        })
+        return k
+      }
+      let type = id(i.typeId),
+        v = i.value
+      ensure(
+        [11, 12, 13, 14, 15].includes(type) &&
+          typeof v === 'number' &&
+          Number.isFinite(v) &&
+          v >= 0 &&
+          v <= 1000
+      )
+      await db.rate.updateMany({
+        where: {
+          rate_dumpsterContractID: k,
+          rate_typeID: type,
+          rate_statusID: 13,
+        },
+        data: { rate_statusID: 14 },
+      })
+      let rateId = newId()
+      await db.rate.create({
+        data: {
+          rate_ID: rateId,
+          rate_value: v,
+          rate_dumpsterContractID: k,
+          rate_typeID: type,
+          rate_statusID: 13,
+        },
+      })
+      return rateId
+    }
+    case 'UPDATE_ORG_NAME': {
+      await db.users.update({
+        where: { users_ID: actor },
+        data: { users_name: demoName(i.text) },
+      })
+      return actor
+    }
+    case 'CREATE_RESIDENT':
+    case 'CREATE_OFFICIAL': {
+      let c = id(i.communityId),
+        g = await db.community.findUnique({ where: { community_ID: c } })
+      ensure(g)
+      if (r !== 7) inScope(c)
+      let k = newId(),
+        role = i.kind === 'CREATE_RESIDENT' ? 4 : r === 7 ? 6 : 5
+      await db.users.create({
+        data: {
+          users_ID: k,
+          users_login: `sandbox-${role}-${k}@demo.invalid`,
+          users_password: `disabled-${k}`,
+          users_typeID: role,
+          users_statusID: 1,
+          users_identificationNumber: `DEMO-SANDBOX-${k}`,
+          users_name: demoName(i.text),
+        },
+      })
+      await db.users_Address.create({
+        data: {
+          usersAddress_ID: newId(),
+          usersAddress_userID: k,
+          usersAddress_street: 'Demo ulica',
+          usersAddress_houseNumber: '1',
+          usersAddress_postCode: '00-000',
+          usersAddress_city: g.community_name,
+          usersAddress_typeID: 3,
+          usersAddress_communityID: c,
+          usersAddress_statusID: 24,
+        },
+      })
+      return k
+    }
+    case 'BLOCK_OFFICIAL': {
+      let k = id(i.id)
+      ensure(!canonical.includes(k))
+      let x = await db.users.findFirst({
+        where: {
+          users_ID: k,
+          users_typeID: r === 7 ? 6 : 5,
+          users_statusID: 1,
+        },
+      })
+      ensure(x)
+      if (r !== 7) await within(k)
+      await db.users.update({
+        where: { users_ID: k },
+        data: { users_statusID: 2 },
+      })
+      await db.users_Address.updateMany({
+        where: { usersAddress_userID: k, usersAddress_statusID: 24 },
+        data: { usersAddress_statusID: 26 },
+      })
+      return k
+    }
+    default:
+      return bad()
+  }
+}
