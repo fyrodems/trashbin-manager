@@ -44,6 +44,25 @@ class Slot {
       if (rows[0]?.db !== `trashbin_sandbox_slot${this.config.id}` ||
           rows[0]?.role !== `trashbin_slot${this.config.id}_${kind}`) throw new Error('Invalid isolated slot identity')
     }
+    if (this.config.hosted) {
+      // Direct connection is the runtime path; independently exercise the pooled
+      // endpoint in interactive transactions without writing any business data.
+      const [version] = await this.control.$queryRaw<{version:string}[]>`SELECT version FROM sandbox_control.fixture_meta`
+      if (version?.version !== 'stage8cde-v1') throw new Error('Unsupported slot version')
+      for (const kind of ['runtime','control','reset'] as const) {
+        const url = new URL(this.config[kind]); url.hostname = url.hostname.replace('.', '-pooler.')
+        url.searchParams.delete('options'); url.searchParams.set('pgbouncer','true')
+        const pooled = new PrismaClient({datasourceUrl:url.toString()})
+        try {
+          await pooled.$transaction(async tx => {
+            const [row] = await tx.$queryRaw<{db:string;role:string;cross:boolean}[]>`SELECT current_database() AS db,current_user AS role,has_database_privilege(current_user,${`trashbin_sandbox_slot${3-this.config.id}`},'CONNECT') AS cross`
+            if (row?.db !== `trashbin_sandbox_slot${this.config.id}` || row.role !== `trashbin_slot${this.config.id}_${kind}` || row.cross) throw new Error('Invalid pooled slot identity')
+          }, {maxWait:10000,timeout:15000})
+        } finally { await pooled.$disconnect() }
+      }
+      const [rights] = await internal.run('fence',()=> this.runtime.$queryRaw<{command:boolean;delete:boolean;secret:boolean;reset:boolean}[]>`SELECT has_function_privilege(current_user,'sandbox_control.begin_command(text,integer,integer,integer)','EXECUTE') AS command,has_table_privilege(current_user,'public."Users"','DELETE') AS delete,has_column_privilege(current_user,'public."Users"','users_password','UPDATE') AS secret,has_function_privilege(current_user,'sandbox_control.restore_fixture(integer,text)','EXECUTE') AS reset`)
+      if (!rights?.command || rights.delete || rights.secret || rights.reset) throw new Error('Invalid command grants')
+    }
     await assertDemoIdentities(this.runtime, true)
   }
   async lookup(hash: string) {
@@ -133,6 +152,13 @@ export class SandboxPool {
       try { await slot.check(); slot.ready = true }
       catch { slot.ready = false; await slot.disconnect().catch(() => undefined) }
     }))
+    const hosted = this.slots.some(slot => slot.config.hosted)
+    const ready = this.slots.filter(slot => slot.ready).length
+    if (hosted && ready !== this.slots.length) {
+      // Do not partially activate a hosted release when any slot fails preflight.
+      await Promise.all(this.slots.map(async slot=>{slot.ready=false;await slot.disconnect().catch(()=>undefined)}))
+    }
+    console.log(JSON.stringify({event:'sandbox_readiness',hosted,validatedSlots:ready,activeSlots:this.slots.filter(slot=>slot.ready).length}))
   }
   get available() { return this.slots.some(slot => slot.ready) }
   async disconnect() { await Promise.all(this.slots.map(slot => slot.disconnect())) }

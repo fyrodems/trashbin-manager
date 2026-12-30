@@ -136,6 +136,7 @@ jobs:
       - name: Sandbox prototype boundary and reset integration (disposable clone)
         env:
           SANDBOX_POC: "true"
+          SCREENSHOT_DIR: ${{ runner.temp }}/portfolio-screenshots
           NODE_PATH: ${{ runner.temp }}/trashbin-smoke/node_modules
           DATABASE_URL: postgresql://postgres:localtest@localhost:5432/trashbin_demo
         run: |
@@ -144,6 +145,7 @@ jobs:
           npm audit --prefix server --omit=dev --audit-level=high
           node scripts/provision-sandbox-poc.cjs
           node scripts/test-sandbox-commands.cjs
+          SANDBOX_BROWSER_ALL=1 node scripts/test-sandbox-commands.cjs
           node scripts/test-sandbox-ui.cjs
           node scripts/test-sandbox-poc.cjs
       - uses: actions/upload-artifact@v4

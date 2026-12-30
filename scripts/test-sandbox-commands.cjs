@@ -13,7 +13,7 @@ const port = 4018,
   origin = `http://127.0.0.1:${port}`
 const query =
   'mutation SandboxCommand($input: SandboxCommandInput!) { sandboxCommand(input: $input) { id } }'
-let child,
+let child, browserHarness,
   logs = ''
 const advertised = new Set(),
   successful = new Set()
@@ -63,6 +63,7 @@ async function stop() {
 class Visitor {
   constructor() {
     this.cookies = new Map()
+    this.role = null
   }
   async req(route, body, options = {}) {
     let headers = {
@@ -92,9 +93,20 @@ class Visitor {
     let r = await this.req('/api/demo/login', { role })
     assert.equal(r.status, 200, JSON.stringify(r))
     assert.ok(r.data.capabilities.length)
+    this.role = role
     for (const kind of r.data.capabilities) advertised.add(kind)
   }
   async command(kind, fields = {}, expected = 200, options = {}) {
+    const before = this.slot ? fp(this.slot) : null
+    const otherBefore = this.slot ? fp(3-this.slot) : null
+    if (browserHarness && expected === 200) {
+      const result = await browserHarness.command(this, kind, fields)
+      successful.add(kind)
+      assert.equal(fp(3-this.slot),otherBefore,kind+' must not change another workspace')
+      if (kind !== 'SET_BIN') assert.notEqual(fp(this.slot),before,kind+' must persist a domain change')
+      else assert.equal(sql(this.slot, 'SELECT "dumpsterBin_isFull" FROM "Dumpster_Bin" WHERE "dumpsterBin_ID"='+fields.id),fields.accept?'t':'f')
+      return result
+    }
     let r = await this.req(
       '/api/demo/command',
       {
@@ -106,10 +118,15 @@ class Visitor {
     )
     assert.equal(r.status, expected, JSON.stringify({ kind, r }))
     if (r.status === 200) successful.add(kind)
+    if (this.slot) {
+      assert.equal(fp(3-this.slot),otherBefore,kind+' must not change another workspace')
+      if (expected !== 200) assert.equal(fp(this.slot),before,kind+' rejected request must not change data')
+    }
     return r.data.data?.sandboxCommand?.id
   }
 }
 async function main() {
+  if (process.env.SANDBOX_BROWSER_ALL === '1') browserHarness = await require('./sandbox-browser-visitor.cjs').createBrowserHarness(origin)
   let initial = fp(1)
   assert.equal(fp(2), initial)
   await start()
@@ -117,6 +134,7 @@ async function main() {
     b = new Visitor()
   assert.equal((await a.req('/api/demo/start', {})).status, 201)
   assert.equal((await b.req('/api/demo/start', {})).status, 201)
+  a.slot = 1; b.slot = 2
   await a.login(4)
   await b.login(4)
   const k = await a.command('REQUEST_CARD', { targetId: 3 })
@@ -577,6 +595,7 @@ async function main() {
     [...advertised].sort(),
     'Each advertised command must succeed at least once'
   )
+  if (browserHarness) assert.deepEqual([...browserHarness.covered].sort(), [...advertised].sort(), 'Every advertised operation must commit through the browser')
   console.log(
     'PASS six-role business commands, true DB writes, wrong role/slot/scope, duplicate transition, restart and exact reset'
   )
@@ -587,4 +606,4 @@ main()
     console.error(logs)
     process.exitCode = 1
   })
-  .finally(stop)
+  .finally(async () => { try { if (browserHarness) await browserHarness.close() } finally { await stop() } })

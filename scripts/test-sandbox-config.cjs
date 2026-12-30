@@ -49,3 +49,24 @@ test('domain, authentication helpers and sandbox code cannot import the master s
     assert.doesNotMatch(fs.readFileSync(file,'utf8'), /from\s+['"][^'"]*\/db['"]/, path.relative(root,file))
   }
 })
+test('hosted sandbox requires exact HTTPS Render origin, independent Neon endpoint and restricted credentials', () => {
+  const original = {...process.env}
+  try {
+    const host='ep-sandbox-abc.c-10.eu-central-1.aws.neon.tech'
+    const origin='https://demo.onrender.com'
+    Object.assign(process.env,envForPoc(),{SANDBOX_POC:'false',SANDBOX_RELEASE:'true',NODE_ENV:'production',RENDER:'true',RENDER_EXTERNAL_URL:origin,SANDBOX_ORIGIN:origin,SANDBOX_NEON_HOST:host,DATABASE_URL:'postgresql://trashbin_demo_reader:secret@ep-master-xyz.c-10.eu-central-1.aws.neon.tech/neondb?sslmode=require'})
+    for (const i of [1,2]) for (const kind of ['runtime','control','reset']) process.env[`SANDBOX_SLOT_${i}_${kind.toUpperCase()}_URL`]=`postgresql://trashbin_slot${i}_${kind}:secret@${host}/trashbin_sandbox_slot${i}?sslmode=require`
+    const good={...process.env}
+    assert.equal(sandboxConfig().hosted,true)
+    assert.equal(sandboxConfig().origin,origin)
+    for (const overrides of [
+      {SANDBOX_ORIGIN:'http://demo.onrender.com'},{SANDBOX_ORIGIN:'https://other.onrender.com'},{SANDBOX_POC:'true'},
+      {DATABASE_URL:`postgresql://trashbin_demo_reader:secret@${host}/neondb?sslmode=require`},
+      {DATABASE_URL:'postgresql://owner:secret@ep-master-xyz.c-10.eu-central-1.aws.neon.tech/neondb'},
+      {SANDBOX_SLOT_1_RUNTIME_URL:good.SANDBOX_SLOT_2_RUNTIME_URL},
+      {SANDBOX_SLOT_1_RUNTIME_URL:good.SANDBOX_SLOT_1_RUNTIME_URL.replace('sslmode=require','sslmode=disable')},
+      {SANDBOX_SLOT_1_RUNTIME_URL:good.SANDBOX_SLOT_1_RUNTIME_URL+'&options=bad'},
+      {RENDER:'false'}
+    ]) { Object.assign(process.env,good,overrides); assert.throws(()=>sandboxConfig()) }
+  } finally { for(const key of Object.keys(process.env)) if(!(key in original)) delete process.env[key]; Object.assign(process.env,original) }
+})

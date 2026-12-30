@@ -14,7 +14,7 @@ import { commandChoices } from './choices'
 
 const sessionCookie = 'sandbox_session'
 const roleCookie = 'sandbox_role'
-const cookie = { httpOnly: true, sameSite: 'strict' as const, path: '/', secure: false }
+const cookie = { httpOnly: true, sameSite: 'strict' as const, path: '/', secure: process.env.NODE_ENV === 'production' }
 const lifetime = 2 * 60 * 60 * 1000
 const hashFrom = (req: Request) => hashSession(req.cookies?.[sessionCookie])
 const hasSession = (req: Request) => req.cookies?.[sessionCookie] !== undefined
@@ -57,6 +57,7 @@ export function sandboxRoutes(pool: SandboxPool, config: SandboxConfig) {
   }
   const limits = demoTrafficLimit(Date.now, 40, 100, 4)
   const allocation = demoTrafficLimit(Date.now, 8, 24, 2)
+  const choicesLimit = demoTrafficLimit(Date.now, 60, 120, 4)
   // No automatic lease creation or keepalive on passive discovery.
   router.get('/status', wrap(async (req, res) => {
     const hash = hashFrom(req)
@@ -109,7 +110,7 @@ export function sandboxRoutes(pool: SandboxPool, config: SandboxConfig) {
       return res.json(status(result.row))
     }))
   }
-  router.get('/choices', limits, wrap(async (req,res) => {
+  router.get('/choices', choicesLimit, wrap(async (req,res) => {
     const hash=hashFrom(req), binding=hash?bindingFrom(req,hash):null
     const kind=req.query.kind
     if (!hash || !binding || typeof kind!=='string' || !capabilities(binding.role).includes(kind)) return failure(res,401)
@@ -132,7 +133,7 @@ export function sandboxRoutes(pool: SandboxPool, config: SandboxConfig) {
     } catch { return res.status(409).json({errors:[{message:'Operacja niedostępna: sprawdź zakres, dane i status rekordu.'}]}) }
   }))
   // POC-only operation, not a restored domain workflow. Never present in production.
-  router.post('/probe', limits, origin, wrap(async (req, res) => {
+  if (!config.hosted) router.post('/probe', limits, origin, wrap(async (req, res) => {
     const hash = hashFrom(req)
     const binding = hash ? bindingFrom(req, hash) : null
     if (!hash || !binding) return failure(res, 401)

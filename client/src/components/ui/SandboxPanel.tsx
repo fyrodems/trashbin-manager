@@ -240,6 +240,7 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
         operationName: 'SandboxCommand',
         variables: { input: { kind, ...values } },
       })
+      if (!Number.isInteger(result?.data?.sandboxCommand?.id)) throw new Error('Zapis nie został potwierdzony.')
       setSuccess(
         `Zapisano rekord #${result.data.sandboxCommand.id}. Odśwież panel, aby zobaczyć zmianę.`
       )
@@ -254,6 +255,7 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
   }
   return (
     <Card
+      data-testid="sandbox-panel"
       size="small"
       title={active ? 'Twoja sesja demonstracyjna' : 'Interaktywne demo'}
       style={{ marginBottom: 16 }}
@@ -261,7 +263,7 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
       <Space direction="vertical" style={{ width: '100%' }}>
         <Typography.Text>
           {active
-            ? `Fikcyjne dane · pozostało ok. ${remaining} min · zmiana roli nie usuwa zapisów. Poniższe formularze zapisują dane; pozostałe widoki są tylko do odczytu.`
+            ? `Fikcyjne dane · pozostało ok. ${remaining} min · zmiana roli nie usuwa zapisów. Zapisuj dane tutaj lub w dostępnych formularzach poszczególnych widoków.`
             : 'Uruchom niezależną sesję, aby testować zapisy. Używaj wyłącznie fikcyjnych danych.'}
         </Typography.Text>
         {error && <Alert type="error" showIcon message={error} />}{' '}
@@ -327,7 +329,7 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
               placeholder="Wybierz operację"
               options={status.capabilities
                 .filter((k) => forms[k])
-                .map((k) => ({ value: k, label: forms[k][0] }))}
+                .map((k) => ({ value: k, label: <span data-testid={`sandbox-option-${k}`}>{forms[k][0]}</span> }))}
               value={kind || undefined}
               onChange={(v) => {
                 setError('')
@@ -340,6 +342,7 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
                 {forms[kind][1].map((f) => (
                   <Form.Item
                     key={f}
+                    data-testid={`sandbox-field-${f}`}
                     name={f}
                     label={
                       kind === 'UPDATE_CONTACT' && f === 'text'

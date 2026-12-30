@@ -15,7 +15,7 @@ export async function commandChoices(
     org = [9, 10].includes(r),
     mun = [5, 6].includes(r),
     cs = await activeCommunities(db, u),
-    take = 80
+    take = 300
   const allShelters = () =>
     db.dumpster.findMany({
       where: {
@@ -34,7 +34,7 @@ export async function commandChoices(
             : { dumpster_communityID: { in: cs } }),
       },
       take,
-      orderBy: { dumpster_ID: 'asc' },
+      orderBy: { dumpster_ID: 'desc' },
     })
   const shelterOptions = async () =>
     (await allShelters()).map((x) => ({
@@ -64,7 +64,7 @@ export async function commandChoices(
             : { usersCards_rentedToUserID: null }),
         },
         take,
-        orderBy: { usersCards_ID: 'asc' },
+        orderBy: { usersCards_ID: 'desc' },
       })
     ).map((x) => ({ id: x.usersCards_ID, label: x.usersCards_number }))
   const eligibleResidents = async () =>
@@ -82,7 +82,7 @@ export async function commandChoices(
         },
         select: { users_ID: true, users_name: true },
         take,
-        orderBy: { users_ID: 'asc' },
+        orderBy: { users_ID: 'desc' },
       })
     ).map((x) => ({ id: x.users_ID, label: x.users_name }))
   const communityOptions = async () =>

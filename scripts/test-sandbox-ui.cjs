@@ -227,6 +227,35 @@ async function main() {
     await button('Mieszkaniec').waitFor()
     for (let n = 0; n < free.length; n++)
       assert.equal(fingerprint(free[n]), initial[n])
+    // Real chooser, role switches and visible native destinations for all six roles.
+    const rolePages = [
+      ['Mieszkaniec','/profile','Mój profil'],
+      ['Urzędnik','/dumpster','Altany śmietnikowe'],
+      ['Superurzędnik','/officials','Lista urzędników'],
+      ['Firma','/company-dumpsters','Altany śmietnikowe'],
+      ['Spółdzielnia','/company-occupants','Użytkownicy'],
+      ['Administrator','/home','Panel administratora'],
+    ]
+    for (const [role,route] of rolePages) {
+      await page.setViewportSize({width:1280,height:900})
+      await button(role).click()
+      await page.getByText('Operacje dostępne dla roli',{exact:true}).waitFor()
+      await page.goto(origin+route)
+      await page.locator('main h1').waitFor()
+      assert.equal(new URL(page.url()).pathname,route)
+      await page.getByText('Operacje dostępne dla roli',{exact:true}).waitFor()
+      await page.waitForLoadState('networkidle')
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),role+' desktop overflow')
+      const screenshotDir=process.env.SCREENSHOT_DIR||path.join(require('node:os').tmpdir(),'trashbin-sandbox-shots')
+      require('node:fs').mkdirSync(screenshotDir,{recursive:true})
+      await page.screenshot({path:path.join(screenshotDir,'sandbox-'+role+'.png'),fullPage:false})
+      await page.setViewportSize({width:390,height:844})
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),role+' mobile overflow')
+      await page.setViewportSize({width:1280,height:900})
+      await button('Wyloguj').click()
+      await button('Mieszkaniec').waitFor()
+      console.log('NATIVE ROLE PASS',role,route)
+    }
     await button('Zakończ').click()
     await page
       .getByRole('dialog')
