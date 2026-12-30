@@ -89,9 +89,10 @@ async function main() {
     await page.waitForLoadState('networkidle')
     await button('Dodaj nową kartę').waitFor()
     const requestIdSql = `SELECT "cardsApplications_ID" FROM "Cards_Applications" WHERE "cardsApplications_userID"=4 AND "cardsApplications_dumpstersIDs"='3' AND "cardsApplications_ID">=100000000`
-    const slot = free.find(i=>Boolean(sql(i,requestIdSql)))
-    assert.ok(slot,'Browser action persists in sandbox PostgreSQL')
-    const id=Number(sql(slot,requestIdSql));assert.ok(Number.isInteger(id)&&id>=100000000)
+    const slot = free.find((i) => Boolean(sql(i, requestIdSql)))
+    assert.ok(slot, 'Browser action persists in sandbox PostgreSQL')
+    const id = Number(sql(slot, requestIdSql))
+    assert.ok(Number.isInteger(id) && id >= 100000000)
     await button('Wyloguj').click()
     await button('Urzędnik').click()
     await page
@@ -126,6 +127,91 @@ async function main() {
       ),
       '9'
     )
+    // Dispose of baseline pending orders through the authorized admin endpoint
+    // (fixture preparation; the newly submitted order is reviewed in the native UI).
+    await button('Wyloguj').click()
+    await button('Administrator').click()
+    await page
+      .getByText('Operacje dostępne dla roli', { exact: true })
+      .waitFor()
+    const pending = sql(
+      slot,
+      'SELECT "cardsBulkOrder_ID" FROM "CardsBulk_Order" WHERE "cardsBulkOrder_userID"=9 AND "cardsBulkOrder_statusID"=19'
+    )
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(Number)
+    for (const id of pending) {
+      const result = await page
+        .context()
+        .request.post(origin + '/api/demo/command', {
+          headers: { Origin: origin },
+          data: {
+            query:
+              'mutation SandboxCommand($input: SandboxCommandInput!) { sandboxCommand(input: $input) { id } }',
+            operationName: 'SandboxCommand',
+            variables: { input: { kind: 'REVIEW_ORDER', id, accept: false } },
+          },
+        })
+      assert.equal(result.status(), 200)
+      assert.ok((await result.json()).data?.sandboxCommand?.id)
+    }
+    assert.equal(
+      sql(
+        slot,
+        'SELECT count(*) FROM "CardsBulk_Order" WHERE "cardsBulkOrder_userID"=9 AND "cardsBulkOrder_statusID"=19'
+      ),
+      '0'
+    )
+    await button('Wyloguj').click()
+    await button('Firma').click()
+    await page
+      .getByText('Operacje dostępne dla roli', { exact: true })
+      .waitFor()
+    await page.goto(origin + '/card-orders')
+    await button('Złóż wniosek o nowe karty').click()
+    await page.getByRole('spinbutton', { name: 'Liczba kart' }).fill('2')
+    const orderResponse = page.waitForResponse(
+      (r) =>
+        r.url().endsWith('/api/demo/command') && r.request().method() === 'POST'
+    )
+    await button('Zapisz').click()
+    assert.equal((await orderResponse).status(), 200)
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    const orderId = Number(
+      sql(
+        slot,
+        'SELECT "cardsBulkOrder_ID" FROM "CardsBulk_Order" WHERE "cardsBulkOrder_userID"=9 AND "cardsBulkOrder_statusID"=19'
+      )
+    )
+    assert.ok(orderId >= 100000000)
+    await button('Wyloguj').click()
+    await button('Administrator').click()
+    const newOrder = page.locator(
+      'tr[data-row-key=' + JSON.stringify(String(orderId)) + ']'
+    )
+    await newOrder
+      .getByRole('button', { name: 'Zatwierdź', exact: true })
+      .click()
+    const orderApproval = page.waitForResponse(
+      (r) =>
+        r.url().endsWith('/api/demo/command') && r.request().method() === 'POST'
+    )
+    await button('Potwierdź').click()
+    assert.equal((await orderApproval).status(), 200)
+    await page.getByRole('dialog').waitFor({ state: 'hidden' })
+    assert.equal(
+      sql(
+        slot,
+        `SELECT "cardsBulkOrder_statusID" FROM "CardsBulk_Order" WHERE "cardsBulkOrder_ID"=${orderId}`
+      ),
+      '20'
+    )
+    await button('Wyloguj').click()
+    await button('Urzędnik').click()
+    await page
+      .getByText('Operacje dostępne dla roli', { exact: true })
+      .waitFor()
     await page.setViewportSize({ width: 390, height: 844 })
     assert.ok(
       await page.evaluate(
@@ -149,7 +235,7 @@ async function main() {
     await button('Uruchom sandbox').waitFor()
     assert.deepEqual(errors, [])
     console.log(
-      'PASS native card page and official queue cross-role application, committed write, refresh, mobile, reset and release'
+      'PASS native card page, official queue and company/admin order cross-role flows, committed write, refresh, mobile, reset and release'
     )
   } catch (e) {
     console.error(logs)
