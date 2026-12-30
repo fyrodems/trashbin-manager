@@ -14,7 +14,7 @@ assert.ok(['localhost','127.0.0.1','[::1]'].includes(new URL(process.env.DATABAS
 const seed = () => execFileSync(process.execPath, ['prisma/demo-portfolio.cjs'], { cwd: path.resolve(__dirname,'../server'), stdio: 'pipe' })
 const counts = {
   users: 156, community: 5, dumpster: 44, dumpster_Bin: 220,
-  users_Cards: 219, garbage: 4812, users_Contract: 121, dumpster_Contract: 41,
+  users_Cards: 219, garbage: 11907, users_Contract: 121, dumpster_Contract: 41,
   rate: 810, housingAssociation_Occupant: 51, cardsBulk_Order: 27,
   cards_Applications: 43, address_Applications: 41, dumpsters_Applications: 41, personalData_Applications: 42,
 }
@@ -51,6 +51,12 @@ async function main() {
   assert.equal(await fingerprint(), before)
   // All reading cards are owned by or rented to the actor, and authorize the shelter.
   const waste = await prisma.garbage.findMany({include:{card:true}})
+  for (const role of [4,9,10]) {
+    const daily = waste.filter(row => row.garbage_usersID===role && row.garbage_ID>=400000 && row.garbage_ID<402000)
+    assert.equal(daily.length,90)
+    assert.equal(waste.filter(row => row.garbage_usersID===role && row.garbage_ID>=600000 && row.garbage_ID<611000).length,195)
+    assert.equal(new Set(daily.map(row => row.garbage_date.toISOString().slice(0,10))).size,90)
+  }
   for(const row of waste) {
     assert.ok(row.card.usersCards_userID===row.garbage_usersID || row.card.usersCards_rentedToUserID===row.garbage_usersID)
     assert.ok(row.card.usersCards_dumpstersIDs.split(';').includes(String(row.garbage_dumpsterID)))

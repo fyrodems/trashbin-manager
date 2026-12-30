@@ -1,7 +1,8 @@
 import { QueryState } from '@/components/domains/common/QueryState'
 import { useQuery } from '@apollo/client'
 import { useState } from 'react'
-import { Button, Space } from 'antd'
+import { Space } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 import { DataSection } from '@/components/ui/DataSection'
 import { CompanyReportColumnChart } from '../../statistics/CompanyReportColumnChart/CompanyReportColumnChart'
 import { CompanyGarbageSearchForm } from '../../statistics/CompanyGarbageSearchForm/CompanyGarbageSearchForm'
@@ -58,7 +59,7 @@ export const CompanyView: React.FC = () => {
       <DataSection title="Statystyki odpadów">
         {allGarbage && (
           <Space wrap style={{ marginBottom: 16 }}>
-            <Button onClick={() => setPeriod(null)} disabled={!period}>Pokaż wszystkie</Button>
+            <Button onClick={() => setPeriod(null)} disabled={!period} disabledReason="Już wyświetlasz całą dostępną historię.">Pokaż wszystkie</Button>
             <CompanyGarbageSearchForm setPeriod={setPeriod} />
             <span>{period ? `${formatDate(period.dateFrom)} – ${formatDate(period.dateTo)}` : 'Cała dostępna historia'}</span>
           </Space>

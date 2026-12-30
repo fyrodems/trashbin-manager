@@ -25,6 +25,33 @@ export function parseReportRange(from: string | null | undefined, to: string | n
   return { gte, lte }
 }
 
+// A frozen synthetic fixture is a rolling example, not real collection
+// history. Keep its database fingerprint stable and translate only reserved
+// portfolio readings in reports. Ordinary data and sandbox writes stay dated
+// as recorded. The anchor exists in every enriched Stage 6.5 fixture.
+const DAY = 86_400_000
+const portfolioIds: Prisma.GarbageWhereInput = { OR: [
+  { garbage_ID: { gte: 100100, lte: 112035 } },
+  { garbage_ID: { gte: 200400, lte: 201035 } },
+  { garbage_ID: { gte: 300100, lte: 302511 } },
+  { garbage_ID: { gte: 310000, lte: 310023 } },
+  { garbage_ID: { gte: 400400, lte: 401089 } },
+  { garbage_ID: { gte: 500100, lte: 512051 } },
+  { garbage_ID: { gte: 604130, lte: 610514 } },
+] }
+type ReportRange = ReturnType<typeof parseReportRange>
+export async function reportWindows(prisma: Prisma.TransactionClient, range: ReportRange, rollingDemo: boolean, now = Date.now()) {
+  if (!rollingDemo) return [{ where: { garbage_date: range } as Prisma.GarbageWhereInput, offset: 0 }]
+  const anchor = await prisma.garbage.findUnique({ where: { garbage_ID: 200400 }, select: { garbage_date: true } })
+  if (!anchor) return [{ where: { garbage_date: range } as Prisma.GarbageWhereInput, offset: 0 }]
+  const offset = (Math.floor(now / DAY) - Math.floor(anchor.garbage_date.getTime() / DAY)) * DAY
+  if (offset <= 0) return [{ where: { garbage_date: range } as Prisma.GarbageWhereInput, offset: 0 }]
+  return [
+    { where: { garbage_date: range, NOT: portfolioIds } as Prisma.GarbageWhereInput, offset: 0 },
+    { where: { ...portfolioIds, garbage_date: { gte: new Date(range.gte.getTime()-offset), lte: new Date(range.lte.getTime()-offset) } } as Prisma.GarbageWhereInput, offset },
+  ]
+}
+
 function categoryFor(id: number) {
   const category = categoryById.get(id)
   if (!category) throw new Error('Unsupported waste category in report')
@@ -45,6 +72,7 @@ export async function companyWasteReport(
   prisma: Prisma.TransactionClient,
   actor: Actor | null | undefined,
   props: { company_ID: number; garbage_dateFrom: string; garbage_dateTo: string } | null | undefined,
+  rollingDemo = false,
 ) {
   if (!actor || !props || ![9, 10].includes(actor.users_typeID) || props.company_ID !== actor.users_ID) {
     throw new TypeError('Unauthorized')
@@ -60,13 +88,14 @@ export async function companyWasteReport(
 
   // Let PostgreSQL sum the readings. The previous implementation fetched
   // every reading and scanned the dumpster array twice per reading.
-  const groups = await prisma.garbage.groupBy({
+  const windows = await reportWindows(prisma, range, rollingDemo)
+  const groups = (await Promise.all(windows.map(window => prisma.garbage.groupBy({
     by: ['garbage_dumpsterID', 'garbage_typeID'],
-    where: { garbage_dumpsterID: { in: ids }, garbage_date: range },
+    where: { garbage_dumpsterID: { in: ids }, ...window.where },
     _sum: { garbage_weight: true },
     orderBy: [{ garbage_dumpsterID: 'asc' }, { garbage_typeID: 'asc' }],
     take: MAX_REPORT_GROUPS + 1,
-  })
+  })))).flat()
   assertComplete(groups)
   const totals = new Map(ids.map(id => [id, emptyWeights()]))
   for (const group of groups) {
@@ -90,17 +119,26 @@ export async function residentWasteReport(
   prisma: Prisma.TransactionClient,
   actor: Actor | null | undefined,
   props: { garbage_startDate?: string | null; garbage_endDate?: string | null },
+  rollingDemo = false,
 ) {
   if (!actor) throw new TypeError('Unauthorized')
   const range = parseReportRange(props.garbage_startDate, props.garbage_endDate)
-  const groups = await prisma.garbage.groupBy({
-    by: ['garbage_date', 'garbage_typeID'],
-    where: { garbage_usersID: actor.users_ID, garbage_date: range },
-    _sum: { garbage_weight: true },
-    orderBy: [{ garbage_date: 'asc' }, { garbage_typeID: 'asc' }],
-    take: MAX_REPORT_GROUPS + 1,
-  })
+  const windows = await reportWindows(prisma, range, rollingDemo)
+  const groups = (await Promise.all(windows.map(async window => {
+    const rows = await prisma.garbage.groupBy({
+      by: ['garbage_date', 'garbage_typeID'],
+      where: { garbage_usersID: actor.users_ID, ...window.where },
+      _sum: { garbage_weight: true },
+      orderBy: [{ garbage_date: 'asc' }, { garbage_typeID: 'asc' }],
+      take: MAX_REPORT_GROUPS + 1,
+    })
+    assertComplete(rows)
+    return window.offset ? rows.map(group => ({
+      ...group, garbage_date: new Date(group.garbage_date.getTime() + window.offset),
+    })) : rows
+  }))).flat()
   assertComplete(groups)
+  if (windows.length > 1) groups.sort((a,b) => a.garbage_date.getTime()-b.garbage_date.getTime() || a.garbage_typeID-b.garbage_typeID)
   const ids = [...new Set(groups.map(group => group.garbage_typeID))]
   const types = ids.length ? await prisma.type.findMany({
     where: { type_ID: { in: ids } },

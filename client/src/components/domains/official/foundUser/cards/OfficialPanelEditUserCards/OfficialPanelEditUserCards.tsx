@@ -1,6 +1,7 @@
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useState } from 'react'
-import { Button, Collapse, Divider, Radio, type RadioChangeEvent } from 'antd'
+import { Collapse, Divider, Radio, type RadioChangeEvent } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 import { OfficialEditCardForm } from '../OfficialEditCardForm/OfficialEditCardForm'
 import { OfficialDeleteDumpster } from '../OfficialDeleteDumpster/OfficialDeleteDumpster'
 import { OfficialCreateDumpsterForm } from '../OfficialCreateDumpsterForm/OfficialCreateDumpsterForm'

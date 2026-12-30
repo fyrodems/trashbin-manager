@@ -1,3 +1,4 @@
+import { isPublicDemoIdentity } from '@/api/demoIdentity'
 import { extendType, nonNull, nullable } from 'nexus'
 import { residentWasteReport } from '@/services/reports/waste'
 
@@ -25,7 +26,7 @@ export const UserGarbageGetQueryResultUsage = extendType({
         props: nonNull('UserGarbageGetQueryProps'),
       },
       resolve(_parent, { props }, { user, prisma }) {
-        return residentWasteReport(prisma, user, props)
+        return residentWasteReport(prisma, user, props, process.env.DEMO_MODE === 'true' && !!user && isPublicDemoIdentity(user))
       },
     })
   },

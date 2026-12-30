@@ -1,7 +1,6 @@
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '@/auth/authProvider'
 import { demoRoles } from '@/routes/demoRoles'
-import logo from '@/assets/BAL-logo.svg'
 import styles from './Root.module.scss'
 
 const repository = 'https://github.com/fyrodems/trashbin-manager'
@@ -14,7 +13,7 @@ export function Root() {
     <div className={styles.page}>
       <header className={styles.header}>
         <Link to="/" className={styles.brand}>
-          <img src={logo} alt="BAL" width={56} height={21} />
+
           Trashbin Manager
         </Link>
         <nav aria-label="Strona produktu"><a href={repository}>GitHub</a></nav>

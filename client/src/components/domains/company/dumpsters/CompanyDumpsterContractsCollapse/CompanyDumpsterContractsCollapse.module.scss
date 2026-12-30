@@ -18,3 +18,12 @@
     }
   }
 }
+
+@media (max-width: 576px) {
+  .cardPanel :global(.ant-collapse-header) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .cardPanel :global(.ant-collapse-header-text) { min-width: 0; flex: 1 1 0; }
+  .cardPanel :global(.ant-collapse-extra) { flex: 0 0 100%; min-width: 0; }
+}

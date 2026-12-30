@@ -1,6 +1,7 @@
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useState } from 'react'
-import { Button, Card, Descriptions, Divider } from 'antd'
+import { Card, Descriptions, Divider } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 import { BaseDataUpdate } from '../BaseDataUpdate'
 import { PasswordUpdate } from '../PasswordUpdate'
 import { UserPanelAddresses } from '../addresses/UserPanelAddresses/UserPanelAddresses'
@@ -65,7 +66,7 @@ export const UserPanelProfile = () => {
                   <div>
                     <p className={styles.dataLabel}>Numer telefonu</p>
                     <p className={styles.dataText}>
-                      {user.basicInfo?.users_phoneNumber}
+                      {user.basicInfo?.users_phoneNumber || 'Brak numeru'}
                     </p>
                   </div>
                 </Item>

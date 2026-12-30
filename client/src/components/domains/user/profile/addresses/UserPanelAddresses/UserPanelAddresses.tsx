@@ -1,6 +1,7 @@
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useState } from 'react'
-import { Button, Descriptions, Radio, type RadioChangeEvent } from 'antd'
+import { Descriptions, Radio, type RadioChangeEvent } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 import { HomeOutlined } from '@ant-design/icons'
 import { UserCreateAddressForm } from '../UserCreateAddressForm/UserCreateAddressForm'
 import { UserDeleteAddressInfoForm } from '../UserDeleteAddressForm/UserDeleteAddressForm'
@@ -79,6 +80,7 @@ export const UserPanelAddresses: React.FC<UserPanelAddressProps> = ({
                     onClick={() => {
                       toggleState(isNewAddressOpen, setIsNewAddressOpen)
                     }}
+                    disabledReason={canWrite ? "Wszystkie trzy typy adresów są już dodane." : undefined}
                     disabled={
                       !canWrite || userAddressTypes?.includes(1) &&
                       userAddressTypes?.includes(2) &&
@@ -155,7 +157,8 @@ export const UserPanelAddresses: React.FC<UserPanelAddressProps> = ({
               onClick={() => {
                 toggleState(isNewAddressOpen, setIsNewAddressOpen)
               }}
-              disabled={
+              disabledReason={canWrite ? "Wszystkie trzy typy adresów są już dodane." : undefined}
+                    disabled={
                 !canWrite || userAddressTypes?.includes(1) &&
                 userAddressTypes?.includes(2) &&
                 userAddressTypes?.includes(3)

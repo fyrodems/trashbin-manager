@@ -1,7 +1,8 @@
 import { StatusBadge } from '@/components/ui/StatusBadge'
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import { useMutation } from '@apollo/client'
-import { App, Button, Divider, Spin, Table } from 'antd'
+import { App, Divider, Spin, Table } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 import { type ColumnsType } from 'antd/es/table'
 import { useState } from 'react'
 import { type DataType, type FoundUsersListProps } from './interfaces'
@@ -164,7 +165,7 @@ export const CompanySearchUserList: React.FC<FoundUsersListProps> = ({
                 await addOccup(occupant.users_ID)
               }
             }}
-            disabled={!canWrite || occupantsToAdd.length === 0}
+            disabled={!canWrite || occupantsToAdd.length === 0} disabledReason={canWrite ? "Zaznacz co najmniej jednego mieszkańca." : undefined}
           >
             Dodaj wybranych lokatorów do spółdzielni
           </Button>

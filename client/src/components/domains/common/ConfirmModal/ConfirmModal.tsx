@@ -1,6 +1,7 @@
 import { useWriteAllowed } from '@/auth/WriteOnly'
 import React, { type ReactNode, useState } from 'react'
-import { Button, Modal } from 'antd'
+import { Modal } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 import { CloseCircleOutlined } from '@ant-design/icons'
 
 interface ConfirmModalProps {
@@ -10,6 +11,7 @@ interface ConfirmModalProps {
   buttonContent: string | ReactNode
   confirmFunction: () => void
   isDisabled?: boolean
+  disabledReason?: string
   buttonType?: 'link' | 'text' | 'default' | 'primary' | 'dashed' | undefined
   isDanger?: boolean
   isOfficialDeleteAddress?: boolean
@@ -23,6 +25,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   buttonType,
   isDanger,
   isDisabled,
+  disabledReason,
   isOfficialDeleteAddress = false,
 }) => {
   const canWrite = useWriteAllowed()
@@ -34,6 +37,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         <Button
           type={buttonType}
           disabled={isDisabled || !canWrite}
+          disabledReason={isDisabled ? disabledReason : undefined}
           danger={isDanger}
           onClick={() => {
             setIsModalOpen(true)
@@ -48,6 +52,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         <Button
           type={buttonType}
           disabled={isDisabled || !canWrite}
+          disabledReason={isDisabled ? disabledReason : undefined}
           danger={isDanger}
           onClick={() => {
             setIsModalOpen(true)

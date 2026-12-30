@@ -182,6 +182,7 @@ const OfficialCreateContractImplementation: React.FC<OfficialCreateContractProps
     <FormModal
       isModalOpen={isModalOpen}
       setIsModalOpen={setIsModalOpen}
+      disabledReason="Użytkownik ma już aktywną umowę."
       isDisabled={isDisabled(
         userData.contracts?.userContracts as Array<{
           usersContract_ID: number

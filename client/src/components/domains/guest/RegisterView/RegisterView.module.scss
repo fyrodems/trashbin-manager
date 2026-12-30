@@ -20,7 +20,7 @@
     &::before {
       @include mixins.pseudo;
       position: static;
-      background-color: colors.$BAL-main-color;
+      background-color: colors.$brand-main-color;
       height: 1px;
       width: 100%;
       margin-bottom: 30px;
@@ -39,7 +39,7 @@
 
 .loginContainer {
   @include mixins.flex-column;
-  color: colors.$BAL-main-color;
+  color: colors.$brand-main-color;
   margin: 40px auto;
   text-align: center;
 }

@@ -36,7 +36,7 @@
   }
 
   h2 {
-    color: colors.$BAL-main-color;
+    color: colors.$brand-main-color;
     font-weight: 700;
     text-transform: uppercase;
   }
@@ -85,7 +85,7 @@
 }
 
 .button {
-  background: colors.$BAL-main-color;
+  background: colors.$brand-main-color;
   box-shadow: decorationEffects.$main-shadow;
   padding: 10px 30px;
   margin: 10px auto 5px;

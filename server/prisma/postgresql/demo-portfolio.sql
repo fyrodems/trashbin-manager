@@ -169,3 +169,35 @@ INSERT INTO "PersonalData_Applications" ("personalDataApplications_ID","personal
 VALUES (25901,CURRENT_DATE-70,CURRENT_DATE-67,21,5,4,10,'Demo – Mieszkaniec'),
        (25902,CURRENT_DATE-1,NULL,21,NULL,4,9,'Demo – Mieszkaniec (aktualizacja)')
 ON CONFLICT ("personalDataApplications_ID") DO NOTHING;
+-- seed-statement
+-- Dense, bounded history. Anchor to the original portfolio seed, not rerun
+-- time: report dates are rebased on read for synthetic rows only.
+INSERT INTO "Garbage" ("garbage_ID","garbage_usersID","garbage_dumpsterID","garbage_typeID","garbage_weight","garbage_date","garbage_cardID")
+SELECT 400000+r*100+j,r,CASE WHEN r=10 THEN 2 ELSE 1 END,
+  11+(r+j)%5,(700+((r*17+j*11)%85)*100)::double precision,
+  anchor."garbage_date"::date-j,r
+FROM "Garbage" anchor CROSS JOIN (VALUES (4),(9),(10)) roles(r) CROSS JOIN generate_series(0,89) j
+WHERE anchor."garbage_ID"=200400
+UNION ALL
+SELECT 500000+i*100+j,10000+i,13001+((i-1)%5)*8+((i-1)/5)%8,
+  11+(i+j)%5,(500+((i*11+j*7)%95)*100)::double precision,
+  anchor."garbage_date"::date-(j*7+i%7),20000+i
+FROM "Garbage" anchor CROSS JOIN generate_series(1,120) i CROSS JOIN generate_series(0,51) j
+WHERE anchor."garbage_ID"=200400
+ON CONFLICT ("garbage_ID") DO NOTHING;
+-- seed-statement
+-- Complete the earlier nine months for the public reporting identities.
+INSERT INTO "Garbage" ("garbage_ID","garbage_usersID","garbage_dumpsterID","garbage_typeID","garbage_weight","garbage_date","garbage_cardID")
+SELECT 600000+r*1000+j*10+t,r,CASE WHEN r=10 THEN 2 ELSE 1 END,
+  11+(r+j+t)%5,(800+((r*17+j*11+t*13)%85)*100)::double precision,
+  anchor."garbage_date"::date-(j*7+t),r
+FROM "Garbage" anchor CROSS JOIN (VALUES (4),(9),(10)) roles(r)
+CROSS JOIN generate_series(13,51) j CROSS JOIN generate_series(0,4) t
+WHERE anchor."garbage_ID"=200400
+ON CONFLICT ("garbage_ID") DO NOTHING;
+-- seed-statement
+-- Show a populated main-address tab as well as the existing branch tab.
+INSERT INTO "Users_Address" ("usersAddress_ID","usersAddress_userID","usersAddress_street","usersAddress_houseNumber","usersAddress_postCode","usersAddress_city","usersAddress_typeID","usersAddress_communityID","usersAddress_statusID")
+VALUES (26009,9,'Recyklingowa','9A','00-000','Gmina Zielona',24,1,24),
+       (26010,10,'Osiedlowa','10A','00-000','Gmina Zielona',24,1,24)
+ON CONFLICT ("usersAddress_ID") DO NOTHING;

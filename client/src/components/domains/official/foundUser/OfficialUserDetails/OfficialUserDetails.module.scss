@@ -42,3 +42,9 @@
     }
   }
 }
+
+@media (max-width: 768px) {
+  .userDetailsWrapper { flex-direction: column; }
+  .secondDescription { width: 100%; }
+  .userDetailsWrapper table { border-spacing: 0; }
+}
