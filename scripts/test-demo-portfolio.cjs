@@ -28,24 +28,24 @@ async function fingerprint() {
   return hash.digest('hex')
 }
 async function main() {
-  await assertDemoIdentities() // original six identities still accepted
+  await assertDemoIdentities(prisma) // original six identities still accepted
   seed()
   const before = await fingerprint()
   seed()
   assert.equal(await fingerprint(), before, 'identical records after rerun')
-  await assertDemoIdentities()
+  await assertDemoIdentities(prisma)
   const users = await prisma.users.findMany()
   assert.equal(users.filter(isPublicDemoIdentity).length, 6)
   assert.equal(users.filter(isFixtureIdentity).length, 150)
   const fixture = users.find(u=>u.users_ID===10001)
-  assert.equal(await getUserByAccessToken(createAccessToken(fixture)), null, 'even a signed token cannot authenticate a fixture')
+  assert.equal(await getUserByAccessToken(createAccessToken(fixture), prisma), null, 'even a signed token cannot authenticate a fixture')
   assert.equal(isFixtureIdentity({...fixture, users_login:'real@example.invalid'}), false)
   assert.equal(isPublicDemoIdentity({...fixture, users_login:'role-4@demo.invalid'}), false)
   // Seed refuses unknown users without partial writes.
   const unexpected = {...fixture, users_ID: 9999, users_login:'unexpected@demo.invalid', users_identificationNumber:'UNEXPECTED'}
   await prisma.users.create({data:unexpected})
   try {
-    await assert.rejects(assertDemoIdentities, /canonical public identities/)
+    await assert.rejects(() => assertDemoIdentities(prisma), /canonical public identities/)
     assert.throws(seed, /Portfolio seed requires a dedicated canonical demo database/)
   } finally { await prisma.users.delete({where:{users_ID:9999}}) }
   assert.equal(await fingerprint(), before)

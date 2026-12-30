@@ -136,6 +136,7 @@ jobs:
       - name: Sandbox prototype boundary and reset integration (disposable clone)
         env:
           SANDBOX_POC: "true"
+          DATABASE_URL: postgresql://postgres:localtest@localhost:5432/trashbin_demo
         run: |
           node --test scripts/test-stage8a-audit.cjs scripts/test-sandbox-config.cjs
           npm ls --prefix server @graphql-tools/utils
