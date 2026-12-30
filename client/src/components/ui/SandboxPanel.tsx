@@ -283,6 +283,7 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
           <>
             <Typography.Text strong>Operacje dostępne dla roli</Typography.Text>
             <Select
+              virtual={false}
               aria-label="Wybierz operację"
               placeholder="Wybierz operację"
               options={status.capabilities
@@ -306,6 +307,8 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
                   >
                     {['id', 'targetId', 'communityId'].includes(f) ? (
                       <Select
+                        virtual={false}
+                        aria-label={labels[f]}
                         loading={choiceBusy}
                         showSearch
                         optionFilterProp="label"
@@ -316,6 +319,8 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
                       />
                     ) : f === 'accept' ? (
                       <Select
+                        virtual={false}
+                        aria-label={labels[f]}
                         options={
                           kind === 'SET_BIN'
                             ? [
@@ -330,6 +335,8 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
                       />
                     ) : f === 'typeId' ? (
                       <Select
+                        virtual={false}
+                        aria-label={labels[f]}
                         options={[11, 12, 13, 14, 15].map((v, n) => ({
                           value: v,
                           label: [
