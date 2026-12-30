@@ -68,6 +68,16 @@ async function main(){
       await page.getByRole('tooltip').first().waitFor()
       await action.click()
     }
+    if(role==='10'){
+      await check(page,'/company-dumpsters',320,role)
+      const contract=page.getByText(/^Umowa nr /).first()
+      await contract.click()
+      const archive=page.getByRole('button',{name:'Archiwizuj umowę',exact:true}).first()
+      await archive.waitFor()
+      const bounds=await archive.boundingBox()
+      assert.ok(bounds && bounds.x>=0 && bounds.x+bounds.width<=320)
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    }
     assert.deepEqual(errors, [], role)
    }finally{await ctx.close()}
   }

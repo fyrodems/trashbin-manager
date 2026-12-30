@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@/utils/useMediaQuery'
 import { formatDate } from '@/utils/formatters'
 import { App, Collapse, Result } from 'antd'
 import { useMutation } from '@apollo/client'
@@ -35,6 +36,7 @@ const officialContractsArchivizeMutation = graphql(`
 export const CompanyDumpsterContractsCollapse: React.FC<
   CompanyDumpsterContractsCollapseProps
 > = ({ contracts, refetch }) => {
+  const narrow = useMediaQuery('(max-width: 576px)')
   const { message } = App.useApp()
   const [archivize] = useMutation(officialContractsArchivizeMutation)
 
@@ -110,9 +112,10 @@ export const CompanyDumpsterContractsCollapse: React.FC<
         header={`Umowa nr ${dumpsterContract_number} ważna do ${formatDate(
           dumpsterContract_dateTo
         )}`}
-        extra={<ContractActions contract={contract} />}
+        extra={narrow ? undefined : <ContractActions contract={contract} />}
         className={styles.cardPanel}
       >
+        {narrow && <ContractActions contract={contract} />}
         <CompanyDumpsterContractsRates
           key={dumpsterContract_ID}
           rates={activeRates}
