@@ -116,3 +116,18 @@ Render has repeatedly missed CI-gated automatic deploys with `autoDeployTrigger=
 `SANDBOX_POC=true` is intentionally rejected in production or Render. Do not set it in the hosted environment. The existing master remains read-only. The separately authorized Free Neon project `trashbin-manager-sandbox` (`small-cell-18337292`) contains two SQL-only proof databases with independent grants and identical synthetic snapshots; it is not connected to Render.
 
 The hosted SQL proof is recorded in [Stage 8](STAGE8.md#pr-b--approved-neon-sql-proof-2026-12-30). For a reproducible release, create a fresh synthetic CI fixture using the repository migrations and both seeds, then export it once with direct pg_dump and restore to two isolated empty databases with verified migration metadata. Do not independently reseed randomized credentials. Apply slot grants/functions after restore, omitting the local clone reader grants when the reader does not exist. Rehearse on separate disposable targets, never overwrite current proof or live without explicit authorization. Do not use the hosted master as a writable source, widen the reader role, or use paid upgrades/keep-alives. Verify direct and pooled behavior, independent database-level CONNECT/role denials, reset fingerprint/fencing and actual storage/compute/egress/cold-start headroom; defer changes to Render until final E exact-SHA release authorization.
+
+### Refreshing the expanded portfolio fixture
+
+The enlarged waste fixture is additive (7,095 extra readings). After the UI/report
+branch passes CI and is merged, rehearse the seed on a fresh isolated database and
+rerun the guarded portfolio seed against the dedicated read-only demo master with
+the offline owner credential. The report layer rolls only reserved portfolio
+readings forward relative to UTC today, without altering persisted timestamps.
+The old fixture remains compatible until enrichment.
+
+For sandbox slots, do **not** seed an active slot or update `sandbox_fixture`
+independently. Provision the same new canonical fixture into replacement slots
+using the Stage 8 release procedure, verify identical fingerprints, and switch
+only after acceptance. Existing immutable snapshots remain valid with the
+report-only date rebasing, but do not gain the additional rows until replaced.

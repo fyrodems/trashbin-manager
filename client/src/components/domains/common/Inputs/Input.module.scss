@@ -3,6 +3,7 @@
 .container {
   display: block;
   width: 100%;
+  min-width: 0;
   position: relative;
 
   .validationError {
@@ -17,7 +18,7 @@
 }
 
 .input {
-  min-width: 150px;
+  min-width: 0;
   padding: 10px 18px;
   z-index: 1;
   background: transparent;
@@ -135,7 +136,7 @@
 .gInput input:focus,
 .gInput textarea:focus {
   outline: 0;
-  border-color: colors.$BAL-main-color;
+  border-color: colors.$brand-main-color;
 }
 
 .gInput input:focus + label,

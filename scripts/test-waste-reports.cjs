@@ -80,3 +80,19 @@ test('reports fail closed rather than returning truncated or unrecognized totals
   prisma.garbage.groupBy = async () => [group({ garbage_dumpsterID: 1, garbage_typeID: 42 }, 10)]
   await assert.rejects(companyWasteReport(prisma, actor, props), /Unsupported waste category/)
 })
+
+test('rolling synthetic dates stay current after six months, without shifting ordinary rows', async () => {
+  const { reportWindows } = require('../server/dist/src/services/reports/waste.js')
+  const anchor = new Date('2026-01-01T00:00:00Z')
+  const now = new Date('2026-07-01T12:00:00Z').getTime()
+  const range = parseReportRange('2026-07-01', '2026-07-01')
+  const db = { garbage: { findUnique: async () => ({ garbage_date: anchor }) } }
+  const windows = await reportWindows(db, range, true, now)
+  assert.equal(windows.length, 2)
+  assert.deepEqual(windows[0].where.garbage_date, range)
+  assert.ok(windows[0].where.NOT)
+  assert.equal(windows[1].where.garbage_date.gte.toISOString(), anchor.toISOString())
+  assert.equal(windows[1].where.garbage_date.lte.toISOString(), anchor.toISOString())
+  assert.equal(new Date(anchor.getTime()+windows[1].offset).toISOString(), '2026-07-01T00:00:00.000Z')
+  assert.deepEqual(await reportWindows({}, range, false, now), [{ where: {garbage_date:range},offset:0 }])
+})

@@ -4,7 +4,6 @@ import { HamburgerMenu } from '../../../domains/common/Hamburger'
 import { ButtonCustom } from '../../../domains/common/ButtonCustom'
 import styles from './Header.module.scss'
 import { isMobileWidth } from '@/utils/functions'
-import logo from '@/assets/BAL-logo.svg'
 
 export const Header: React.FC = () => {
   const [isDropdownOpen, setDropdownOpen] = useState<boolean>(false)
@@ -34,7 +33,7 @@ export const Header: React.FC = () => {
           onToggle={() => setDropdownOpen(!isDropdownOpen)}
           open={isDropdownOpen}
         />
-        <img src={logo} alt="logo" draggable={false} />
+        <strong>Trashbin Manager</strong>
         <div className={styles.healper}></div>
       </div>
       {isDropdownOpen && (
@@ -62,7 +61,7 @@ export const Header: React.FC = () => {
 
   const desktopNavBar = (
     <div className={`${styles.headerContainer} ${styles.headerBg}`}>
-      <img src={logo} alt="logo" draggable={false} />
+      <strong>Trashbin Manager</strong>
       <nav className={`${styles.desktopNavigation}`}>
         <ul>
           <li>

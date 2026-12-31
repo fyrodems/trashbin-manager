@@ -133,6 +133,21 @@ jobs:
           done
           curl -fsS http://127.0.0.1:4003/api/health
           node scripts/test-stage7e-ui.cjs
+      - name: Responsive portfolio audit (all routes, five widths)
+        env:
+          NODE_PATH: ${{ runner.temp }}/trashbin-smoke/node_modules
+          SMOKE_URL: http://127.0.0.1:4004
+          SCREENSHOT_DIR: ${{ runner.temp }}/portfolio-screenshots/responsive
+        run: |
+          (cd server && PORT=4004 exec node start.cjs) > /tmp/server-responsive.log 2>&1 &
+          server_pid=$!
+          trap 'result=$?; kill "$server_pid" 2>/dev/null || true; if [ "$result" -ne 0 ]; then cat /tmp/server-responsive.log; fi; exit "$result"' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:4004/api/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:4004/api/health
+          node scripts/test-responsive-portfolio.cjs
       - name: Sandbox prototype boundary and reset integration (disposable clone)
         env:
           SANDBOX_POC: "true"

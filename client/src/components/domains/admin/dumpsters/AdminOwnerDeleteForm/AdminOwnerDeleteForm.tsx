@@ -1,5 +1,6 @@
 import { writeOnly } from '@/auth/WriteOnly'
-import { App, Button } from 'antd'
+import { App } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 import { useMutation } from '@apollo/client'
 import { DeleteOutlined } from '@ant-design/icons'
 import { type DeleteOwnerValue } from '../adminDumpstersInterfaces'
@@ -50,7 +51,7 @@ const AdminOwnerDeleteFormImplementation: React.FC<DeleteOwnerValue> = ({
 
   return (
     <Button
-      disabled={user_ID === undefined}
+      disabled={user_ID === undefined} disabledReason="Wybierz właściciela, którego chcesz usunąć."
       onClick={async () => deleteOwner()}
       className={styles.iconButton}
     >

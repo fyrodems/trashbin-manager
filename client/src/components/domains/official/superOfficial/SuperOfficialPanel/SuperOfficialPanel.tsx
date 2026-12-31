@@ -1,6 +1,7 @@
 import { QueryState } from '@/components/domains/common/QueryState'
 import { useWriteAllowed } from '@/auth/WriteOnly'
-import { Space, Button, Result, App } from 'antd'
+import { Space, Result, App } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 import { useQuery, useMutation } from '@apollo/client'
 import { useState } from 'react'
 import Table, { type ColumnsType } from 'antd/es/table'

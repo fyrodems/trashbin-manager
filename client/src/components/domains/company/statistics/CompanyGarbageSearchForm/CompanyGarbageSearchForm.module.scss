@@ -5,7 +5,8 @@
   margin-top: 15px;
 
   > div {
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .dateInputLabel {
@@ -19,3 +20,5 @@
   gap: 8px;
   margin-top: 15px;
 }
+
+@media (max-width: 400px) { .inputsWrapper { gap: 8px; } }

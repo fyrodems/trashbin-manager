@@ -63,6 +63,7 @@ const OfficialActivateUserImplementation: React.FC<UserInfoUpdateProps> = ({
 
   return (
     <ConfirmModal
+      disabledReason="Konto jest już aktywne."
       isDisabled={userInfoData.basicInfo.users_statusID === Status.ACTIVE}
       popupTitle={
         'Czy na pewno chcesz ponownie aktywować konto użytkownika ' +

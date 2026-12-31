@@ -4,7 +4,8 @@ import React, {
   type ReactNode,
   /*   type SetStateAction, */
 } from 'react'
-import { Button, Modal } from 'antd'
+import { Modal } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 import { HomeOutlined } from '@ant-design/icons'
 import editIcon from '../../../../assets/editIcon.png'
 import styles from './FormModal.module.scss'
@@ -20,6 +21,7 @@ interface FormModalProps {
     prevState: boolean
   ) => void
   isDisabled?: boolean
+  disabledReason?: string
   readOnlyAction?: boolean
   isOfficialEditUserAddress?: boolean
   isCompanyAddAddress?: boolean
@@ -34,6 +36,7 @@ export const FormModal: React.FC<FormModalProps> = ({
   isModalOpen,
   setIsModalOpen,
   isDisabled,
+  disabledReason,
   readOnlyAction = false,
   isOfficialEditUserAddress = false,
   isCompanyAddAddress = false,
@@ -44,6 +47,7 @@ export const FormModal: React.FC<FormModalProps> = ({
       {isOfficialEditUserAddress ? (
         <Button
           disabled={isDisabled || !allowed}
+          disabledReason={isDisabled ? disabledReason : undefined}
           type={'primary'}
           onClick={() => {
             setIsModalOpen(true)
@@ -61,6 +65,7 @@ export const FormModal: React.FC<FormModalProps> = ({
         <Button
           className={styles.button}
           disabled={isDisabled || !allowed}
+          disabledReason={isDisabled ? disabledReason : undefined}
           type={buttonType}
           onClick={() => {
             setIsModalOpen(true)

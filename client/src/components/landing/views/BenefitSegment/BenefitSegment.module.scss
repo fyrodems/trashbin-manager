@@ -21,7 +21,7 @@
   }
 
   h2 {
-    color: colors.$BAL-main-color;
+    color: colors.$brand-main-color;
     font-weight: 700;
     text-align: center;
   }
@@ -61,7 +61,7 @@
   @include mixins.center-link;
 
   .button {
-    border: 1px solid colors.$BAL-main-color;
+    border: 1px solid colors.$brand-main-color;
     background: colors.$transparent-button-color;
     min-width: 240px;
     width: fit-content;

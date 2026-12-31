@@ -69,7 +69,7 @@
 }
 @media (max-width: 576px) {
   .header, .main { padding-inline: t.$space-md; }
-  .page[data-authenticated='true'] .brand span { display: none; }
+  .page[data-authenticated='true'] .brand { max-width: 115px; line-height: 1.15; }
 }
 
 @media (max-width: 479px) {
@@ -77,5 +77,32 @@
   .main { padding-inline: 8px; }
   .main :global(.ant-pagination) { display: flex; flex-wrap: wrap; gap: 4px; }
   .main :global(.ant-descriptions-view) { overflow-x: auto; }
-  .main :global(.ant-radio-group) { display: flex; flex-wrap: wrap; }
+  .main :global(.ant-radio-group) { max-width: 100%; }
+}
+
+@media (max-width: 576px) {
+  .page[data-authenticated='true'] .header {
+    gap: 8px;
+    .brand { max-width: none; flex: 1 1 90px; }
+    .navigationDetails {
+      flex: 1 0 100%;
+      order: 3;
+      margin-left: 0;
+      text-align: left;
+      font-size: t.$type-small;
+      overflow-wrap: normal;
+    }
+  }
+  .main :global([data-chart-type='line']) { margin-bottom: 12px !important; }
+}
+
+.main :global(.ant-divider-inner-text) {
+  flex: 0 0 auto;
+  max-width: 85%;
+  white-space: normal;
+  text-align: center;
+}
+.page[data-authenticated='true'] .main {
+  h2 { font-size: clamp(20px, 2vw, 26px); line-height: 1.3; }
+  h3 { font-size: clamp(17px, 1.5vw, 21px); line-height: 1.3; }
 }

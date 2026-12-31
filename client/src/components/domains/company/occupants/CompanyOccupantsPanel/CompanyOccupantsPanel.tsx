@@ -1,5 +1,6 @@
 import { useWriteAllowed } from '@/auth/WriteOnly'
-import { Alert, App, Button, Divider, Space, Spin } from 'antd'
+import { Alert, App, Divider, Space, Spin } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 import { useMutation } from '@apollo/client'
 import { useState } from 'react'
 import Table, { type ColumnsType } from 'antd/es/table'

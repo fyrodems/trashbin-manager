@@ -109,6 +109,7 @@ export function SandboxInlineAction({
         }}
       >
         {error && <Alert type="error" showIcon message={error} />}
+        {loading ? <p role="status">Trwa pobieranie dostępnych opcji.</p> : field && value === undefined ? <p>Wybierz lub uzupełnij pole, aby można było zapisać.</p> : null}
         {field === 'targetId' && (
           <Select
             virtual={false}

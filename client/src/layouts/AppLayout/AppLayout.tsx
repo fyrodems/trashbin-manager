@@ -7,7 +7,6 @@ import { ReadOnlyNotice } from '@/components/ui/ReadOnlyNotice'
 import { PageHeader } from '@/components/ui/PageHeader'
 import styles from './AppLayout.module.scss'
 import { AuthenticatedAppMenu } from '@/components/domains/common/AuthenticatedAppMenu'
-import logo from '@/assets/BAL-logo.svg'
 import { useAuth } from '@/auth/authProvider'
 import { titleForPath } from '@/routes/navigation'
 import { SessionTimer } from '@/components/domains/common/SessionTimer/SessionTimer'
@@ -29,7 +28,7 @@ export function AppLayout() {
           <a className={styles.skip} href="#panel-content">Przejdź do treści</a>
           <header className={styles.header}>
             <Link to={loggedIn ? '/home' : '/'} className={styles.brand} aria-label={loggedIn ? 'Trashbin Manager – pulpit' : 'Trashbin Manager – strona główna'}>
-              <img src={logo} alt="BAL" width={56} height={21} />
+
               <span>Trashbin Manager</span>
             </Link>
             {user && loggedIn ? (

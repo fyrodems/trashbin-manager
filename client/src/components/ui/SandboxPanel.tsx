@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
-import {
-  Alert,
-  Button,
+import { Alert,
   Card,
   Form,
   Input,
@@ -9,8 +7,8 @@ import {
   Select,
   Space,
   Typography,
-  Modal,
-} from 'antd'
+  Modal, } from 'antd'
+import { ActionButton as Button } from '@/components/ui/ActionButton'
 
 type Status = {
   mode: 'sandbox' | 'read-only'
@@ -287,14 +285,14 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
               >
                 Uruchom sandbox
               </Button>
-              <Button disabled={busy} onClick={() => void transition('browse')}>
+              <Button disabled={busy} disabledReason="Trwa wykonywanie operacji." onClick={() => void transition('browse')}>
                 Przeglądaj bez zapisu
               </Button>
             </>
           ) : (
             <>
               <Button
-                disabled={busy}
+                disabled={busy} disabledReason="Trwa wykonywanie operacji."
                 onClick={() =>
                   Modal.confirm({
                     title: 'Przywrócić początkowe dane?',
@@ -306,7 +304,7 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
                 Resetuj dane
               </Button>
               <Button
-                disabled={busy}
+                disabled={busy} disabledReason="Trwa wykonywanie operacji."
                 onClick={() =>
                   Modal.confirm({
                     title: 'Zakończyć sandbox?',
@@ -408,7 +406,7 @@ export function SandboxPanel({ loggedIn = false }: { loggedIn?: boolean }) {
                   type="primary"
                   htmlType="submit"
                   loading={busy}
-                  disabled={choiceBusy}
+                  disabled={choiceBusy} disabledReason="Trwa pobieranie dostępnych opcji."
                 >
                   Zapisz w sandboxie
                 </Button>

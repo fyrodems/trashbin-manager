@@ -52,7 +52,8 @@ const OfficialDeleteUserImplementation: React.FC<DeleteUserValue> = ({
   return (
     <>
       <ConfirmModal
-        isDisabled={users_statusID === Status.BLOCKED}
+        disabledReason="Konto jest już zablokowane."
+      isDisabled={users_statusID === Status.BLOCKED}
         popupTitle={
           'Czy na pewno chcesz usunąć konto użytkownika ' + users_name + '?'
         }

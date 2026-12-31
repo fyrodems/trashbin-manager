@@ -173,6 +173,7 @@ const OfficialCreateAddressFormImplementation: React.FC<
     <FormModal
       isModalOpen={isModalOpen}
       setIsModalOpen={setIsModalOpen}
+      disabledReason="Użytkownik ma już wszystkie typy adresów."
       isDisabled={isDisabled}
       buttonContent={
         <span
